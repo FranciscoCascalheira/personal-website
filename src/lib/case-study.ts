@@ -109,7 +109,7 @@ export const abstract = {
 
 export const problem = {
   paragraphs: [
-    "Every summer, Porto's city council places hundreds of young residents and students in paid internships at local companies. Before this platform, that meant forms, spreadsheets and email threads: candidates mailing documents, staff cross-checking eligibility by hand, companies chasing the council for candidate lists.",
+    "Every summer, Porto's city council places young residents and students in paid internships at local companies — 60 of them in the 2026 edition. Before this platform, that meant forms, spreadsheets and email threads: candidates mailing documents, staff cross-checking eligibility by hand, companies chasing the council for candidate lists.",
     "The council needed a real system: one place where candidates register and prove eligibility, companies apply and get vetted, vacancies get published, and every application moves through a controlled pipeline that municipal staff supervise — with the reporting a public institution is accountable for.",
   ],
 } as const;
