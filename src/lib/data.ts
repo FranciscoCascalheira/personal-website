@@ -92,12 +92,13 @@ export const projects: Project[] = [
     client: "FR Eventos",
     year: "2026",
     // The old card said "Sole developer / 223 solo commits" — both false. It is
-    // collaborative: `git shortlog` on the repo says 322 commits on main, 295
-    // mine (two identities), 24 João Ferreira's, 3 André Grasslin's. The engine
-    // (concurrency, tenancy, time) is mine; two colleagues wrote interface. On a
-    // site whose headline is one thing built alone, overclaiming a second is the
-    // cheapest way to make the true claim worthless. See /work/unispot.
-    role: "Lead developer — 295 of 322 commits, with two colleagues",
+    // collaborative: `git shortlog` on the repo (30 Sep 2026) says 596 commits
+    // on main, 523 mine (two identities), 68 João Ferreira's, 5 André
+    // Grasslin's. The engine (concurrency, tenancy, time) is mine; two
+    // colleagues wrote interface. On a site whose headline is one thing built
+    // alone, overclaiming a second is the cheapest way to make the true claim
+    // worthless. See /work/unispot.
+    role: "Lead developer — 523 of 596 commits, with two colleagues",
     status: "In development",
     caseStudyHref: "/work/unispot",
     secondaryCase: true,
@@ -190,10 +191,17 @@ export type Experience = {
 
 export const trajectory: Experience[] = [
   {
-    role: "Software Developer",
+    role: "Product Engineer",
     org: "Universal Linker",
     period: "Feb 2026 — Present",
-    note: "Sole developer of a recruitment platform in production for Câmara Municipal do Porto; lead developer of UniSpot; contributor to the company product.",
+    note: "Sole developer of a recruitment platform in production for Câmara Municipal do Porto, and its product owner since May 2026; lead developer of UniSpot; contributor to the company product.",
+    kind: "work",
+  },
+  {
+    role: "Founding Engineer",
+    org: "Monolítica",
+    period: "Aug 2026 — Present",
+    note: "An early-stage company building data and AI systems for factories and local government in northern Portugal. One of five founders, in parallel with Universal Linker; my part right now is the first conversations.",
     kind: "work",
   },
   {
@@ -204,17 +212,17 @@ export const trajectory: Experience[] = [
     kind: "leadership",
   },
   {
-    role: "Software Developer",
+    role: "Apprentice",
     org: "Cascalheira & Filho Lda",
-    period: "Jul — Sep 2025",
-    note: "Built internal software to track sales and invoicing for a family-owned business, replacing manual processes.",
+    period: "Jun — Aug 2024",
+    note: "My family's machinery business, running since 1985. Apprenticed in the workshop and built the internal software it uses to track sales and invoicing, replacing paper and spreadsheets.",
     kind: "work",
   },
   {
     role: "BSc, Computer Engineering",
     org: "Faculty of Engineering, University of Porto (FEUP)",
     period: "2024 — 2027 (expected)",
-    note: "Currently in the second year.",
+    note: "Currently in the third and final year.",
     kind: "education",
   },
   {

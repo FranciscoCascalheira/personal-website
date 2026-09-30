@@ -68,7 +68,7 @@ export function Hero({ proof }: { proof: Proof }) {
           <Reveal delay={160} immediate>
             <div className="mt-12 max-w-xl sm:mt-14">
               <p className="text-lg leading-relaxed text-text-muted">
-                I&apos;m Francisco Cascalheira, a second-year Computer
+                I&apos;m Francisco Cascalheira, a third-year Computer
                 Engineering student at FEUP. For opPORTOnities I sat in the
                 requirements meetings, designed the 12-model schema, wrote all
                 294 commits, and deployed it. It is in production now.

@@ -11,7 +11,7 @@
 //   - The product is the manager CONSOLE. A self-service kiosk was built,
 //     hardened, and then removed once the console proved to be how the floor
 //     worked; do not sell the kiosk as the thing that carried the event.
-//   - It is collaborative. 295 of 322 commits are mine; two colleagues wrote UI.
+//   - It is collaborative. 523 of 596 commits are mine (30 Sep 2026); two colleagues wrote UI.
 //     The concurrency, tenancy and time work is mine, and only that is claimed.
 
 /** The public record.
@@ -50,7 +50,7 @@ export const caseMeta = {
   docId: "FC-DOSSIER 02",
   client: "FR Eventos (FR Unipessoal, Lda)",
   event: "NOS Alive 2026 · 9–11 July · Algés",
-  role: "Lead developer — 295 of 322 commits, with two colleagues",
+  role: "Lead developer — 523 of 596 commits, with two colleagues",
   period: "May 2026 — present",
   // Not "In production": a live pilot at one festival, not an ongoing system
   // somebody depends on today. The status vocabulary on the index page is exact
@@ -514,7 +514,7 @@ export const whatBroke = [
 export const outcome = {
   paragraphs: [
     "It ran live at NOS Alive 2026, 9 to 11 July, from a container behind the main stage — three of us on site, walking the bars to show managers the console and fixing what came up in real time. Across eighteen bars the platform holds 209 rostered staff, 614 shifts and 944 clock events, virtually all of them entered by managers on the console. The self-service kiosk that was supposed to capture them was used five times and retired a week later.",
-    "The corroboration is the festival's own site map, in fig. 0. Its bars are colour-coded by operator; the eighteen it marks as FR Eventos' — lit on the plate, twelve numbered bars and six branded stands — are the exact eighteen postos in the database, and the six it marks for other operators, drawn here as ghosts, are absent from it. FR Eventos is a real company with a public history of running these bars, and the festival ran on the dates the database records. What no external document attests is authorship: that is git's word, and git says 295 of 322 commits are mine, with two colleagues on the interface. The hard parts — the idempotent console, the tenancy, the operational day — are mine alone.",
+    "The corroboration is the festival's own site map, in fig. 0. Its bars are colour-coded by operator; the eighteen it marks as FR Eventos' — lit on the plate, twelve numbered bars and six branded stands — are the exact eighteen postos in the database, and the six it marks for other operators, drawn here as ghosts, are absent from it. FR Eventos is a real company with a public history of running these bars, and the festival ran on the dates the database records. What no external document attests is authorship: that is git's word, and git says 523 of 596 commits are mine, with two colleagues on the interface. The hard parts — the idempotent console, the tenancy, the operational day — are mine alone.",
     "It is not in production the way the city platform is; it is a pilot that ran once, for real, and is still being built. The stack is deliberately ordinary — Next.js, Prisma, one Postgres — because a festival floor is no place to debug a clever abstraction at two in the morning, with a queue at the bar and no second engineer to call.",
   ],
 } as const;

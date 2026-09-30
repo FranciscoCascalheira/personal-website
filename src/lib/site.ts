@@ -8,7 +8,7 @@ export const site = {
   coordinates: "41.1579° N, 8.6291° W",
   url: "https://www.franciscocascalheira.com",
   description:
-    "The City of Porto runs its youth-internship programme on software I built alone. Second-year Computer Engineering student at FEUP; sole developer of a recruitment platform in production for Câmara Municipal do Porto.",
+    "The City of Porto runs its youth-internship programme on software I built alone. Third-year Computer Engineering student at FEUP; sole developer of a recruitment platform in production for Câmara Municipal do Porto.",
   email: "francisco.cascalheira2006@gmail.com",
   socials: {
     linkedin: "https://www.linkedin.com/in/francisco-cascalheira-b898a7405/",
@@ -28,7 +28,7 @@ export const site = {
    *  Set `open: false` and the line stops printing. */
   availability: {
     open: true,
-    asOf: "2026-07-16",
+    asOf: "2026-09-30",
   },
 } as const;
 

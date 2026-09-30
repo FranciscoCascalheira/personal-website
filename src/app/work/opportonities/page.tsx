@@ -25,7 +25,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "opPORTOnities — an engineering case study",
   description:
-    "How a second-year student built, alone, the recruitment platform behind Câmara Municipal do Porto's summer-internship programme: the 12-model schema, the application state machine, the decisions and what broke.",
+    "How an undergraduate built, alone, the recruitment platform behind Câmara Municipal do Porto's summer-internship programme: the 12-model schema, the application state machine, the decisions and what broke.",
 };
 
 /** A numbered section of the record: ghost folio numeral and mono label in
