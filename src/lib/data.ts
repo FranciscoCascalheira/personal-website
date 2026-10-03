@@ -191,10 +191,10 @@ export type Experience = {
 
 export const trajectory: Experience[] = [
   {
-    role: "Product Engineer",
+    role: "Head of Product",
     org: "Universal Linker",
-    period: "Feb 2026 — Present",
-    note: "Sole developer of a recruitment platform in production for Câmara Municipal do Porto, and its product owner since May 2026; lead developer of UniSpot; contributor to the company product.",
+    period: "Jan 2026 — Present",
+    note: "Head of Product since May 2026, software engineer before that. Sole developer of a recruitment platform in production for Câmara Municipal do Porto; lead developer of UniSpot; contributor to the company product.",
     kind: "work",
   },
   {
@@ -212,10 +212,10 @@ export const trajectory: Experience[] = [
     kind: "leadership",
   },
   {
-    role: "Apprentice",
+    role: "Software Developer",
     org: "Cascalheira & Filho Lda",
-    period: "Jun — Aug 2024",
-    note: "My family's machinery business, running since 1985. Apprenticed in the workshop and built the internal software it uses to track sales and invoicing, replacing paper and spreadsheets.",
+    period: "Jul — Sep 2024",
+    note: "My family's machinery business, running since 1985. I built the internal software it uses to track sales and invoicing, replacing paper and spreadsheets.",
     kind: "work",
   },
   {
