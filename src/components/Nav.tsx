@@ -71,6 +71,14 @@ export function Nav() {
                 </a>
               </li>
             ))}
+            <li className="ml-1 border-l border-border pl-1">
+              <a href="/agenda" className="group inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-text">
+                <span className="accent-underline pb-1">Book a call</span>
+                <span className="pb-1 text-accent-text transition-transform group-hover:translate-x-0.5" aria-hidden>
+                  →
+                </span>
+              </a>
+            </li>
           </ul>
 
           <button
@@ -132,6 +140,12 @@ export function Nav() {
                 </a>
               </li>
             ))}
+            <li className="border-b border-border">
+              <a href="/agenda" className="flex items-center justify-between py-3 text-sm font-medium text-text">
+                Book a call
+                <span className="text-accent-text" aria-hidden>→</span>
+              </a>
+            </li>
             <li className="border-t border-border">
               <button
                 type="button"

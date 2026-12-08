@@ -174,6 +174,7 @@ export function CommandPalette() {
           }
         },
       },
+      { id: "agenda", label: "Book a call", hint: "/agenda", group: "Actions", keywords: "meeting schedule calendar agenda talk meet", run: () => { window.location.href = "/agenda"; } },
       { id: "email", label: "Send an email", hint: "mailto", group: "Actions", keywords: "contact reach", run: () => { window.location.href = `mailto:${site.email}`; } },
       { id: "print", label: "Print the dossier", hint: "paper edition", group: "Actions", keywords: "pdf print paper document save", run: () => { setOpen(false); setTimeout(() => window.print(), 80); } },
       { id: "theme", label: "Toggle theme", group: "Actions", keywords: "dark light mode appearance", run: toggleTheme },

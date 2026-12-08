@@ -15,34 +15,51 @@ const RULE_STRONG = "rgba(58, 45, 24, 0.32)";
 const AMBER = "#a06a10";
 const AMBER_FIELD = "#e3a83c";
 
-/** Fetch Instrument Serif as a TTF Satori can rasterise. Falls back to the
- *  default face if the network is unavailable — the image still renders. */
-async function loadSerif(text: string) {
+/** Fetch a Google font as TTF faces Satori can rasterise, one per @font-face
+ *  block, each with its real style. (Taking only the first `src:` used to grab
+ *  the italic Instrument Serif and register it as normal — and as the only face,
+ *  it leaked italic glyphs into the mono header and the sans footer.) Returns []
+ *  if the network is unavailable; the card still renders in the default face. */
+type Face = { name: string; data: ArrayBuffer; style: "normal" | "italic"; weight: 400 | 500 };
+async function loadFaces(name: string, family: string, text: string): Promise<Face[]> {
   try {
-    const api = `https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&text=${encodeURIComponent(
-      text
-    )}`;
     const css = await (
-      await fetch(api, {
-        headers: {
-          // an old UA makes Google serve TTF instead of woff2 (unsupported)
-          "User-Agent":
-            "Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko)",
-        },
+      await fetch(`https://fonts.googleapis.com/css2?family=${family}&text=${encodeURIComponent(text)}`, {
+        // an old UA makes Google serve TTF instead of woff2 (unsupported)
+        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko)" },
       })
     ).text();
-    const url = css.match(/src: url\((.+?)\) format\('(?:opentype|truetype)'\)/);
-    if (!url?.[1]) return null;
-    return await (await fetch(url[1])).arrayBuffer();
+    const blocks = [...css.matchAll(/font-style:\s*(normal|italic);[\s\S]*?font-weight:\s*(\d+);[\s\S]*?src: url\((.+?)\) format\('(?:opentype|truetype)'\)/g)];
+    return await Promise.all(
+      blocks.map(async ([, style, weight, url]) => ({
+        name,
+        style: style as Face["style"],
+        weight: Number(weight) as Face["weight"],
+        data: await (await fetch(url)).arrayBuffer(),
+      })),
+    );
   } catch {
-    return null;
+    return [];
   }
 }
 
-export async function renderOgImage() {
-  const claim = "The City of Porto runs its youth-internship programme";
-  const rupture = "on software I built alone.";
-  const serif = await loadSerif(`${claim} ${rupture}`);
+/** Defaults are the homepage card; other documents (e.g. /agenda) pass their own lines. */
+export async function renderOgImage({
+  header = "/// FC-Dossier · Software developer · Porto · PT",
+  claim = "The City of Porto runs its youth-internship programme",
+  rupture = "on software I built alone.",
+  after = "",
+  foot = "franciscocascalheira.com",
+  stamp = "In production · City of Porto",
+}: { header?: string; claim?: string; rupture?: string; after?: string; foot?: string; stamp?: string } = {}) {
+  const fonts = (
+    await Promise.all([
+      loadFaces("Instrument Serif", "Instrument+Serif:ital@0;1", `${claim} ${rupture} ${after}`),
+      loadFaces("Geist", "Geist:wght@400", foot),
+      loadFaces("Geist Mono", "Geist+Mono:wght@500", `${header}${stamp}`.toUpperCase() + `${header}${stamp}`),
+    ])
+  ).flat();
+  const serif = fonts.some((f) => f.name === "Instrument Serif");
 
   return new ImageResponse(
     (
@@ -55,6 +72,7 @@ export async function renderOgImage() {
           justifyContent: "space-between",
           padding: "72px 80px",
           backgroundColor: PAPER,
+          fontFamily: "Geist",
           color: INK,
         }}
       >
@@ -72,11 +90,12 @@ export async function renderOgImage() {
             style={{
               fontSize: 22,
               letterSpacing: 4,
+              fontFamily: "Geist Mono",
               textTransform: "uppercase",
               color: FAINT,
             }}
           >
-            {"/// FC-Dossier · Software developer · Porto · PT"}
+            {header}
           </div>
           <div style={{ width: 18, height: 18, backgroundColor: AMBER_FIELD }} />
         </div>
@@ -94,7 +113,8 @@ export async function renderOgImage() {
             }}
           >
             <span style={{ color: INK }}>{claim} </span>
-            <span style={{ color: AMBER, marginLeft: 14 }}>{rupture}</span>
+            <span style={{ color: AMBER, marginLeft: 14, fontStyle: "italic" }}>{rupture}</span>
+            {after ? <span style={{ color: INK, marginLeft: 14 }}>{after}</span> : null}
           </div>
         </div>
 
@@ -111,7 +131,7 @@ export async function renderOgImage() {
           }}
         >
           <div style={{ color: INK, fontSize: 24 }}>
-            franciscocascalheira.com
+            {foot}
           </div>
           <div
             style={{
@@ -123,6 +143,7 @@ export async function renderOgImage() {
               padding: "8px 14px",
               fontSize: 18,
               letterSpacing: 3,
+              fontFamily: "Geist Mono",
               textTransform: "uppercase",
             }}
           >
@@ -134,16 +155,14 @@ export async function renderOgImage() {
                 backgroundColor: "#1f7d46",
               }}
             />
-            In production · City of Porto
+            {stamp}
           </div>
         </div>
       </div>
     ),
     {
       ...ogSize,
-      fonts: serif
-        ? [{ name: "Instrument Serif", data: serif, style: "normal" as const }]
-        : undefined,
+      fonts: fonts.length ? fonts : undefined,
     }
   );
 }

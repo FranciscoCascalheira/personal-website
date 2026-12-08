@@ -1,6 +1,7 @@
 import { Section } from "./Section";
 import { Reveal } from "./Reveal";
 import { site } from "@/lib/site";
+import { NextSlots } from "./agenda/NextSlots";
 
 function LinkButton({
   href,
@@ -44,7 +45,7 @@ export function Contact() {
       index="05"
       label="Contact"
       title="Let's build something."
-      lede="Open to internships, collaborations and interesting problems. The inbox is the fastest way in."
+      lede="Open to internships, collaborations and interesting problems. Write, or take one of the open times below."
     >
       <Reveal>
         {site.availability.open ? (
@@ -69,7 +70,9 @@ export function Contact() {
           </span>
         </a>
 
-        <div className="mt-10 flex flex-wrap gap-3 border-b border-border pb-10">
+        <NextSlots />
+
+        <div className="mt-10 flex flex-wrap gap-3 border-y border-border py-8">
           <LinkButton href={site.socials.linkedin} label="LinkedIn" external />
           <LinkButton href={site.socials.github} label="GitHub" external />
           <LinkButton href={site.cv} label="Download CV" external />

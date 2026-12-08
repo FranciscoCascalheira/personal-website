@@ -36,7 +36,7 @@ export function Footer() {
                 4&apos;s database load only on demand.
               </li>
               <li className="font-mono text-[0.68rem] text-text-faint">
-                First load ≈ 329 kB compressed · measured at build, 18 Jul 2026
+                First load ≈ 336 kB compressed · measured at build, 10 Oct 2026
                 · the marble, the map and the database arrive on demand
               </li>
             </ul>
@@ -47,6 +47,9 @@ export function Footer() {
             </a>
             <a href="#contact" className="link-quiet">
               Contact
+            </a>
+            <a href="/agenda" className="link-quiet">
+              Book a call
             </a>
             <a
               href={site.socials.github}

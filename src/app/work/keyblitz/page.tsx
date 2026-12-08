@@ -275,9 +275,14 @@ export default function KeyBlitzCaseStudyPage() {
                 {site.email}
               </a>
             </div>
-            <Link href="/" className="link-quiet font-mono text-xs">
-              ← Back to the index
-            </Link>
+            <div className="flex flex-wrap items-center gap-6">
+              <Link href="/agenda" className="font-mono text-xs text-text">
+                <span className="accent-underline pb-0.5">Book a call</span> <span className="text-accent-text" aria-hidden>→</span>
+              </Link>
+              <Link href="/" className="link-quiet font-mono text-xs">
+                ← Back to the index
+              </Link>
+            </div>
           </Container>
         </section>
       </main>
