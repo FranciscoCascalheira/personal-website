@@ -18,7 +18,7 @@
 export const caseMeta = {
   title: "EngineHER",
   docId: "FC-DOSSIER 03",
-  course: "ESOF (Engenharia de Software) · FEUP, LEIC-ES 2025/26",
+  course: "ESOF (Software Engineering) · FEUP, University of Porto, 2025/26",
   team: "Team 4.3 · LEIC-ES-2025-26-2LEIC04",
   role: "Architecture & integration — one of five",
   period: "Feb — May 2026",
@@ -36,7 +36,7 @@ export const assessment = {
   cite: "The course's own grading rubric — team 4.3, assessed by the ESOF teaching team",
   attests:
     "0.538 of 0.600 available weight on every team-graded criterion (backlog refinement, design, all three construction increments, testing, DevOps automation, sprint ceremonies) — 89.7%, on the rubric FEUP's ESOF course uses to grade every team the same way.",
-  note: "Not a public document — the individual TPC assignments and Personal Assessment aren't in this figure, and no other team's row is either.",
+  note: "Not a public document — the individual homework assignments and the personal assessment aren't in this figure, and no other team's row is either.",
 } as const;
 
 export const abstract = {

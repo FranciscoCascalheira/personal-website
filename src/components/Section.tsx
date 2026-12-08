@@ -65,7 +65,7 @@ export function Section({
               <p className="mono-label lg:mt-2">{label}</p>
             </Reveal>
 
-            <div className="lg:border-l lg:border-border lg:pl-12 xl:pl-16">
+            <div className="min-w-0 lg:border-l lg:border-border lg:pl-12 xl:pl-16">
               <Reveal className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
                 <h2 className="font-serif text-[clamp(1.5rem,2.4vw,2.1rem)] leading-tight text-text">
                   {title}
@@ -96,7 +96,7 @@ export function Section({
             <p className="mono-label lg:mt-5">{label}</p>
           </Reveal>
 
-          <div className="lg:border-l lg:border-border lg:pl-12 xl:pl-16">
+          <div className="min-w-0 lg:border-l lg:border-border lg:pl-12 xl:pl-16">
             <Reveal>
               <h2 className="display text-[clamp(2.3rem,4.6vw,4.4rem)]">
                 {title}

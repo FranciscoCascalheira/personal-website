@@ -34,7 +34,7 @@ export const publicRecord = [
   },
   {
     id: "entities",
-    cite: "Ata n.º 3 — entidades, 20 Apr 2026",
+    cite: "Ata n.º 3 (jury minutes no. 3, on the companies), 20 Apr 2026",
     url: "https://www.cm-porto.pt/files/uploads/cms/Ata%20n%C2%BA%203%20opPORTOnities%20-%20Entidades.pdf",
     attests: "60 entities applied · 55 admitted, offering 90 positions · 5 excluded, named",
     // ponytail: %PDF proves it is a document and not the council's error page,
@@ -44,9 +44,9 @@ export const publicRecord = [
   },
   {
     id: "allocation",
-    cite: "Ata n.º 6 — alocação final, 26 May 2026",
+    cite: "Ata n.º 6 (jury minutes no. 6, the final allocation), 26 May 2026",
     url: "https://www.cm-porto.pt/files/uploads/cms/Ata%20n%C2%BA%206%20opPORTOnities%20-%20Aloca%C3%A7%C3%A3o%20final.pdf",
-    attests: "“matching realizado em plataforma digital própria do Programa” · 60 places filled",
+    attests: "“matching realizado em plataforma digital própria do Programa” (matching carried out on the programme's own digital platform) · 60 places filled",
     proof: "%PDF",
   },
   {
@@ -61,7 +61,7 @@ export const publicRecord = [
 export const caseMeta = {
   title: "opPORTOnities",
   docId: "FC-DOSSIER 01",
-  client: "Câmara Municipal do Porto",
+  client: "Câmara Municipal do Porto, the city council",
   programme: "Summer-internship programme, ages 18–21",
   role: "Sole developer — requirements to production",
   period: "Feb 2026 — present",
@@ -72,7 +72,7 @@ export const caseMeta = {
 
 export const abstract = {
   claim:
-    "Câmara Municipal do Porto places young people in summer internships through software one student built alone.",
+    "Porto's city council places young people in summer internships through software one student built alone.",
   body: "opPORTOnities is the recruitment platform behind the city's summer-internship programme: candidates aged 18–21 register, approved companies post vacancies, and applications move through a supervised pipeline to confirmed placements. I sat in the requirements meetings, designed the data model, wrote every line, and deployed it. I am the only engineer who has ever committed to this codebase.",
   metrics: [
     {

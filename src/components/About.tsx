@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Section } from "./Section";
 import { Reveal } from "./Reveal";
 import { AuthorPlate } from "./AuthorPlate";
@@ -7,9 +8,9 @@ export function About() {
   return (
     <Section
       id="about"
-      index="02"
+      index="03"
       label="The author"
-      title="Proof has a person behind it."
+      title="Who is behind the work."
       lede="The short version of who I am when I step away from the editor."
     >
       <div className="grid gap-12 lg:grid-cols-[300px_1fr] lg:gap-16">
@@ -29,8 +30,8 @@ export function About() {
               That conviction comes from the Austrian economists I read for
               fun: value isn&apos;t declared, it&apos;s demonstrated in
               exchange. It&apos;s why this site is built like a dossier rather
-              than a portfolio — one system, in production, examined honestly —
-              and why I care more about who depends on my software than what
+              than a portfolio, with work in production examined honestly, and
+              why I care more about who depends on my software than what
               the course syllabus says.
             </p>
             <p>
@@ -40,6 +41,12 @@ export function About() {
               deploys it and answers for it when it breaks. Away from the
               editor: philosophy, ancient history, cybersecurity, and
               Porto&apos;s tech and startup meetups.
+            </p>
+            <p>
+              <Link href="/appendix" className="accent-underline text-text">
+                What I read, and where the habit comes from
+              </Link>{" "}
+              is filed in the appendix.
             </p>
           </div>
 

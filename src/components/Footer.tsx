@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { site } from "@/lib/site";
 
 export function Footer() {
@@ -36,18 +37,21 @@ export function Footer() {
                 4&apos;s database load only on demand.
               </li>
               <li className="font-mono text-[0.68rem] text-text-faint">
-                First load ≈ 336 kB compressed · measured at build, 10 Oct 2026
+                First load ≈ 326 kB compressed · measured at build, 8 Dec 2026
                 · the marble, the map and the database arrive on demand
               </li>
             </ul>
           </div>
           <div className="no-print flex items-center gap-6 text-sm">
-            <a href="#work" className="link-quiet">
+            <Link href="/#work" className="link-quiet">
               Work
-            </a>
-            <a href="#contact" className="link-quiet">
+            </Link>
+            <Link href="/#contact" className="link-quiet">
               Contact
-            </a>
+            </Link>
+            <Link href="/appendix" className="link-quiet">
+              Appendix
+            </Link>
             <a href="/agenda" className="link-quiet">
               Book a call
             </a>

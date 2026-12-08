@@ -346,7 +346,9 @@ export default function UniSpotCaseStudyPage() {
                   <p className="mt-3 leading-relaxed text-text-muted">
                     {d.body}
                   </p>
-                  <p className="mono-label mt-3">commit: “{d.evidence}”</p>
+                  <p className="mono-label mt-3">
+                    commit: “{d.evidence}” ({d.gloss})
+                  </p>
                 </article>
               </Reveal>
             ))}

@@ -19,7 +19,7 @@
 export const caseMeta = {
   title: "KeyBlitz",
   docId: "FC-DOSSIER 04",
-  course: "LCOM (Laboratório de Computadores) · FEUP, LEIC 2025/26",
+  course: "LCOM (Computer Laboratory) · FEUP, University of Porto, 2025/26",
   team: "Group 2LEIC6_1 · a team of four",
   role: "The RTC driver + the game's interface layer — one of four",
   period: "Feb — Jun 2026",

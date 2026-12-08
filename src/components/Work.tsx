@@ -2,6 +2,8 @@ import Link from "next/link";
 import { projects, statusLegend, type Project } from "@/lib/data";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
+import { Fig0Plate } from "./Fig0Plate";
+import { Fig0Depth } from "./Fig0Depth";
 
 /** Exhibit letter from a project's place in the record: A is the flagship,
  *  B the second case study, C onward the ledger. Kept off the render index so
@@ -32,10 +34,10 @@ function CaseStudyTeaser({ project }: { project: Project }) {
             {project.name}
           </h3>
           <p className="mt-3 max-w-xl text-lg leading-relaxed text-field-ink-muted">
-            {project.tagline}. A full engineering teardown: the 12-model
-            schema as an explorable map, the application state machine, the
-            decisions that broke and how they were fixed — sourced from the
-            real repository.
+            {project.tagline}, built alone from the requirements meetings to
+            production. The case study has the 12-model schema as a map you
+            can walk, the application state machine, and what broke and how
+            it was fixed, all taken from the real repository.
           </p>
 
           <dl className="mt-8 grid grid-cols-2 gap-y-6 border-t border-field-rule pt-6 sm:grid-cols-4">
@@ -95,7 +97,7 @@ function SecondaryCase({ project, blurb }: { project: Project; blurb: string }) 
           {blurb}
         </p>
 
-        <dl className="mt-7 grid grid-cols-3 gap-x-5 border-t border-border pt-5 sm:gap-x-8">
+        <dl className="mt-7 grid max-w-3xl grid-cols-3 gap-x-5 border-t border-border pt-5 sm:gap-x-8">
           {project.metrics.map((m, i) => (
             <div
               key={m.label}
@@ -153,6 +155,17 @@ function ExhibitIndex({ items }: { items: Project[] }) {
           </div>
           <p className="text-sm leading-relaxed text-text-muted">
             {p.tagline}. {p.contributions[0]}
+            {p.links?.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                target="_blank"
+                rel="noreferrer"
+                className="accent-underline ml-3 whitespace-nowrap text-text"
+              >
+                {l.label} ↗
+              </a>
+            ))}
           </p>
           <span className="mono-label sm:text-right">
             {p.year} · {p.status}
@@ -175,6 +188,45 @@ function ExhibitIndex({ items }: { items: Project[] }) {
   );
 }
 
+/** fig. 0, the survey plate: the flagship's system etched over the city it
+ *  serves. It sits beside its exhibit, below the first written evidence. */
+function Fig0Figure() {
+  return (
+    <Reveal>
+              <figure>
+                {/* On a phone the survey is a landscape sheet crushed to a
+                    ~195px strip: the map goes faint and every label drops under
+                    the sub-640px micro cut. Give it real width in a scroll rail
+                    (the fig. 4 idiom) — the plate renders at 40rem, ~1.8× taller
+                    and legible, and you swipe to pan the city. Above sm it is
+                    whole and full-width exactly as before, and the WebGL depth
+                    layer (fine-pointer, ≥640px only) never sees the rail. */}
+                <div className="plate-rail -mx-5 overflow-x-auto overscroll-x-contain sm:mx-0 sm:overflow-x-visible">
+                  <div className="min-w-[40rem] px-5 sm:min-w-0 sm:px-0">
+                    <Fig0Depth>
+                      <Fig0Plate />
+                    </Fig0Depth>
+                  </div>
+                </div>
+                <figcaption className="mt-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-t border-border pt-3">
+                  <span className="max-w-xl text-sm leading-relaxed text-text-muted">
+                    fig. 0 — The matching network over the seven freguesias (civil
+                    parishes) of Porto, engraved from the official administrative charts.
+                    The amber line is an accepted application — the door the
+                    platform exists to open.
+                  </span>
+                  <span className="mono-label whitespace-nowrap" aria-hidden>
+                    ● candidate&ensp;□ company&ensp;— match
+                    <span className="ml-3 text-text-faint sm:hidden">
+                      · swipe →
+                    </span>
+                  </span>
+                </figcaption>
+              </figure>
+    </Reveal>
+  );
+}
+
 function Rule() {
   return <div aria-hidden className="h-px w-full bg-border" />;
 }
@@ -183,7 +235,9 @@ function Rule() {
  *  metric row so it sells the story instead of repeating the numbers. */
 const blurbs: Record<string, string> = {
   unispot:
-    "A staffing console that ran the bars at NOS Alive 2026 for FR Eventos — live, from a container behind the main stage. A full teardown: the 18-model schema, the shift lifecycle, and the idempotent console that outlasted a festival's network.",
+    "A staffing console that ran eighteen bars at NOS Alive 2026, a three-day music festival outside Lisbon, for the bar operator FR Eventos. I ran it from a container behind the main stage. The case study has the 18-model schema, the shift lifecycle, and the idempotent console that kept the roster correct when the venue network dropped.",
+  "network-planner":
+    "A planning platform for bus networks, built in three weeks on open timetable data for a Luxembourg transport authority's tender. The case study has the cost model, how it was checked against operator contracts it had not seen, and what the checks found wrong.",
 };
 
 export function Work() {
@@ -196,11 +250,12 @@ export function Work() {
       id="work"
       index="01"
       label="The evidence"
-      title="One system carries the argument."
-      lede="Real systems with real users. The flagship gets the depth it earned; the second, a case study of its own; the rest is stated briefly and honestly."
+      title="A year of software other people depend on."
+      lede="Eight pieces of work from 2026. The first three have a full case study; the rest get one honest line each."
     >
       <div className="space-y-10">
         <CaseStudyTeaser project={flagship} />
+        <Fig0Figure />
         {secondary.map((p) => (
           <SecondaryCase key={p.slug} project={p} blurb={blurbs[p.slug] ?? p.tagline} />
         ))}

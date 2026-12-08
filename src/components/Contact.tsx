@@ -44,7 +44,7 @@ export function Contact() {
       id="contact"
       index="05"
       label="Contact"
-      title="Let's build something."
+      title="Write to me."
       lede={`I graduate in July 2027 and can start full-time on ${site.availability.from}, as an EU citizen. Write, or take one of the open times below.`}
     >
       <Reveal>

@@ -18,10 +18,10 @@ export function Path() {
   return (
     <Section
       id="path"
-      index="04"
+      index="02"
       label="Path"
       title="How I got here."
-      lede="Work, study and the things I do because I want to."
+      lede="Work, study and what I took on beside them, most recent first."
       minor
     >
       <Reveal>

@@ -3,8 +3,6 @@ import { Reveal } from "./Reveal";
 import { Container } from "./Section";
 import { LiveStatusHeader } from "./LiveStatus";
 import { MagneticLink } from "./MagneticLink";
-import { Fig0Plate } from "./Fig0Plate";
-import { Fig0Depth } from "./Fig0Depth";
 import { publicRecord } from "@/lib/case-study";
 import { site } from "@/lib/site";
 
@@ -32,7 +30,7 @@ export function Hero({ proof }: { proof: Proof }) {
         <Reveal
           as="div"
           immediate
-          className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-border pb-5 pt-10 sm:pt-16"
+          className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-border pb-5 pt-10 sm:pt-12"
         >
           <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
             <p className="mono-label">{"/// FC-Dossier"}</p>
@@ -48,10 +46,10 @@ export function Hero({ proof }: { proof: Proof }) {
         </Reveal>
 
         {/* the claim — monumental, owning the first screen */}
-        <div className="pb-14 pt-12 sm:pb-20 sm:pt-16">
+        <div className="pb-14 pt-10 sm:pb-16 sm:pt-12">
           <Reveal immediate>
             <h1 className="line-mask">
-              <span className="line-inner display max-w-[17ch] text-[clamp(2.7rem,7.4vw,7rem)] leading-[0.92]">
+              <span className="line-inner display max-w-[17ch] text-[clamp(2.7rem,6.6vw,6.25rem)] leading-[0.92]">
                 The City of Porto runs its youth-internship programme on
                 software{" "}
                 <em className="focus-in not-italic">
@@ -66,14 +64,14 @@ export function Hero({ proof }: { proof: Proof }) {
               the paragraph so they never strand across the monumental air on the
               right, which is the cover's deliberate breathing room */}
           <Reveal delay={160} immediate>
-            <div className="mt-12 max-w-xl sm:mt-14">
+            <div className="mt-10 max-w-xl sm:mt-10">
               <p className="text-lg leading-relaxed text-text-muted">
-                I&apos;m Francisco Cascalheira, in my final year of Computer
-                Engineering at FEUP. For opPORTOnities I sat in the
-                requirements meetings, designed the 12-model schema, wrote all
-                294 commits, and deployed it. It is in production now. I
-                graduate in July 2027 and can start full-time on{" "}
-                {site.availability.from}.
+                I&apos;m Francisco Cascalheira, a software engineer in my final
+                year at the University of Porto. In 2026 I built that platform
+                alone, led the console that ran eighteen bars at a three-day
+                festival, and built most of a public-transport planner in three
+                weeks. I graduate in July 2027 and can start full-time on{" "}
+                {site.availability.from}, as an EU citizen.
               </p>
               <div className="no-print mt-8 flex flex-wrap items-center gap-3">
                 <MagneticLink
@@ -88,55 +86,31 @@ export function Hero({ proof }: { proof: Proof }) {
                     →
                   </span>
                 </MagneticLink>
-                <a
-                  href="#contact"
-                  className="inline-flex items-center border border-border-strong px-6 py-3 text-sm font-medium text-text transition-colors hover:bg-bg-elevated"
-                >
-                  Get in touch
-                </a>
+                {[
+                  { href: site.cv, label: "CV (PDF)", ext: true },
+                  { href: site.socials.github, label: "GitHub", ext: true },
+                  { href: `mailto:${site.email}`, label: "Email", ext: false },
+                ].map((l) => (
+                  <a
+                    key={l.label}
+                    href={l.href}
+                    {...(l.ext ? { target: "_blank", rel: "noreferrer" } : {})}
+                    className="inline-flex items-center border border-border-strong px-5 py-3 text-sm font-medium text-text transition-colors hover:bg-bg-elevated"
+                  >
+                    {l.label}
+                  </a>
+                ))}
               </div>
             </div>
           </Reveal>
         </div>
 
-        {/* the document resumes — fig. 0 and the receipts, full width */}
+        {/* the receipts for the claim, directly under it. fig. 0 moved into the
+            work section, beside the exhibit it illustrates: on a phone it was the
+            whole second screen, ahead of any written evidence. */}
         <div className="pb-16">
-            {/* fig. 0 — the survey plate: the system etched over the city */}
-            <Reveal delay={120}>
-              <figure>
-                {/* On a phone the survey is a landscape sheet crushed to a
-                    ~195px strip: the map goes faint and every label drops under
-                    the sub-640px micro cut. Give it real width in a scroll rail
-                    (the fig. 4 idiom) — the plate renders at 40rem, ~1.8× taller
-                    and legible, and you swipe to pan the city. Above sm it is
-                    whole and full-width exactly as before, and the WebGL depth
-                    layer (fine-pointer, ≥640px only) never sees the rail. */}
-                <div className="plate-rail -mx-5 overflow-x-auto overscroll-x-contain sm:mx-0 sm:overflow-x-visible">
-                  <div className="min-w-[40rem] px-5 sm:min-w-0 sm:px-0">
-                    <Fig0Depth>
-                      <Fig0Plate />
-                    </Fig0Depth>
-                  </div>
-                </div>
-                <figcaption className="mt-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-t border-border pt-3">
-                  <span className="max-w-xl font-mono text-[0.72rem] font-medium leading-relaxed text-text-faint">
-                    fig. 0 — The matching network over the seven freguesias of
-                    Porto, engraved from the official administrative charts.
-                    The amber line is an accepted application — the door the
-                    platform exists to open.
-                  </span>
-                  <span className="mono-label whitespace-nowrap" aria-hidden>
-                    ● candidate&ensp;□ company&ensp;— match
-                    <span className="ml-3 text-text-faint sm:hidden">
-                      · swipe →
-                    </span>
-                  </span>
-                </figcaption>
-              </figure>
-            </Reveal>
-
             {/* the evidence — a ruled ledger, stamped */}
-            <Reveal delay={300} className="mt-16 sm:mt-20">
+            <Reveal delay={300}>
               <div className="flex flex-wrap items-end justify-between gap-4 pb-4">
                 <p className="mono-label">Exhibit record</p>
                 <p className="stamp">
@@ -169,7 +143,7 @@ export function Hero({ proof }: { proof: Proof }) {
                         rel="noreferrer"
                         className="link-quiet"
                       >
-                        Câmara Municipal do Porto
+                        Câmara Municipal do Porto, the city council
                         <span className="ml-1 text-text-faint" aria-hidden>
                           ↗
                         </span>

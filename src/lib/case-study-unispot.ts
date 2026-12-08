@@ -49,7 +49,7 @@ export const caseMeta = {
   title: "UniSpot",
   docId: "FC-DOSSIER 02",
   client: "FR Eventos (FR Unipessoal, Lda)",
-  event: "NOS Alive 2026 · 9–11 July · Algés",
+  event: "NOS Alive 2026, a three-day music festival · 9–11 July · Algés, outside Lisbon",
   role: "Lead developer — 523 of 596 commits, with two colleagues",
   period: "May 2026 — present",
   // Not "In production": a live pilot at one festival, not an ongoing system
@@ -463,24 +463,28 @@ export const decisions = [
     title: "Make the console idempotent, or lose the floor",
     body: "The console's mass actions are not naturally repeatable: an anonymous entry creates people, a mass exit closes shifts by count. Routes retry on a dropped connection — including the retry after a transaction that committed but whose acknowledgement was lost on venue wifi. Re-running that duplicates people and their hours. The fix is a batch key (ConsoleActionBatch) written as the first row of the transaction, so it commits atomically with the work; a re-send collides on the primary key and returns the stored result. Mass exit closes with an atomic claim — updateMany where the shift is still open — so a second manager gets nothing, not a phantom exit. This is fig. 4.",
     evidence: "Endurecimento pré-lançamento: idempotência da consola e confiança na faturação",
+    gloss: "Pre-launch hardening: console idempotency and trust in billing",
   },
   {
     index: "4.2",
     title: "The night, not the calendar day",
     body: "Every read of “today” once derived the day from calendar midnight, so a night that ran to 06:00 split across two days and a 100%-night event broke. The operational day runs from a per-event cutoff to the next cutoff (default 07:00), so a late exit stays in the night it belongs to. The first version anchored the boundary to UTC and, in summer time, stranded a 06:30 Lisbon exit in the previous night; it now works in local wall-clock time.",
     evidence: "definir e editar a hora de corte do dia operacional",
+    gloss: "set and edit the operational day's cutoff hour",
   },
   {
     index: "4.3",
     title: "Resolve who you are before you touch anything",
     body: "On a shared database, one wrong query hands one company's roster to another. Every request resolves an admin context first — which company, which events, which bars this caller may see, and whether they may see money at all — and scoped routes re-query the event under that scope before acting. The money-blind MANAGER role is a single capability check, not a rule re-implemented per screen.",
     evidence: "fecha três fugas entre inquilinos nas rotas sem eventId no caminho",
+    gloss: "closes three tenant leaks in routes with no eventId in the path",
   },
   {
     index: "4.4",
     title: "Never bill zero to someone who worked",
     body: "Real events have missing and late punches. Billing takes real hours from a clean punch pair, falls back to planned hours when a pair is missing, and only ever bills zero to someone marked absent — and every planned fallback is flagged for a human, not settled silently. A separate flag distinguishes a deliberate zero rate from an unresolved one, because the two used to collapse into the same number.",
     evidence: "faturação real, fallback planeado",
+    gloss: "real billing, planned fallback",
   },
 ] as const;
 

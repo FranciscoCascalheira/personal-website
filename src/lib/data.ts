@@ -2,10 +2,12 @@
 // (solo commit counts, production status, aggregate vacancy counts). No repo
 // links to employer IP; case studies describe, they don't expose.
 
-/** Three states, and each one is a fact about who depends on the thing:
+/** Five states, and each one is a fact about who depends on the thing:
  *
  *    In production  — people who are not me depend on it today.
  *    In development — it is being written now.
+ *    Submitted      — handed in as part of a public tender bid.
+ *    Public         — the code and a running instance are open to anyone.
  *    Delivered      — handed over and accepted; nobody is adding to it.
  *
  *  The rungs used to be "In production | Shipped | Delivered", which read like a
@@ -13,7 +15,7 @@
  *  demo on a generated subdomain in the same word as a municipal platform with
  *  real users, and it sat on a card whose own summary said "ready to deploy".
  *  A word that flatters every rung equally is not a status. It is decoration. */
-export type Status = "In production" | "In development" | "Delivered";
+export type Status = "In production" | "In development" | "Submitted" | "Public" | "Delivered";
 
 // The ledger's key. The status term is the data token (mono, like the column
 // it defines); its gloss is a sentence, so it is set in sans — mono is for
@@ -21,6 +23,8 @@ export type Status = "In production" | "In development" | "Delivered";
 export const statusLegend: { term: Status; gloss: string }[] = [
   { term: "In production", gloss: "someone other than me depends on it today" },
   { term: "In development", gloss: "being written now" },
+  { term: "Submitted", gloss: "handed in with a public tender bid" },
+  { term: "Public", gloss: "code and a running instance anyone can open" },
   { term: "Delivered", gloss: "handed over, accepted, finished" },
 ];
 
@@ -45,6 +49,9 @@ export type Project = {
    *  this — EngineHER does, deliberately: a team academic project reads
    *  quieter than the solo/lead ones, so it stays a linked ledger row. */
   secondaryCase?: boolean;
+  /** Outside links a reader can open from the ledger row (public code, a
+   *  running instance). Only for work whose source is mine to publish. */
+  links?: { label: string; href: string }[];
 };
 
 export const projects: Project[] = [
@@ -126,8 +133,88 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "engineher",
+    slug: "network-planner",
     index: "03",
+    name: "Transit network planner",
+    tagline: "A public-transport planning platform for a tender bid",
+    // The company and the buyer stay unnamed, as on the CV. Numbers come from
+    // the private repository and are checked by verify-claims; no screenshots,
+    // demo or client data appear on this site.
+    client: "A Luxembourg transport authority (tender)",
+    year: "2026",
+    role: "Built most of it — 172 of 215 commits, with two colleagues",
+    status: "Submitted",
+    caseStudyHref: "/work/network-planner",
+    secondaryCase: true,
+    summary:
+      "A planning platform for bus networks, built on open GTFS timetable data for a Luxembourg transport authority's tender: a line editor with routing, timetables and fleet sizing, a cost model, and population coverage of stops, in English and French.",
+    contributions: [
+      "Built most of the platform in three weeks on open GTFS data, at a data and AI company for the public sector.",
+      "Wrote a bottom-up cost model and validated it against operator contracts it had not seen: 9.9% mean error.",
+      "Wrote the 51-page technical proposal and the requirements matrix for the bid.",
+    ],
+    stack: ["Python", "FastAPI", "Next.js", "TypeScript", "PostgreSQL", "MapLibre"],
+    metrics: [
+      { value: "3", label: "weeks to the bid" },
+      { value: "9.9%", label: "cost-model error" },
+      { value: "51", label: "page proposal" },
+    ],
+  },
+  {
+    slug: "student-app",
+    index: "04",
+    name: "Unilinkr student app",
+    tagline: "A student-work app, rebuilt in React Native",
+    year: "2026",
+    role: "Sole developer — 517 commits",
+    status: "In development",
+    summary:
+      "The React Native (Expo) rebuild of the Unilinkr student app, launching next to replace the Flutter app in production since 2023.",
+    contributions: [
+      "I rebuilt it alone to replace the Flutter app in production since 2023: 52 test files under the Node test runner, and token refresh by session generation.",
+    ],
+    stack: ["React Native", "Expo", "TypeScript"],
+    metrics: [],
+  },
+  {
+    slug: "platform-security",
+    index: "05",
+    name: "Core platform security",
+    tagline: "Security and reliability work on Unilinkr's main platform",
+    year: "2026",
+    role: "Security and reliability",
+    status: "In production",
+    summary:
+      "Security and reliability work on the main Unilinkr platform, a student-work marketplace with 45,000 student accounts.",
+    contributions: [
+      "Closed an authentication bypass, removed SQL-injection vectors from analytics and search, added rate limiting and a CORS allowlist, wrapped the critical writes in transactions, and rebuilt the integration suite to run in CI.",
+    ],
+    stack: ["Node.js", "Express", "PostgreSQL"],
+    metrics: [],
+  },
+  {
+    slug: "veto",
+    index: "06",
+    name: "VETO",
+    tagline: "An LLM agent that argues against an investment thesis",
+    year: "2026",
+    role: "Personal project — public code",
+    status: "Public",
+    links: [
+      { label: "Open it", href: "https://veto-production.up.railway.app" },
+      { label: "Code", href: "https://github.com/FranciscoCascalheira/veto" },
+    ],
+    summary:
+      "An LLM agent that splits an investment thesis into falsifiable premises, verifies each with server-side web search, runs the bear case and issues a BLESSED or REFUSED verdict it defends or amends when contested.",
+    contributions: [
+      "It splits the thesis into falsifiable premises, checks each against fresh web sources, runs the bear case and issues a BLESSED or REFUSED verdict that it defends or amends when contested.",
+    ],
+    stack: ["Next.js", "TypeScript", "Claude API"],
+    metrics: [],
+  },
+  {
+    slug: "engineher",
+    index: "07",
     name: "EngineHER",
     tagline: "A mentorship app tackling the gender gap in engineering",
     // 2025 was wrong: the repository was created 25 Feb 2026 and its four
@@ -155,7 +242,7 @@ export const projects: Project[] = [
   },
   {
     slug: "keyblitz",
-    index: "04",
+    index: "08",
     name: "KeyBlitz",
     tagline: "A typing game on the metal — C on MINIX 3",
     // The register counterweight: the only case study that lives at the bottom
@@ -192,9 +279,16 @@ export type Experience = {
 export const trajectory: Experience[] = [
   {
     role: "Head of Product",
-    org: "Universal Linker",
+    org: "Universal Linker (Unilinkr)",
     period: "Jan 2026 — Present",
-    note: "Head of Product since May 2026, software engineer before that. Sole developer of a recruitment platform in production for Câmara Municipal do Porto; lead developer of UniSpot; contributor to the company product.",
+    note: "A student-work marketplace with 45,000 student accounts. Head of Product since May 2026, software engineer before that. Sole developer of the City of Porto's internship platform and of the new React Native student app; lead developer of UniSpot; security and reliability work on the main platform.",
+    kind: "work",
+  },
+  {
+    role: "Software Engineer, project-based",
+    org: "Data and AI company for the public sector",
+    period: "Oct 2026 — Present",
+    note: "Project-based, alongside my final year; the company is in Lisbon and I work remotely. Built most of a public-transport network planner for a Luxembourg transport authority's tender, and wrote the 51-page technical proposal; the bid went in in November 2026.",
     kind: "work",
   },
   {
@@ -205,10 +299,17 @@ export const trajectory: Experience[] = [
     kind: "work",
   },
   {
+    role: "Finalist, University category (1 of 6)",
+    org: "Santander X Portugal Award 2026",
+    period: "2026",
+    note: "Representing Unilinkr.",
+    kind: "leadership",
+  },
+  {
     role: "Secretary",
     org: "ACM FEUP — Porto Student Chapter",
     period: "Sep 2025 — Sep 2026",
-    note: "Student events and CTF activities with the U.Porto community.",
+    note: "Student events and capture-the-flag security activities at the University of Porto's engineering faculty.",
     kind: "leadership",
   },
   {
@@ -222,7 +323,7 @@ export const trajectory: Experience[] = [
     role: "BSc, Computer Engineering",
     org: "Faculty of Engineering, University of Porto (FEUP)",
     period: "2024 — 2027 (expected)",
-    note: "Currently in the third and final year.",
+    note: "In the third and final year; graduating July 2027.",
     kind: "education",
   },
 ];

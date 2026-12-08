@@ -8,10 +8,10 @@ export function Stack() {
   return (
     <Section
       id="stack"
-      index="03"
+      index="04"
       label="Stack"
-      title="The tools I reach for."
-      lede="TypeScript on both ends, Postgres underneath, and whatever the problem actually needs."
+      title="What I build with."
+      lede="TypeScript on both ends and Postgres underneath for products; Python where the problem is data."
       minor
     >
       {/* fills the content column so its right edge meets the deck's — the two
