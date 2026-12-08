@@ -207,14 +207,14 @@ export const trajectory: Experience[] = [
   {
     role: "Secretary",
     org: "ACM FEUP — Porto Student Chapter",
-    period: "2025 — Present",
-    note: "Third-ranking officer of the chapter; full ACM international membership. Involved in student events and CTF activities with the U.Porto community.",
+    period: "Sep 2025 — Sep 2026",
+    note: "Student events and CTF activities with the U.Porto community.",
     kind: "leadership",
   },
   {
     role: "Software Developer",
     org: "Cascalheira & Filho Lda",
-    period: "Jul — Sep 2024",
+    period: "Jul — Sep 2025",
     note: "My family's machinery business, running since 1985. I built the internal software it uses to track sales and invoicing, replacing paper and spreadsheets.",
     kind: "work",
   },
@@ -225,30 +225,16 @@ export const trajectory: Experience[] = [
     note: "Currently in the third and final year.",
     kind: "education",
   },
-  {
-    role: "ISC2 Cybersecurity Certification",
-    org: "In progress",
-    period: "2026",
-    note: "Network security, cryptography and vulnerability assessment.",
-    kind: "cert",
-  },
-  {
-    role: "EBEC Porto 2025",
-    org: "Case Study Competition — organised by BEST",
-    period: "2025",
-    note: "Certificate of participation in the pan-European engineering competition.",
-    kind: "cert",
-  },
 ];
 
 export const skills: { group: string; items: string[] }[] = [
   {
     group: "Languages",
-    items: ["TypeScript", "Python", "Java", "C++", "SQL", "Dart"],
+    items: ["TypeScript", "Python", "Java", "C", "SQL", "Dart"],
   },
   {
     group: "Web & Backend",
-    items: ["React", "Next.js", "Node.js", "Express", "Prisma", "HTML/CSS"],
+    items: ["React", "Next.js", "React Native", "Node.js", "Express", "Prisma"],
   },
   {
     group: "Data & Infra",
