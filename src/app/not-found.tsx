@@ -42,7 +42,7 @@ export default function NotFound() {
                 This page isn&apos;t on file.
               </h1>
               <p className="mt-8 max-w-xl text-lg leading-relaxed text-text-muted">
-                The document you asked for isn&apos;t in the record — it may
+                The document you asked for isn&apos;t in the record. It may
                 have been moved, or it never existed. Everything that is filed
                 starts at the index.
               </p>

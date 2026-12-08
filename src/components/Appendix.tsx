@@ -19,8 +19,8 @@ export function Appendix() {
           what built me. Two things I keep coming back to:{" "}
           <em className="text-text">
             Plato&apos;s cave and Turing&apos;s machine
-          </em>{" "}
-          — everything below is filed under one of the two.
+          </em>
+          . Everything below is filed under one of the two.
         </>
       }
     >
@@ -40,7 +40,7 @@ export function Appendix() {
               <div className="mt-5 space-y-4 text-sm leading-relaxed text-text-muted">
                 <p>
                   Cascalheira &amp; Filho is my family&apos;s workshop in
-                  Proença-a-Nova — chainsaws, bicycles, tractor parts. I spent
+                  Proença-a-Nova: chainsaws, bicycles, tractor parts. I spent
                   the summer before FEUP at the bench: open the machine, find
                   the failing part, fix the actual fault, put it back together.
                   The summer after first year I went back and replaced the
@@ -48,7 +48,7 @@ export function Appendix() {
                 </p>
                 <p>
                   The method survived the change of material. Everything in
-                  this dossier — the schema, the production discipline — is
+                  this dossier (the schema, the production discipline) is
                   bench work with cleaner hands.
                 </p>
               </div>

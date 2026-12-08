@@ -296,7 +296,7 @@ export function RaceCondition() {
           <p className="mt-3 max-w-3xl border-l-2 border-accent pl-3 font-mono text-xs leading-relaxed text-accent-text">
             The run disagrees with the printed figure: Postgres returned{" "}
             {run.matches} row{run.matches === 1 ? "" : "s"} where this figure
-            claims {guard.matches}. Trust the run, not the print — and tell me,
+            claims {guard.matches}. Trust the run, not the print, and tell me,
             because one of the two is wrong.
           </p>
         )}
@@ -326,7 +326,7 @@ export function RaceCondition() {
             className="font-mono text-xs text-text-faint"
           >
             {phase === "printed" &&
-              `Loads a real ${raceEngineWeight} Postgres, compiled to WebAssembly — only if you ask.`}
+              `Loads a real ${raceEngineWeight} Postgres, compiled to WebAssembly, only if you ask.`}
             {phase === "loading" &&
               "A whole Postgres, arriving. It is cached after this."}
             {phase === "running" && "Two transactions, one instant."}

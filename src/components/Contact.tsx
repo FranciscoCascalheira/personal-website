@@ -63,7 +63,7 @@ export function Contact() {
         >
           <span className="accent-underline">{site.email}</span>
           <span
-            className="ml-3 inline-block text-text-faint transition-transform group-hover:translate-x-1"
+            className="ml-3 hidden text-text-faint sm:inline-block transition-transform group-hover:translate-x-1"
             aria-hidden
           >
             →
