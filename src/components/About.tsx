@@ -34,7 +34,7 @@ export function About() {
               the course syllabus says.
             </p>
             <p>
-              I&apos;m a third-year Computer Engineering student in Porto. I
+              I&apos;m in my final year of Computer Engineering in Porto. I
               like owning a product end to end: sitting in the requirements
               meeting, designing the data model, and being the person who
               deploys it and answers for it when it breaks. Away from the

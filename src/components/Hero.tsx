@@ -36,7 +36,7 @@ export function Hero({ proof }: { proof: Proof }) {
         >
           <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
             <p className="mono-label">{"/// FC-Dossier"}</p>
-            <p className="mono-label">Software developer</p>
+            <p className="mono-label">Software engineer</p>
             <p className="mono-label">{site.locator}</p>
           </div>
           <div className="no-print">
@@ -68,10 +68,12 @@ export function Hero({ proof }: { proof: Proof }) {
           <Reveal delay={160} immediate>
             <div className="mt-12 max-w-xl sm:mt-14">
               <p className="text-lg leading-relaxed text-text-muted">
-                I&apos;m Francisco Cascalheira, a third-year Computer
-                Engineering student at FEUP. For opPORTOnities I sat in the
+                I&apos;m Francisco Cascalheira, in my final year of Computer
+                Engineering at FEUP. For opPORTOnities I sat in the
                 requirements meetings, designed the 12-model schema, wrote all
-                294 commits, and deployed it. It is in production now.
+                294 commits, and deployed it. It is in production now. I
+                graduate in July 2027 and can start full-time on{" "}
+                {site.availability.from}.
               </p>
               <div className="no-print mt-8 flex flex-wrap items-center gap-3">
                 <MagneticLink

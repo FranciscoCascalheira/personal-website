@@ -59,7 +59,7 @@ const SOURCE =
 const SCHEMA = join(SOURCE, "packages/backend/prisma/schema.prisma");
 /** The commit fig. 3 recounts. Its pre-fix states are only publishable while it
  *  stays an ancestor of what is deployed — history, not a live advisory. */
-const AUDIT_COMMIT = "cc0899d";
+const AUDIT_COMMIT = "a380592";
 
 if (!existsSync(SCHEMA)) {
   // Railway builds from this repo alone and has never seen TERA-LINKR. Skipping
@@ -180,7 +180,7 @@ for (const [file, re, what] of [
 }
 
 // ── fig. 3's docket line ─────────────────────────────────────────────────────
-// The ledger prints "cc0899d · 1 April 2026 · 34 files · +628 −193" as the
+// The ledger prints "a380592 · 1 April 2026 · 34 files · +628 −193" as the
 // evidence a reader can check with git. So check it with git.
 const auditSrc = readFileSync("src/lib/audit.ts", "utf8");
 const field = (k, re = "\\d+") => auditSrc.match(new RegExp(`${k}:\\s*"?(${re})"?`))?.[1];

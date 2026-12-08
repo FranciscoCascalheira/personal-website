@@ -4,16 +4,16 @@
  *
  *  - The bug is exhibit 3.4: confirming a placement was neither atomic nor
  *    exhaustive, so one candidate could be placed twice.
- *  - `cc0899d` (2026-04-01, the audit of fig. 3) wrapped the confirm in a
+ *  - `a380592` (2026-04-01, the audit of fig. 3) wrapped the confirm in a
  *    transaction and re-read the candidate's state inside it. Replayed here,
  *    that guard STILL places the candidate twice: it is a check-then-act, and
  *    under READ COMMITTED both transactions read before either writes.
- *  - `61c423e` (2026-04-26) — landed, misleadingly, under the message
+ *  - `4e4cb99` (2026-04-26) — landed, misleadingly, under the message
  *    "refactor(ui): migrate remaining pages to PageHeader (combined with prior
  *    edits)" — deleted the candidate-side confirm route altogether and moved
  *    final placement to the company's /select, guarded by three
  *    compare-and-sets. That is the guard in production today.
- *  - `3eabd99` (2026-04-29, "Harden matching flows with race-condition
+ *  - `82e396b` (2026-04-29, "Harden matching flows with race-condition
  *    coverage") added the integration tests that hold it down. It is the
  *    commit decision 4.2 cites.
  *
@@ -260,7 +260,7 @@ export const raceGuards: Guard[] = [
   {
     id: "reread",
     lever: "re-read inside the transaction",
-    commit: "cc0899d",
+    commit: "a380592",
     date: "1 Apr 2026 — the audit of fig. 3",
     summary:
       "The transaction re-reads the candidate's status before writing, and rejects the competing selections too.",
@@ -381,7 +381,7 @@ export const raceGuards: Guard[] = [
   {
     id: "cas",
     lever: "compare-and-set",
-    commit: "61c423e",
+    commit: "4e4cb99",
     date: "26 Apr 2026 — in production today",
     summary:
       "The guard stops being a question and becomes the write: claim the candidate conditionally, and believe the row count.",

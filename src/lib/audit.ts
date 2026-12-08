@@ -1,7 +1,7 @@
 // fig. 3 — the audit ledger. Everything here is recounted from the diff of a
 // single commit in the TERA-LINKR repository:
 //
-//   cc0899d · 2026-04-01 · "fix: comprehensive platform audit — 91 bugs fixed
+//   a380592 · 2026-04-01 · "fix: comprehensive platform audit — 91 bugs fixed
 //   across 4 passes" · 34 files, +628 −193
 //
 // The commit is an ancestor of the deployed branch with 74 commits after it,
@@ -10,7 +10,7 @@
 // see `reconciliation` for what that convention does and doesn't support.
 
 export const auditCommit = {
-  hash: "cc0899d",
+  hash: "a380592",
   date: "1 April 2026",
   message: "fix: comprehensive platform audit — 91 bugs fixed across 4 passes",
   files: 34,

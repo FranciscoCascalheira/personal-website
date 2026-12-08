@@ -200,8 +200,8 @@ export const trajectory: Experience[] = [
   {
     role: "Founding Engineer",
     org: "Monolítica",
-    period: "Aug 2026 — Present",
-    note: "An early-stage company building data and AI systems for factories and local government in northern Portugal. One of five founders, in parallel with Universal Linker; my part right now is the first conversations.",
+    period: "Aug — Oct 2026",
+    note: "One of five founders of an early-stage data and AI company, part-time alongside Universal Linker.",
     kind: "work",
   },
   {
@@ -257,6 +257,6 @@ export const interests = [
 
 export const languages: { name: string; level: string }[] = [
   { name: "Portuguese", level: "Native" },
-  { name: "English", level: "B2" },
+  { name: "English", level: "professional working proficiency" },
   { name: "Spanish", level: "B1" },
 ];

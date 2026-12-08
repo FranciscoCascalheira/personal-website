@@ -2,13 +2,13 @@
 
 export const site = {
   name: "Francisco Cascalheira",
-  role: "Software Developer",
+  role: "Software Engineer",
   location: "Porto, Portugal",
   locator: "PORTO · PT",
   coordinates: "41.1579° N, 8.6291° W",
   url: "https://www.franciscocascalheira.com",
   description:
-    "The City of Porto runs its youth-internship programme on software I built alone. Third-year Computer Engineering student at FEUP; sole developer of a recruitment platform in production for Câmara Municipal do Porto.",
+    "The City of Porto runs its youth-internship programme on software I built alone. Software engineer and Head of Product, in the final year of Computer Engineering at FEUP. I graduate in July 2027 and can start full-time on 19 July 2027, as an EU citizen.",
   email: "francisco.cascalheira2006@gmail.com",
   socials: {
     linkedin: "https://www.linkedin.com/in/francisco-cascalheira-b898a7405/",
@@ -28,7 +28,9 @@ export const site = {
    *  Set `open: false` and the line stops printing. */
   availability: {
     open: true,
-    asOf: "2026-09-30",
+    asOf: "2026-12-08",
+    /** Monday after the last FEUP exam of 2026/27 (13 July). */
+    from: "19 July 2027",
   },
 } as const;
 

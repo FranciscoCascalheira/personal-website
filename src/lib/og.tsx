@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const ogSize = { width: 1200, height: 630 };
 export const ogContentType = "image/png";
-export const ogAlt = "Francisco Cascalheira — Software Developer";
+export const ogAlt = "Francisco Cascalheira — Software Engineer";
 
 // The PUBLIC RECORD identity, in link-preview form: warm ivory paper, ruled
 // hairlines, the claim in Instrument Serif, mono marginalia, an amber stamp.
@@ -45,7 +45,7 @@ async function loadFaces(name: string, family: string, text: string): Promise<Fa
 
 /** Defaults are the homepage card; other documents (e.g. /agenda) pass their own lines. */
 export async function renderOgImage({
-  header = "/// FC-Dossier · Software developer · Porto · PT",
+  header = "/// FC-Dossier · Software engineer · Porto · PT",
   claim = "The City of Porto runs its youth-internship programme",
   rupture = "on software I built alone.",
   after = "",
