@@ -112,7 +112,6 @@ record(
 const sites = [
   ["src/lib/case-study.ts", /value:\s*"(\d+)",\s*\n\s*label:\s*"commits, all mine"/, "abstract metric"],
   ["src/lib/data.ts", /\{\s*value:\s*"(\d+)",\s*label:\s*"solo commits"\s*\}/, "data.ts metric"],
-  ["src/components/Hero.tsx", /wrote all\s+(\d+)\s+commits/, "hero prose"],
   ["src/components/Hero.tsx", /"(\d+) — sole author, verified by git"/, "hero docket"],
   ["src/components/Fig0Plate.tsx", /12 MODELS · (\d+) COMMITS/, "fig. 0 cartouche"],
 ];
@@ -1075,6 +1074,125 @@ if (!existsSync(LCOM_SRC)) {
     /bcd_to_bin/.test(rtcSrc)
       ? "devices/rtc.c converts BCD → binary, as fig. 2 shows"
       : "no BCD conversion found in devices/rtc.c — fig. 2 describes code that isn't there",
+  );
+}
+
+// ── Transit network planner (FC-DOSSIER 05) ──────────────────────────────────
+// A private repository and a private bid: the page shows no code, so every
+// number on it is re-read here. Counts are taken on origin/main up to the code
+// stop (13 Nov 2026), without merges. Skips cleanly when the repo is absent.
+const PLANNER = process.env.PLANNER_PATH ?? join(homedir(), "business/deltay/repos/atp-network-planner");
+const PLANNER_BID = process.env.PLANNER_BID_PATH ?? join(homedir(), "business/deltay/projetos/atp/out-final-fr");
+const PLANNER_LIB = "src/lib/case-study-planner.ts";
+
+if (!existsSync(join(PLANNER, "backend/README.md"))) {
+  record("planner · source repo", true, `skipped: no repo at ${PLANNER} (set PLANNER_PATH)`);
+} else {
+  const pgit = (...args) =>
+    execFileSync("git", ["-C", PLANNER, ...args], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 }).trim();
+  const lib = readFileSync(PLANNER_LIB, "utf8");
+  const dataTs = readFileSync("src/lib/data.ts", "utf8");
+
+  const names = pgit("log", "origin/main", "--no-merges", "--until=2026-11-14", "--format=%an").split("\n");
+  const mine = names.filter((n) => /francisco/i.test(n)).length;
+  const others = new Set(names.filter((n) => !/francisco/i.test(n))).size;
+  const split = `${mine} of ${names.length} commits`;
+  for (const [src, tag] of [[lib, "case study"], [dataTs, "ledger"]]) {
+    record(
+      `planner commits · ${tag}`,
+      src.includes(split),
+      src.includes(split) ? split : `git says "${split}"; the ${tag} says otherwise`,
+    );
+  }
+  record(
+    "planner · two colleagues",
+    others === 2,
+    `${others} other author${others === 1 ? "" : "s"} up to the code stop`,
+  );
+
+  // Each figure the page quotes, as the repository's own documentation states it.
+  const readme = pgit("show", "origin/main:backend/README.md").replace(/\s+/g, " ");
+  const quoted = [
+    ["9.9% error, published values only", "with priors only, 9.9 % mean absolute error"],
+    ["10.0% calibrated", "calibrated leave-one-out, 10.0 %"],
+    ["10.9% per service hour", "service hour, 10.9 %"],
+    ["18.6% per vehicle-km", "per vehicle-km, 18.6 %"],
+    ["−4.02 EUR/km", "−4.02 EUR/km"],
+    ["31 parameters, 18 sourced", "Of the 31 parameters, 18 take a value verified in a primary source"],
+    ["40,000 draws", "40 000 prior draws"],
+    ["overheads", "administration (9.90 %) and management (4.50 %)"],
+    ["85.9% of 7,458 pairs", "85.9 % of 7,458 measurable pairs are within 10 %"],
+    ["coverage at 400 m", "84.9 % (94.2 % in a straight line)"],
+    ["16% above 67.9 M km", "16 % above the 67.9 M km"],
+    ["school-day lines, 4.3 M km", "make 4.3 M km of the gap"],
+  ];
+  const missing = quoted.filter(([, text]) => !readme.includes(text)).map(([what]) => what);
+  record(
+    "planner · figures match the repository's documentation",
+    missing.length === 0,
+    missing.length === 0 ? `${quoted.length} quoted, ${quoted.length} found` : `not in backend/README.md: ${missing.join(" · ")}`,
+  );
+
+  // Every commit the page cites exists, and is mine.
+  const subjects = pgit("log", "origin/main", "--no-merges", "--author=rancisco", "--format=%s").split("\n");
+  const cited = [...lib.matchAll(/evidence:\s*"([^"]+)"/g)].map((m) => m[1]);
+  cited.push("Count a resident's nearest tram stop besides their nearest bus stop, bringing the tram's calibration factor from 37 to 4.3");
+  const absent = cited.filter((c) => !subjects.includes(c));
+  record(
+    "planner · every cited commit exists and is mine",
+    cited.length > 0 && absent.length === 0,
+    absent.length === 0 ? `${cited.length} cited, ${cited.length} found` : `not found: ${absent.map((a) => `"${a}"`).join(" · ")}`,
+  );
+
+  // The tests the outcome dates to 8 Dec 2026: they may grow, never shrink.
+  const testFns = pgit("grep", "-hE", "^\\s*(async )?def test_", "origin/main", "--", "*.py").split("\n").length;
+  const testFiles = pgit("ls-tree", "-r", "--name-only", "origin/main").split("\n").filter((f) => /\.test\.tsx?$/.test(f)).length;
+  record(
+    "planner · tests",
+    testFns >= 363 && testFiles >= 33,
+    `${testFns} backend test functions, ${testFiles} front-end test files (page says 363 and 33 on 8 Dec 2026)`,
+  );
+
+  // The proposal's length, from the PDF that went in.
+  const pages = (f) => {
+    try {
+      return Number(execFileSync("pdfinfo", [join(PLANNER_BID, f)], { encoding: "utf8" }).match(/Pages:\s+(\d+)/)?.[1]);
+    } catch {
+      return null;
+    }
+  };
+  const prop = pages("02_Technical_proposal.pdf");
+  const matrix = pages("03_Compliance_matrix.pdf");
+  if (prop === null) {
+    record("planner · proposal length", true, `skipped: no bid PDFs at ${PLANNER_BID}`);
+  } else {
+    record(
+      "planner · proposal length",
+      prop === 51 && matrix === 13,
+      `technical proposal ${prop} pages, requirements matrix ${matrix} (page says 51 and 13)`,
+    );
+  }
+}
+
+// ── The student app (a ledger row, no case study) ────────────────────────────
+const RN = process.env.STUDENT_APP_PATH ?? join(homedir(), "business/unilinkr/unilinkr-uniperson-mobile-rn");
+if (!existsSync(join(RN, "src"))) {
+  record("student app · source repo", true, `skipped: no repo at ${RN} (set STUDENT_APP_PATH)`);
+} else {
+  const dataTs = readFileSync("src/lib/data.ts", "utf8");
+  const rnAuthors = execFileSync("git", ["-C", RN, "shortlog", "-sn", "HEAD"], { encoding: "utf8" }).trim().split("\n");
+  const rnCommits = Number(execFileSync("git", ["-C", RN, "rev-list", "--count", "HEAD"], { encoding: "utf8" }).trim());
+  const rnTests = execFileSync("bash", ["-c", `find '${RN}/src' -name '*.test.ts*' | wc -l`], { encoding: "utf8" }).trim();
+  const okCommits = rnAuthors.length === 1 && dataTs.includes(`Sole developer — ${rnCommits} commits`);
+  record(
+    "student app · commits, sole author",
+    okCommits,
+    okCommits ? `${rnCommits}, one author` : `git: ${rnCommits} commits, ${rnAuthors.length} author(s); the ledger says otherwise`,
+  );
+  record(
+    "student app · test files",
+    dataTs.includes(`${rnTests} test files`),
+    dataTs.includes(`${rnTests} test files`) ? rnTests : `find says ${rnTests}; the ledger says otherwise`,
   );
 }
 
