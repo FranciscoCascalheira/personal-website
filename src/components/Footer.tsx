@@ -42,7 +42,7 @@ export function Footer() {
               </li>
             </ul>
           </div>
-          <div className="no-print flex items-center gap-6 text-sm">
+          <div className="no-print flex flex-wrap items-center gap-x-6 gap-y-2 whitespace-nowrap text-sm">
             <Link href="/#work" className="link-quiet">
               Work
             </Link>

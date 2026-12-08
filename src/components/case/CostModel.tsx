@@ -23,13 +23,18 @@ export function CostModelLedger() {
       {/* 31 parameters as 31 marks: filled = a value read in a primary source,
           hollow = uncertain, carried as a range. */}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border py-5">
+        {/* two groups, so a narrow screen breaks between the kinds, never inside one */}
         <span className="flex flex-wrap gap-1" aria-hidden>
-          {Array.from({ length: parameters.total }, (_, i) => (
-            <span
-              key={i}
-              className={`size-2.5 ${i < parameters.sourced ? "bg-text" : "border border-text-faint"}`}
-            />
-          ))}
+          <span className="flex gap-1">
+            {Array.from({ length: parameters.sourced }, (_, i) => (
+              <span key={i} className="size-2.5 bg-text" />
+            ))}
+          </span>
+          <span className="flex gap-1">
+            {Array.from({ length: parameters.uncertain }, (_, i) => (
+              <span key={i} className="size-2.5 border border-text-faint" />
+            ))}
+          </span>
         </span>
         <span className="text-sm text-text-muted">
           <span className="text-text">{parameters.sourced}</span> parameters read in a primary source ·{" "}
@@ -37,7 +42,8 @@ export function CostModelLedger() {
         </span>
       </div>
       <figcaption id="planner-fig1" className="border-t border-border-strong py-3">
-        <span className="mono-label">{costModel.caption}</span>
+        <span className="mono-label mr-3">fig. 1</span>
+        <span className="text-sm leading-relaxed text-text-muted">{costModel.caption}</span>
       </figcaption>
     </figure>
   );
@@ -64,7 +70,7 @@ export function CostValidation() {
                   style={{ width: `${(m.error / MAX) * 100}%` }}
                 />
               </span>
-              <span className="mt-1 block text-xs leading-relaxed text-text-muted">{m.note}</span>
+              <span className="mt-1 block text-sm leading-relaxed text-text-muted">{m.note}</span>
             </span>
             <span className="w-14 text-right font-mono text-sm tabular-nums text-text">
               {m.error.toFixed(1)}%
@@ -76,7 +82,8 @@ export function CostValidation() {
         model · mean absolute error, out of sample · scale 0–{MAX}%
       </p>
       <figcaption id="planner-fig2" className="border-t border-border-strong py-3">
-        <span className="mono-label">{validation.caption}</span>
+        <span className="mono-label mr-3">fig. 2</span>
+        <span className="text-sm leading-relaxed text-text-muted">{validation.caption}</span>
       </figcaption>
     </figure>
   );

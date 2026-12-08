@@ -142,31 +142,30 @@ function ExhibitIndex({ items }: { items: Project[] }) {
         >
           <span className="mono-label">Exhibit {letter(p)}</span>
           <div>
-            <h3 className="text-base font-medium text-text">
-              {p.caseStudyHref ? (
-                <Link href={p.caseStudyHref} className="accent-underline text-text">
-                  {p.name}
-                </Link>
-              ) : (
-                p.name
-              )}
-            </h3>
+            <h3 className="text-base font-medium text-text">{p.name}</h3>
             <p className="mono-label mt-1">{p.role}</p>
           </div>
-          <p className="text-sm leading-relaxed text-text-muted">
-            {p.tagline}. {p.contributions[0]}
-            {p.links?.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                target="_blank"
-                rel="noreferrer"
-                className="accent-underline ml-3 whitespace-nowrap text-text"
-              >
-                {l.label} ↗
-              </a>
-            ))}
-          </p>
+          <div>
+            <p className="text-sm leading-relaxed text-text-muted">
+              {p.tagline}. {p.contributions[0]}
+            </p>
+            {/* Every row with somewhere to go says so on its own line, with an
+                underline that does not wait for hover: on touch there is none. */}
+            {p.caseStudyHref || p.links ? (
+              <p className="mt-1 flex flex-wrap gap-x-5 text-sm text-text">
+                {p.caseStudyHref ? (
+                  <Link href={p.caseStudyHref} className={rowLink}>
+                    Read the case study →
+                  </Link>
+                ) : null}
+                {p.links?.map((l) => (
+                  <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className={rowLink}>
+                    {l.label} ↗
+                  </a>
+                ))}
+              </p>
+            ) : null}
+          </div>
           <span className="mono-label sm:text-right">
             {p.year} · {p.status}
           </span>
@@ -176,10 +175,11 @@ function ExhibitIndex({ items }: { items: Project[] }) {
       {/* A ledger states its units. Three status words that read like a ladder
           and define nothing are decoration; these are the definitions. The
           term stays mono (the data token); the gloss is a sentence, so sans. */}
-      <dl className="mt-3 flex flex-col gap-1 text-[0.8rem] leading-relaxed text-text-faint sm:flex-row sm:flex-wrap sm:gap-x-5">
+      <p className="mono-label mt-6">Status</p>
+      <dl className="mt-2 grid max-w-xl grid-cols-[8.5rem_1fr] gap-x-3 gap-y-1 text-sm leading-relaxed">
         {statusLegend.map((s) => (
-          <div key={s.term} className="flex items-baseline gap-2">
-            <dt className="mono-label whitespace-nowrap">{s.term}</dt>
+          <div key={s.term} className="contents">
+            <dt className="mono-label whitespace-nowrap pt-0.5">{s.term}</dt>
             <dd className="text-text-muted">{s.gloss}</dd>
           </div>
         ))}
@@ -209,7 +209,7 @@ function Fig0Figure() {
                   </div>
                 </div>
                 <figcaption className="mt-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-t border-border pt-3">
-                  <span className="max-w-xl text-sm leading-relaxed text-text-muted">
+                  <span className="measure text-sm leading-relaxed text-text-muted">
                     fig. 0 — The matching network over the seven freguesias (civil
                     parishes) of Porto, engraved from the official administrative charts.
                     The amber line is an accepted application — the door the
@@ -226,6 +226,9 @@ function Fig0Figure() {
     </Reveal>
   );
 }
+
+const rowLink =
+  "inline-flex min-h-11 items-center underline decoration-border-strong underline-offset-4 sm:min-h-0 sm:py-1";
 
 function Rule() {
   return <div aria-hidden className="h-px w-full bg-border" />;

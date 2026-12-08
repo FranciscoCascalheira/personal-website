@@ -1077,7 +1077,7 @@ if (!existsSync(LCOM_SRC)) {
   );
 }
 
-// ── Transit network planner (FC-DOSSIER 05) ──────────────────────────────────
+// ── Transit network planner (FC-DOSSIER 03) ──────────────────────────────────
 // A private repository and a private bid: the page shows no code, so every
 // number on it is re-read here. Counts are taken on origin/main up to the code
 // stop (13 Nov 2026), without merges. Skips cleanly when the repo is absent.

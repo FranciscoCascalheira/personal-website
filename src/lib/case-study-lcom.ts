@@ -18,7 +18,7 @@
 
 export const caseMeta = {
   title: "KeyBlitz",
-  docId: "FC-DOSSIER 04",
+  docId: "FC-DOSSIER 05",
   course: "LCOM (Computer Laboratory) · FEUP, University of Porto, 2025/26",
   team: "Group 2LEIC6_1 · a team of four",
   role: "The RTC driver + the game's interface layer — one of four",

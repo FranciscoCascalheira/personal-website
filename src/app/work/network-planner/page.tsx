@@ -120,7 +120,7 @@ export default function PlannerCaseStudyPage() {
                     className="grid grid-cols-[110px_1fr] items-baseline gap-x-4 gap-y-1 border-t border-border py-3 text-sm sm:grid-cols-[140px_1fr]"
                   >
                     <dt className="mono-label">{row.k}</dt>
-                    <dd className="max-w-2xl text-text">{row.v}</dd>
+                    <dd className="measure text-text">{row.v}</dd>
                   </div>
                 ))}
                 <div aria-hidden className="h-px w-full bg-border" />
@@ -167,13 +167,13 @@ export default function PlannerCaseStudyPage() {
             <p className="measure text-lg leading-relaxed text-text-muted">{abstract.body}</p>
           </Reveal>
           <Reveal delay={100}>
-            <dl className="mt-10 grid grid-cols-2 gap-y-8 border-t border-border-strong pt-6 lg:grid-cols-4">
+            <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-border-strong pt-6 lg:grid-cols-4">
               {abstract.metrics.map((m, i) => (
                 <div key={m.label} className={i > 0 ? "lg:border-l lg:border-border lg:pl-8" : ""}>
                   <dt className="font-serif text-4xl leading-none text-text sm:text-5xl">{m.value}</dt>
                   <dd className="mono-label mt-3">{m.label}</dd>
                   {"footnote" in m && m.footnote ? (
-                    <dd className="mt-1 font-mono text-[0.68rem] leading-relaxed text-text-faint">
+                    <dd className="mt-1 text-sm leading-relaxed text-text-muted">
                       {m.footnote}
                     </dd>
                   ) : null}
@@ -230,7 +230,7 @@ export default function PlannerCaseStudyPage() {
                     {d.title}
                   </h3>
                   <p className="mt-3 leading-relaxed text-text-muted">{d.body}</p>
-                  <p className="mono-label mt-3">commit: “{d.evidence}”</p>
+                  <p className="mt-3 font-mono text-xs leading-relaxed text-text-faint">commit: “{d.evidence}”</p>
                 </article>
               </Reveal>
             ))}

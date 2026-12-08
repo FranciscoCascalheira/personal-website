@@ -108,7 +108,7 @@ export const problem = {
 export const constraints = [
   {
     k: "The network is the enemy",
-    v: "Behind a stage, on saturated venue wifi and 4G, a request commits and its acknowledgement never comes back. The system has to survive the retry that follows without duplicating a person or an hour — idempotency is not a nicety here, it is the whole floor.",
+    v: "Behind a stage, on saturated venue wifi and 4G, a request commits and its acknowledgement never comes back. The system has to survive the retry that follows without duplicating a person or an hour. Without idempotency the roster is wrong by the first dropped connection.",
   },
   {
     k: "Nights cross midnight",
@@ -493,7 +493,7 @@ export const whatBroke = [
     index: "5.1",
     title: "Three tenant leaks, five days before the festival",
     was: "Routes that did not carry an event id in their path slipped past the scope guard. Any admin session could confirm or adjust another organiser's shifts by id, attach a punch to another organiser's worker, or list another organiser's whole roster — names, codes, night by night.",
-    now: "Each of those routes now resolves the event from the shift or punch it is given and intersects it with the caller's scope; the supplier picker validates that a company is actually a supplier of this organiser. Found late, in a pre-launch audit — worth saying plainly.",
+    now: "Each of those routes now resolves the event from the shift or punch it is given and intersects it with the caller's scope; the supplier picker validates that a company is actually a supplier of this organiser. I found them late, in a pre-launch audit.",
   },
   {
     index: "5.2",
@@ -511,7 +511,7 @@ export const whatBroke = [
     index: "5.4",
     title: "The kiosk I built, hardened, and deleted",
     was: "A self-service kiosk — punch by PIN or phone — with a genuinely hard concurrency engine behind it: a client-generated punch id for idempotency, a per-employee row lock for the read-decide-write, a clock-drift guard, all tested against real Postgres.",
-    now: "It was used five times at NOS Alive and removed days later, because the floor ran on managers marking presence at the bar. The engine was good work; keeping unused code because it was hard to write is not. Removing it is part of the story, not a footnote to it.",
+    now: "It was used five times at NOS Alive and removed days later, because the floor ran on managers marking presence at the bar. The engine was good work, and I deleted it anyway: code nobody uses is a cost, however hard it was to write.",
   },
 ] as const;
 

@@ -17,7 +17,7 @@
 
 export const caseMeta = {
   title: "EngineHER",
-  docId: "FC-DOSSIER 03",
+  docId: "FC-DOSSIER 04",
   course: "ESOF (Software Engineering) · FEUP, University of Porto, 2025/26",
   team: "Team 4.3 · LEIC-ES-2025-26-2LEIC04",
   role: "Architecture & integration — one of five",
@@ -78,7 +78,7 @@ export const problem = {
 export const constraints = [
   {
     k: "A fixed academic clock",
-    v: "Three Agile sprints, each ending on a hard FEUP deadline, with a graded demo at the end of every one. There is no slipping a sprint to catch up — the cadence itself was a constraint the team had to plan around, not just the features inside it.",
+    v: "Three Agile sprints, each ending on a hard FEUP deadline, with a graded demo at the end of every one. A sprint could not slip to catch up, so the team planned around the cadence as well as the features.",
   },
   {
     k: "Five people, one app",
@@ -310,25 +310,25 @@ export const teamwork = [
   {
     index: "4.1",
     title: "No one carried the project alone",
-    body: "320 commits on main, split five ways: 109 mine, and the rest of the team at 88, 60, 33 and 30 — nobody past a third of the total, and four of the five names between them wrote almost two-thirds of the code. That is what the commit graph of a team that actually shared the work looks like, not a solo project with credited spectators.",
+    body: "320 commits on main, split five ways: 109 mine, and the rest of the team at 88, 60, 33 and 30 — nobody past a third of the total, and four of the five names between them wrote almost two-thirds of the code. The work was shared, and the commit graph shows it.",
     evidence: "git shortlog -sne main, deduped by email across each person's git identities",
   },
   {
     index: "4.2",
     title: "The code changed hands",
-    body: "Thirty-nine pull requests, opened by all five of us. The work did not stay in silos: twelve of the thirty-five that merged were merged by a teammate rather than the person who opened them — one member's branch landing through another's hands. Formal review clustered on two of the five more than it spread evenly, so read this as honest evidence that the code crossed the team, not a claim that every line had a queue of reviewers.",
+    body: "Thirty-nine pull requests, opened by all five of us. The work did not stay in silos: twelve of the thirty-five that merged were merged by a teammate rather than the person who opened them — one member's branch landing through another's hands. Formal review clustered on two of the five more than it spread evenly, so read this as evidence that the code crossed the team, not a claim that every line had a queue of reviewers.",
     evidence: "GitHub PR authorship, reviews and merged_by across 39 pull requests (35 merged)",
   },
   {
     index: "4.3",
     title: "Three sprints, four releases, on schedule",
-    body: "The team shipped a tagged GitHub release at the end of each of the three Agile sprints and one stabilisation pass after — v0.1.0 through v0.4.0, 5 April to 27 May 2026 — each one a working increment a professor could install and use, not a snapshot of source.",
+    body: "The team shipped a tagged GitHub release at the end of each of the three Agile sprints and one stabilisation pass after — v0.1.0 through v0.4.0, 5 April to 27 May 2026. Each one was a working increment a professor could install and use.",
     evidence: "git tag, four annotated releases v0.1.0–v0.4.0",
   },
   {
     index: "4.4",
     title: "A CI gate that actually failed sometimes",
-    body: "Every push and pull request ran the same GitHub Actions pipeline. Its history isn't a single green checkmark stamped at the end — there are real failed runs through May, followed by fixes and a re-run that passed, which is what a CI gate looks like when a team is actually using it to catch problems rather than performing one for the record.",
+    body: "Every push and pull request ran the same GitHub Actions pipeline. Its history has real failed runs through May, each followed by a fix and a run that passed. The team was using the gate to catch problems.",
     evidence: "GitHub Actions workflow run history, .github/workflows/ci.yml",
   },
 ] as const;
@@ -336,7 +336,7 @@ export const teamwork = [
 export const outcome = {
   paragraphs: [
     "EngineHER shipped as a delivered, accepted academic project — four tagged releases across three sprints, a CI pipeline that gated every merge, and 127 automated tests behind it. It is not in production and carries no live users; it was built, demoed, graded and handed in, which is what \"delivered\" means on this site.",
-    "The claim this case study makes isn't about a clever piece of engineering — it's that five people coordinated well enough, for three months, that the commit graph, the pull requests and the course's own rubric all say the same thing independently. My part in it was architecture and integration: the data model above, and the plumbing between the screens the rest of the team built on top of it.",
-    "The professor's assessment is the strongest single piece of evidence here, precisely because it isn't mine to write — an examiner with no reason to flatter the team scored the process the team ran, not just the app it produced, and scored it well.",
+    "This case study claims one thing: five people coordinated well enough, for three months, that the commit graph, the pull requests and the course's own rubric all say the same thing independently. My part in it was architecture and integration: the data model above, and the plumbing between the screens the rest of the team built on top of it.",
+    "The professor's assessment is the strongest single piece of evidence here, because I did not write it. An examiner with no reason to flatter the team scored the process as well as the app, and scored both well.",
   ],
 } as const;

@@ -1,4 +1,4 @@
-// The transit network planner case study — FC-DOSSIER 05.
+// The transit network planner case study — FC-DOSSIER 03.
 //
 // The frame, held everywhere below:
 //   - The employer and the buyer stay unnamed, exactly as on the CV: "a data
@@ -14,7 +14,7 @@
 
 export const caseMeta = {
   title: "Transit network planner",
-  docId: "FC-DOSSIER 05",
+  docId: "FC-DOSSIER 03",
   period: "24 Oct — 13 Nov 2026",
   status: "Submitted · bid went in November 2026",
   client: "A Luxembourg transport authority, through a public tender",
@@ -88,19 +88,19 @@ export const costModel = {
       unit: "per vehicle-km",
       name: "Consumables",
       items: "energy, lubricant, tyres, maintenance",
-      margin: "+18%",
+      margin: "markup +18%",
     },
     {
       unit: "per vehicle",
       name: "Material",
       items: "annuity on the bus price, garage, insurance, road tax, spare vehicles",
-      margin: "+15%",
+      margin: "reserve +15%",
     },
     {
       unit: "per paid driver hour",
       name: "Driving",
       items: "wage, employer charges, allowance, training",
-      margin: "+18%",
+      margin: "markup +18%",
     },
     {
       unit: "on the hours they apply to",
@@ -117,7 +117,7 @@ export const costModel = {
   ],
   parameters: { total: 31, sourced: 18, uncertain: 13 },
   caption:
-    "fig. 1 — the cost model's structure, following the concession formula the Court of Auditors published (special report on the regional bus network, 2021)",
+    "The cost model's structure, following the concession formula the Court of Auditors published (special report on the regional bus network, 2021).",
 } as const;
 
 // ─── fig. 2 — five ways to price a bus network, scored out of sample ────────
@@ -133,7 +133,7 @@ export const validation = {
     { name: "Three rates by least squares", error: 9.9, note: "fits as well, and prices a kilometre at −4.02 EUR", mine: false, broken: true },
   ],
   caption:
-    "fig. 2 — mean absolute error on six known costs, each scored by a model that had not seen it · five lots of a 2020 tender and the 2026 network budget, from public notices",
+    "Mean absolute error on six known costs, each scored by a model that had not seen it: five lots of a 2020 tender and the 2026 network budget, from public notices.",
 } as const;
 
 export const system = {

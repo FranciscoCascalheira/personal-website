@@ -129,7 +129,7 @@ export const constraints = [
   },
   {
     k: "Other people's sensitive data",
-    v: "Eighteen-to-twenty-one-year-olds submitting IDs, school records and addresses. GDPR consent, honour declarations, audit trails and strict company-side visibility rules are load-bearing features, not compliance theatre.",
+    v: "Eighteen-to-twenty-one-year-olds submitting IDs, school records and addresses. GDPR consent, honour declarations, audit trails and strict company-side visibility rules are features the platform cannot work without.",
   },
 ] as const;
 

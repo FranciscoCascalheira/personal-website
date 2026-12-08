@@ -46,6 +46,9 @@ export function Hero({ proof }: { proof: Proof }) {
         </Reveal>
 
         {/* the claim — monumental, owning the first screen */}
+        {/* At xl the receipts stand beside the claim, so the proof is on the
+            first screen instead of just under the fold. Below xl they follow it. */}
+        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_26rem] xl:items-end xl:gap-16">
         <div className="pb-14 pt-10 sm:pb-16 sm:pt-12">
           <Reveal immediate>
             <h1 className="line-mask">
@@ -64,7 +67,7 @@ export function Hero({ proof }: { proof: Proof }) {
               the paragraph so they never strand across the monumental air on the
               right, which is the cover's deliberate breathing room */}
           <Reveal delay={160} immediate>
-            <div className="mt-10 max-w-xl sm:mt-10">
+            <div className="measure mt-10">
               <p className="text-lg leading-relaxed text-text-muted">
                 I&apos;m Francisco Cascalheira, a software engineer in my final
                 year at the University of Porto. In 2026 I built that platform
@@ -121,7 +124,7 @@ export function Hero({ proof }: { proof: Proof }) {
                         aria-hidden
                       />
                       In production · API responding
-                      {proof.checkedAt ? ` · ${proof.checkedAt} UTC` : null}
+                      {proof.checkedAt ? ` · checked ${proof.checkedAt} UTC` : null}
                     </>
                   ) : (
                     "In production"
@@ -165,12 +168,13 @@ export function Hero({ proof }: { proof: Proof }) {
               </dl>
               <div className="border-t border-border pt-4">
                 <p className="mono-label">
-                  <Link href="/work/opportonities" className="accent-underline">
+                  <Link href="/work/opportonities" className="accent-underline inline-flex min-h-11 items-center">
                     Full engineering teardown →
                   </Link>
                 </p>
               </div>
             </Reveal>
+        </div>
         </div>
       </Container>
     </section>
