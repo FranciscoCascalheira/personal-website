@@ -26,7 +26,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "EngineHER — an engineering case study",
   description:
-    "How a five-person team built a mentorship app for engineering students across three Agile sprints to four releases — the commit split, the review pattern, the CI gate, and what the course's own rubric said about it.",
+    "How a five-person team built a mentorship app for engineering students across three Agile sprints to four releases: the commit split, the review pattern, the CI gate, and what the course's own rubric said about it.",
 };
 
 /** A numbered section of the record: ghost folio numeral and mono label in
@@ -263,7 +263,7 @@ export default function EngineHERCaseStudyPage() {
           <Reveal>
             <p className="measure text-lg leading-relaxed text-text-muted">
               The app stands on five Firestore collections. This is the real
-              schema, sanitised to shapes — click a model, or walk it with
+              schema, sanitised to shapes. Click a model, or walk it with
               the arrow keys.
             </p>
           </Reveal>
@@ -279,7 +279,7 @@ export default function EngineHERCaseStudyPage() {
           <Reveal className="mt-16">
             <p className="measure text-lg leading-relaxed text-text-muted">
               A mentorship request is the app&apos;s central object: sent by a
-              mentee, answered by a mentor, and — once accepted — the door
+              mentee, answered by a mentor, and, once accepted, the door
               into a chat thread between the two.
             </p>
           </Reveal>
@@ -292,7 +292,7 @@ export default function EngineHERCaseStudyPage() {
         <DocSection id="teamwork" n="04" label="The team" title="How five people worked.">
           <Reveal>
             <p className="measure text-lg leading-relaxed text-text-muted">
-              The product here is unremarkable by design — a course project,
+              The product here is unremarkable by design: a course project,
               built to spec, in three months. What is worth reading is the
               process: four independent signals, each checkable against the
               repository or the course&apos;s own record.

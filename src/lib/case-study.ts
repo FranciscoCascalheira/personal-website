@@ -109,19 +109,19 @@ export const abstract = {
 
 export const problem = {
   paragraphs: [
-    "Every summer, Porto's city council places young residents and students in paid internships at local companies — 60 of them in the 2026 edition. Before this platform, that meant forms, spreadsheets and email threads: candidates mailing documents, staff cross-checking eligibility by hand, companies chasing the council for candidate lists.",
-    "The council needed a real system: one place where candidates register and prove eligibility, companies apply and get vetted, vacancies get published, and every application moves through a controlled pipeline that municipal staff supervise — with the reporting a public institution is accountable for.",
+    "Every summer, Porto's city council places young residents and students in paid internships at local companies, 60 of them in the 2026 edition. Before this platform, that meant forms, spreadsheets and email threads: candidates mailing documents, staff cross-checking eligibility by hand, companies chasing the council for candidate lists.",
+    "The council needed a real system: one place where candidates register and prove eligibility, companies apply and get vetted, vacancies get published, and every application moves through a controlled pipeline that municipal staff supervise, with the reporting a public institution is accountable for.",
   ],
 } as const;
 
 export const constraints = [
   {
     k: "One developer",
-    v: "No team to review my architecture. Every decision — schema, auth, deployment — was mine to get right, and mine to fix at 2 a.m. when it wasn't.",
+    v: "No team to review my architecture. Every decision (schema, auth, deployment) was mine to get right, and mine to fix at 2 a.m. when it wasn't.",
   },
   {
     k: "Municipal stakeholders",
-    v: "Requirements arrived in meetings with council staff, in Portuguese, shaped by administrative law and programme rules — an age window, residence criteria, vetting duties. The spec was a conversation, not a document.",
+    v: "Requirements arrived in meetings with council staff, in Portuguese, shaped by administrative law and programme rules: an age window, residence criteria, vetting duties. There was never a written spec, only those conversations.",
   },
   {
     k: "A real deadline",
@@ -184,7 +184,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "application", label: "1—N" },
       { to: "match", label: "1—N" },
     ],
-    note: "Candidates are validated by municipal staff before they can apply — eligibility is a status transition with notes, not a boolean set at signup.",
+    note: "Candidates are validated by municipal staff before they can apply, so eligibility is a status transition with notes.",
   },
   {
     id: "companyProfile",
@@ -202,7 +202,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "user", label: "belongs to" },
       { to: "vacancy", label: "1—N" },
     ],
-    note: "Companies are vetted too. A company declares how many interns it wants while its application is pending, and that answer freezes the moment the council approves it — the route refuses to move a slot afterwards. The council ratifies the number; it does not choose it.",
+    note: "Companies are vetted too. A company declares how many interns it wants while its application is pending, and that answer freezes the moment the council approves it: the route refuses to move a slot afterwards. The council ratifies the number; it does not choose it.",
   },
   {
     id: "vacancy",
@@ -221,7 +221,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "application", label: "1—N" },
       { to: "match", label: "1—N" },
     ],
-    note: "One row, one position: the table is the count. slotNumber labels a company's slots so its two postings can be told apart — it is an ordinal, and adding them up answers nothing. This site published that sum as a headline figure for a day; the council's minutes are what caught it.",
+    note: "One row, one position: the table is the count. slotNumber labels a company's slots so its two postings can be told apart. It is an ordinal, and adding them up answers nothing. This site published that sum as a headline figure for a day; the council's minutes are what caught it.",
   },
   {
     id: "application",
@@ -240,13 +240,13 @@ export const schemaModels: SchemaModel[] = [
       { to: "vacancy", label: "belongs to" },
       { to: "match", label: "1—1 optional" },
     ],
-    note: "The unique constraint is the referee: the database — not application code — guarantees a candidate can't apply twice to the same vacancy, no matter what races the UI produces.",
+    note: "The unique constraint is the referee: the database guarantees a candidate can't apply twice to the same vacancy, whatever races the UI produces.",
   },
   {
     id: "match",
     name: "Match",
     domain: "matching",
-    purpose: "A confirmed placement — its own record, not a status flag.",
+    purpose: "A confirmed placement, kept as its own record.",
     fields: [
       "1—1 with the winning application",
       "status: ACTIVE | CANCELLED",
@@ -258,7 +258,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "youngProfile", label: "belongs to" },
       { to: "vacancy", label: "belongs to" },
     ],
-    note: "Placements outlive the application pipeline — they get cancelled, reported on, and audited. Promoting them to a first-class entity kept that history clean.",
+    note: "Placements outlive the application pipeline: they get cancelled, reported on, and audited. Promoting them to a first-class entity kept that history clean.",
   },
   {
     id: "platformSettings",
@@ -271,7 +271,7 @@ export const schemaModels: SchemaModel[] = [
       "company access to candidate data: gated",
     ],
     relations: [],
-    note: "The programme has phases — registration, application, matching. Admins flip them at runtime. Phase changes are data, not deploys.",
+    note: "The programme has phases: registration, application, matching. Admins flip them at runtime, so a phase change needs no deploy.",
   },
   {
     id: "notification",
@@ -313,7 +313,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "user", label: "author / assignee" },
       { to: "adminIssueComment", label: "1—N" },
     ],
-    note: "Municipal staff report problems and request features inside the tool they already use — requirements stopped living in email threads.",
+    note: "Municipal staff report problems and request features inside the tool they already use, so requirements stopped living in email threads.",
   },
   {
     id: "adminIssueComment",
@@ -343,12 +343,12 @@ export const lifecycle = {
     {
       id: "SELECTED",
       label: "Selected",
-      note: "A selection with a deadline — selectionExpiresAt. Unanswered selections lapse instead of blocking the candidate forever.",
+      note: "A selection with a deadline (selectionExpiresAt). Unanswered selections lapse instead of blocking the candidate forever.",
     },
     {
       id: "CONFIRMED",
       label: "Confirmed",
-      note: "Candidate accepts. A Match record is created — the placement now exists independently of the pipeline.",
+      note: "Candidate accepts. A Match record is created, and the placement now exists independently of the pipeline.",
     },
   ],
   terminal: [
@@ -372,27 +372,27 @@ export const decisions = [
   {
     index: "4.2",
     title: "Let the database referee",
-    body: "Selection is contested: companies compete for the same candidates, and a candidate can be selected by one company while another is deciding. Application code can't be trusted to serialise the world, so the guarantees live in Postgres — a unique constraint on (candidate, vacancy), a 1—1 constraint between Match and its winning application, and selection deadlines that lapse automatically. Then I wrote race-condition tests against the running API to prove it holds.",
+    body: "Selection is contested: companies compete for the same candidates, and a candidate can be selected by one company while another is deciding. Application code can't be trusted to serialise the world, so the guarantees live in Postgres: a unique constraint on (candidate, vacancy), a one-to-one constraint between Match and its winning application, and selection deadlines that lapse automatically. Then I wrote race-condition tests against the running API to prove it holds.",
     evidence: "Harden matching flows with race-condition coverage",
   },
   {
     index: "4.3",
     title: "Authorisation lives in one place",
-    body: "What a company may see about a candidate is a policy question with legal weight. Early on, those rules were re-implemented per endpoint — until two screens disagreed about how many applications a company had. I centralised visibility into one module every route consults, and put the master switch (whether companies can access candidate data at all) in the platform settings the council controls. When counts disagree, users stop trusting the numbers; when authorisation is scattered, you can't even say what the rule is.",
+    body: "What a company may see about a candidate is a policy question with legal weight. Early on, those rules were re-implemented per endpoint, until two screens disagreed about how many applications a company had. I centralised visibility into one module every route consults, and put the master switch (whether companies can access candidate data at all) in the platform settings the council controls. When counts disagree, users stop trusting the numbers; when authorisation is scattered, you can't even say what the rule is.",
     evidence: "Centralize company application visibility rules",
   },
   {
     index: "4.4",
     title: "Excel is a production surface",
-    body: "The council runs on Excel, so exports aren't a convenience feature — they're how the programme is administered and reported upward. I hit Excel's own cell-size limits, blob-storage URL generation failing mid-export, and downloads breaking across browsers. Each fix taught the same lesson: the file a stakeholder opens is as much “the product” as any screen, and it gets the same testing, logging and error handling.",
+    body: "The council runs on Excel, so exports are how the programme is administered and reported upward. I hit Excel's own cell-size limits, blob-storage URL generation failing mid-export, and downloads breaking across browsers. Each fix taught the same lesson: the file a stakeholder opens is as much “the product” as any screen, and it gets the same testing, logging and error handling.",
     evidence: "Fix admin report export Excel cell limits",
   },
 ] as const;
 
 export const outcome = {
   paragraphs: [
-    "The platform is in production, serving candidates, companies and municipal staff through three portals. It holds 99 internship positions from 60 companies and 310 applications, and 62 placements have been confirmed on it — 60 of them still standing. Before each release I run a smoke-test suite against the live API; before the biggest one I audited the whole platform and fixed everything I found, because nobody else was going to. That audit is fig. 3, recounted from its own diff.",
-    "Those figures have a second source, which is the only reason to believe them. The council's jury received 60 entity applications and admitted 55, offering 90 positions; the five it excluded account for the nine-position difference, and it names them. Its final allocation, signed on 26 May, calls the placements the result of “o processo de matching realizado em plataforma digital própria do Programa” and fills the 60 places the executive approved on 17 March. The database says 60 active placements. Neither document mentions me — they are the council's account of its own programme, and they were written without reference to this page.",
-    "The stack is deliberately boring: Express, Prisma, PostgreSQL, a React SPA, and a shared types package so the API contract is one set of Zod schemas consumed by both sides. Boring bought me speed as a solo developer — every hour spent fighting a clever framework is an hour the council doesn't get.",
+    "The platform is in production, serving candidates, companies and municipal staff through three portals. It holds 99 internship positions from 60 companies and 310 applications, and 62 placements have been confirmed on it, 60 of them still standing. Before each release I run a smoke-test suite against the live API; before the biggest one I audited the whole platform and fixed everything I found, because nobody else was going to. That audit is fig. 3, recounted from its own diff.",
+    "Those figures have a second source, which is the only reason to believe them. The council's jury received 60 entity applications and admitted 55, offering 90 positions; the five it excluded account for the nine-position difference, and it names them. Its final allocation, signed on 26 May, calls the placements the result of “o processo de matching realizado em plataforma digital própria do Programa” and fills the 60 places the executive approved on 17 March. The database says 60 active placements. Neither document mentions me. They are the council's account of its own programme, and they were written without reference to this page.",
+    "The stack is deliberately boring: Express, Prisma, PostgreSQL, a React SPA, and a shared types package so the API contract is one set of Zod schemas consumed by both sides. Boring bought me speed as a solo developer: every hour spent fighting a clever framework is an hour the council doesn't get.",
   ],
 } as const;

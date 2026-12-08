@@ -346,7 +346,7 @@ export default async function CaseStudyPage() {
           <Reveal>
             <p className="measure text-lg leading-relaxed text-text-muted">
               The whole platform stands on twelve Prisma models over
-              PostgreSQL. This is the real schema, sanitised to shapes — click
+              PostgreSQL. This is the real schema, sanitised to shapes. Click
               a model, or walk it with the arrow keys.
             </p>
           </Reveal>
@@ -358,7 +358,7 @@ export default async function CaseStudyPage() {
             <p className="measure text-lg leading-relaxed text-text-muted">
               An application is the contested object: companies compete for
               candidates, candidates weigh offers, and the council supervises
-              all of it. Its lifecycle is an explicit state machine — every
+              all of it. Its lifecycle is an explicit state machine, with every
               transition timestamped, every selection given a deadline.
             </p>
           </Reveal>
@@ -398,7 +398,7 @@ export default async function CaseStudyPage() {
             <p className="measure text-lg leading-relaxed text-text-muted">
               Before the largest release I audited the whole platform myself,
               because nobody else was going to. It landed as one commit. Here
-              is what was actually in it — recounted from the diff, including
+              is what was actually in it, recounted from the diff, including
               where the recount disagrees with what I wrote at the time.
             </p>
           </Reveal>

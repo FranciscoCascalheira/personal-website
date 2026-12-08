@@ -20,7 +20,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "KeyBlitz — a low-level engineering case study",
   description:
-    "The register: a device driver and a game drawn one pixel at a time, in C on MINIX 3, with no graphics library — the counterweight to a dossier that otherwise lives at the top of the stack.",
+    "The register: a device driver and a game drawn one pixel at a time, in C on MINIX 3, with no graphics library. It is the counterweight to a dossier that otherwise lives at the top of the stack.",
 };
 
 function DocSection({
@@ -116,7 +116,7 @@ export default function KeyBlitzCaseStudyPage() {
                       <div>
                         <p className="text-text">The game runs, and the code is open to read.</p>
                         <p className="mt-0.5 font-mono text-[0.68rem] leading-relaxed text-text-faint">
-                          The weakest-corroborated of the four here, on purpose — the claim is breadth, not a mark.
+                          The weakest-corroborated of the five here, on purpose. The claim is breadth.
                         </p>
                       </div>
                     ),
@@ -227,7 +227,7 @@ export default function KeyBlitzCaseStudyPage() {
         <DocSection id="system" n="03" label="The system" title="Four interrupts, one loop.">
           <Reveal>
             <p className="measure text-lg leading-relaxed text-text-muted">
-              A microkernel doesn&apos;t hand you an event loop — you write one. Four
+              A microkernel doesn&apos;t hand you an event loop, so you write one. Four
               devices raise hardware interrupts; a single blocking call collects
               them and a bitmask says which fired. This is the whole team&apos;s
               architecture; my line in it is the RTC.

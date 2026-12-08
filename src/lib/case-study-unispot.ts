@@ -100,8 +100,8 @@ export const abstract = {
 
 export const problem = {
   paragraphs: [
-    "A festival bar operator lives or dies on its floor. FR Eventos runs the bars at NOS Alive, Sudoeste, Paredes de Coura — hundreds of people across dozens of points of sale, most of them hired for a single weekend, many turning up to a bar they have never seen. Someone has to know who is working which bar tonight, whether they actually showed, when they came and went, and what each of them is owed at the end.",
-    "Before this, that was paper sign-in sheets, WhatsApp, and a spreadsheet reconciled after the fact — which meant hours nobody could stand behind and pay disputes nobody could settle. The job was to replace it with one place where a manager rosters a bar, clocks its staff in and out as they arrive, corrects the inevitable mistakes on the spot, and reads off billable hours that reconcile to the minute — running on venue wifi that drops, over three nights that do not wait for a bug fix.",
+    "A festival bar operator lives or dies on its floor. FR Eventos runs the bars at NOS Alive, Sudoeste, Paredes de Coura: hundreds of people across dozens of points of sale, most of them hired for a single weekend, many turning up to a bar they have never seen. Someone has to know who is working which bar tonight, whether they actually showed, when they came and went, and what each of them is owed at the end.",
+    "Before this, that was paper sign-in sheets, WhatsApp, and a spreadsheet reconciled after the fact, which meant hours nobody could stand behind and pay disputes nobody could settle. The job was to replace it with one place where a manager rosters a bar, clocks its staff in and out as they arrive, corrects the inevitable mistakes on the spot, and reads off billable hours that reconcile to the minute, on venue wifi that drops, over three nights that do not wait for a bug fix.",
   ],
 } as const;
 
@@ -112,15 +112,15 @@ export const constraints = [
   },
   {
     k: "Nights cross midnight",
-    v: "A bar shift runs 19:30 to 06:00. A six-in-the-morning exit belongs to the night before, not to a new day — so “today” cannot mean the calendar day, and the operational day, its cutoff, and its edge cases in summer time were load-bearing from the first shift.",
+    v: "A bar shift runs 19:30 to 06:00. A six-in-the-morning exit belongs to the night before, so “today” cannot mean the calendar day, and the operational day, its cutoff, and its edge cases in summer time were load-bearing from the first shift.",
   },
   {
     k: "Managers, not operators",
-    v: "The people using it at 2 a.m. are bar managers, not trained operators. The console has to be usable one-handed on a phone, forgiving of the wrong tap, and honest when it refuses — every correction leaves a trail, none of them silently rewrites history.",
+    v: "The people using it at 2 a.m. are bar managers, not trained operators. The console has to be usable one-handed on a phone, forgiving of the wrong tap, and honest when it refuses. Every correction leaves a trail, and none silently rewrites history.",
   },
   {
     k: "One database, several companies",
-    v: "The platform is multi-tenant on a shared database — an organiser, its supplier companies, its managers, each allowed to see a different slice. Getting that scoping wrong leaks one company's roster to another, so every request resolves what the caller may touch before it touches anything.",
+    v: "The platform is multi-tenant on a shared database: an organiser, its supplier companies and its managers, each allowed to see a different slice. Getting that scoping wrong leaks one company's roster to another, so every request resolves what the caller may touch before it touches anything.",
   },
 ] as const;
 
@@ -176,7 +176,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "adminUser", label: "belongs to" },
       { to: "operationalEvent", label: "for" },
     ],
-    note: "A manager sees no events until assigned one here. The opt-in flag exists because a deleted-and-recreated bar once silently promoted a manager to seeing everything — the absence of a scope row had to mean “restricted to nothing”, not “unrestricted”.",
+    note: "A manager sees no events until assigned one here. The opt-in flag exists because a deleted-and-recreated bar once silently promoted a manager to seeing everything. The absence of a scope row had to mean “restricted to nothing”, not “unrestricted”.",
   },
   {
     id: "managerPosto",
@@ -194,7 +194,7 @@ export const schemaModels: SchemaModel[] = [
     id: "company",
     name: "Company",
     domain: "access",
-    purpose: "An organiser or a supplier of staff — the tenant boundary.",
+    purpose: "An organiser or a supplier of staff. This is the tenant boundary.",
     fields: [
       "name, NIF",
       "role: ORGANISER | SUPPLIER",
@@ -205,7 +205,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "operationalEvent", label: "owns" },
       { to: "companySupplier", label: "N—N" },
     ],
-    note: "An organiser owns events; suppliers provide the people. The same person can work for several companies, so a company does not own a worker — it links to one.",
+    note: "An organiser owns events; suppliers provide the people. The same person can work for several companies, so a company links to a worker and does not own one.",
   },
   {
     id: "companySupplier",
@@ -277,7 +277,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "company", label: "belongs to" },
       { to: "function", label: "for" },
     ],
-    note: "One rung in the rate ladder resolved per shift: shift → assignment → this card → employee-company → person. A missing card means “no level”, which is not the same as a rate of zero — a distinction the billing had to learn the hard way.",
+    note: "One rung in the rate ladder resolved per shift: shift → assignment → this card → employee-company → person. A missing card means “no level”, which is not the same as a rate of zero, a distinction the billing had to learn the hard way.",
   },
   {
     id: "eventAssignment",
@@ -294,14 +294,14 @@ export const schemaModels: SchemaModel[] = [
       { to: "employee", label: "belongs to" },
       { to: "company", label: "supplied by" },
     ],
-    note: "One row per person per event — the roster the whole operation is built from. 209 of these carried NOS Alive.",
+    note: "One row per person per event: the roster the whole operation is built from. 209 of these carried NOS Alive.",
   },
   // ── the floor ──
   {
     id: "operationalEvent",
     name: "OperationalEvent",
     domain: "floor",
-    purpose: "One event — NOS Alive 2026 is a row here.",
+    purpose: "One event. NOS Alive 2026 is a row here.",
     fields: [
       "code (unique), name, client, location",
       "start / end date, status",
@@ -314,7 +314,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "shift", label: "1—N" },
       { to: "company", label: "owned by" },
     ],
-    note: "The event carries its own operational-day cutoff, because a bar festival and a daytime pool event disagree about when “today” ends. Everything downstream — dashboards, pairing, who is present now — reads it.",
+    note: "The event carries its own operational-day cutoff, because a bar festival and a daytime pool event disagree about when “today” ends. Everything downstream (dashboards, pairing, who is present now) reads it.",
   },
   {
     id: "posto",
@@ -330,7 +330,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "workSlot", label: "1—N" },
       { to: "shift", label: "1—N" },
     ],
-    note: "Renamed from “Bar” to the generic “Posto” so exports do not lie to a client whose points of sale are not bars. NOS Alive had eighteen of kind BAR — the eighteen lit on the map in fig. 0.",
+    note: "Renamed from “Bar” to the generic “Posto” so exports do not lie to a client whose points of sale are not bars. NOS Alive had eighteen of kind BAR, the eighteen lit on the map in fig. 0.",
   },
   {
     id: "workSlot",
@@ -353,7 +353,7 @@ export const schemaModels: SchemaModel[] = [
     id: "shift",
     name: "Shift",
     domain: "floor",
-    purpose: "One person, one bar, one night — planned versus what happened.",
+    purpose: "One person, one bar, one night: planned versus what happened.",
     fields: [
       "employeeId, postId, date, planned start / end",
       "actual start / end (from punches)",
@@ -385,7 +385,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "shift", label: "attached to" },
       { to: "operationalEvent", label: "at" },
     ],
-    note: "The atom of the whole system. source=ADMIN is a manager on the console — how the floor ran; source=KIOSK was the self-service terminal, used five times and later removed. A punch from an unknown number is born orphaned (rawPhone set, employee null) until a manager resolves it.",
+    note: "The atom of the whole system. source=ADMIN is a manager on the console, which is how the floor ran; source=KIOSK was the self-service terminal, used five times and later removed. A punch from an unknown number is born orphaned (rawPhone set, employee null) until a manager resolves it.",
   },
   {
     id: "consoleActionBatch",
@@ -409,7 +409,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "employee", label: "for" },
       { to: "shift", label: "1—N" },
     ],
-    note: "Billing reads real hours where a shift has a clean punch pair, falls back to planned hours where it does not, and never bills zero to someone who worked — the fallback is flagged for review, not hidden.",
+    note: "Billing reads real hours where a shift has a clean punch pair, falls back to planned hours where it does not, and never bills zero to someone who worked. The fallback is flagged for review.",
   },
   {
     id: "appConfig",
@@ -418,7 +418,7 @@ export const schemaModels: SchemaModel[] = [
     purpose: "A singleton row: the global kiosk PIN.",
     fields: ["kiosk PIN hash"],
     relations: [],
-    note: "The last global setting left over from the self-service kiosk — one PIN to unlock a shared terminal, with each event also carrying its own. A relic of the path that was built and then removed once the console proved to be how the floor actually worked.",
+    note: "The last global setting left over from the self-service kiosk: one PIN to unlock a shared terminal, with each event also carrying its own. A relic of the path that was built and then removed once the console proved to be how the floor actually worked.",
   },
 ];
 
@@ -434,7 +434,7 @@ export const lifecycle = {
     {
       id: "PRESENT",
       label: "Present",
-      note: "An ENTRY punch arrives on the console; actualStart is stamped. The operational-day cutoff decides which night it belongs to — a 06:00 punch is still last night.",
+      note: "An ENTRY punch arrives on the console; actualStart is stamped. The operational-day cutoff decides which night it belongs to: a 06:00 punch is still last night.",
     },
     {
       id: "REVIEWED",
@@ -444,11 +444,11 @@ export const lifecycle = {
     {
       id: "BILLED",
       label: "Billed",
-      note: "Real hours where the punches are clean, planned hours where they are not — flagged, never zero. The shift joins an invoice.",
+      note: "Real hours where the punches are clean, planned hours where they are not, flagged and never zero. The shift joins an invoice.",
     },
   ],
   terminal: [
-    { id: "ABSENT", label: "Absent", note: "rostered, never punched — the cron marks it, inside a 24–48h window so it cannot rewrite old history" },
+    { id: "ABSENT", label: "Absent", note: "rostered, never punched; the cron marks it, inside a 24–48h window so it cannot rewrite old history" },
     { id: "SUBSTITUTED", label: "Substituted", note: "covered by another worker" },
   ],
   caption:
@@ -461,7 +461,7 @@ export const decisions = [
   {
     index: "4.1",
     title: "Make the console idempotent, or lose the floor",
-    body: "The console's mass actions are not naturally repeatable: an anonymous entry creates people, a mass exit closes shifts by count. Routes retry on a dropped connection — including the retry after a transaction that committed but whose acknowledgement was lost on venue wifi. Re-running that duplicates people and their hours. The fix is a batch key (ConsoleActionBatch) written as the first row of the transaction, so it commits atomically with the work; a re-send collides on the primary key and returns the stored result. Mass exit closes with an atomic claim — updateMany where the shift is still open — so a second manager gets nothing, not a phantom exit. This is fig. 4.",
+    body: "The console's mass actions are not naturally repeatable: an anonymous entry creates people, a mass exit closes shifts by count. Routes retry on a dropped connection, including the retry after a transaction that committed but whose acknowledgement was lost on venue wifi. Re-running that duplicates people and their hours. The fix is a batch key (ConsoleActionBatch) written as the first row of the transaction, so it commits atomically with the work; a re-send collides on the primary key and returns the stored result. Mass exit closes with an atomic claim (updateMany where the shift is still open), so a second manager's request closes nothing. This is fig. 4.",
     evidence: "Endurecimento pré-lançamento: idempotência da consola e confiança na faturação",
     gloss: "Pre-launch hardening: console idempotency and trust in billing",
   },
@@ -475,14 +475,14 @@ export const decisions = [
   {
     index: "4.3",
     title: "Resolve who you are before you touch anything",
-    body: "On a shared database, one wrong query hands one company's roster to another. Every request resolves an admin context first — which company, which events, which bars this caller may see, and whether they may see money at all — and scoped routes re-query the event under that scope before acting. The money-blind MANAGER role is a single capability check, not a rule re-implemented per screen.",
+    body: "On a shared database, one wrong query hands one company's roster to another. Every request resolves an admin context first (which company, which events, which bars this caller may see, and whether they may see money at all), and scoped routes re-query the event under that scope before acting. The money-blind MANAGER role is a single capability check that every screen shares.",
     evidence: "fecha três fugas entre inquilinos nas rotas sem eventId no caminho",
     gloss: "closes three tenant leaks in routes with no eventId in the path",
   },
   {
     index: "4.4",
     title: "Never bill zero to someone who worked",
-    body: "Real events have missing and late punches. Billing takes real hours from a clean punch pair, falls back to planned hours when a pair is missing, and only ever bills zero to someone marked absent — and every planned fallback is flagged for a human, not settled silently. A separate flag distinguishes a deliberate zero rate from an unresolved one, because the two used to collapse into the same number.",
+    body: "Real events have missing and late punches. Billing takes real hours from a clean punch pair, falls back to planned hours when a pair is missing, and only ever bills zero to someone marked absent. Every planned fallback is flagged for a human. A separate flag distinguishes a deliberate zero rate from an unresolved one, because the two used to collapse into the same number.",
     evidence: "faturação real, fallback planeado",
     gloss: "real billing, planned fallback",
   },
@@ -492,33 +492,33 @@ export const whatBroke = [
   {
     index: "5.1",
     title: "Three tenant leaks, five days before the festival",
-    was: "Routes that did not carry an event id in their path slipped past the scope guard. Any admin session could confirm or adjust another organiser's shifts by id, attach a punch to another organiser's worker, or list another organiser's whole roster — names, codes, night by night.",
+    was: "Routes that did not carry an event id in their path slipped past the scope guard. Any admin session could confirm or adjust another organiser's shifts by id, attach a punch to another organiser's worker, or list another organiser's whole roster: names, codes, night by night.",
     now: "Each of those routes now resolves the event from the shift or punch it is given and intersects it with the caller's scope; the supplier picker validates that a company is actually a supplier of this organiser. I found them late, in a pre-launch audit.",
   },
   {
     index: "5.2",
     title: "A retry undid a manager's decision",
-    was: "A kiosk punch arriving after a shift was reviewed re-ran the actuals computation and resurrected status and times from the punches — quietly reversing a manager's confirm, adjust or absent.",
+    was: "A kiosk punch arriving after a shift was reviewed re-ran the actuals computation and resurrected status and times from the punches, quietly reversing a manager's confirm, adjust or absent.",
     now: "A reviewedManually flag makes the recompute early-return: once a human has decided a shift, no late punch or idempotent retry may touch its actuals.",
   },
   {
     index: "5.3",
     title: "Two managers, one orphan punch",
     was: "Resolving an orphaned punch read the row and then wrote it, non-atomically. Two managers resolving the same unknown-number punch overwrote each other, last writer winning.",
-    now: "Resolution is an updateMany that still carries employeeId: null in its where clause — zero rows means someone got there first, and the second attempt refuses instead of clobbering.",
+    now: "Resolution is an updateMany that still carries employeeId: null in its where clause: zero rows means someone got there first, and the second attempt refuses instead of clobbering.",
   },
   {
     index: "5.4",
     title: "The kiosk I built, hardened, and deleted",
-    was: "A self-service kiosk — punch by PIN or phone — with a genuinely hard concurrency engine behind it: a client-generated punch id for idempotency, a per-employee row lock for the read-decide-write, a clock-drift guard, all tested against real Postgres.",
+    was: "A self-service kiosk (punch by PIN or phone) with a hard concurrency engine behind it: a client-generated punch id for idempotency, a per-employee row lock for the read-decide-write, a clock-drift guard, all tested against real Postgres.",
     now: "It was used five times at NOS Alive and removed days later, because the floor ran on managers marking presence at the bar. The engine was good work, and I deleted it anyway: code nobody uses is a cost, however hard it was to write.",
   },
 ] as const;
 
 export const outcome = {
   paragraphs: [
-    "It ran live at NOS Alive 2026, 9 to 11 July, from a container behind the main stage — three of us on site, walking the bars to show managers the console and fixing what came up in real time. Across eighteen bars the platform holds 209 rostered staff, 614 shifts and 944 clock events, virtually all of them entered by managers on the console. The self-service kiosk that was supposed to capture them was used five times and retired a week later.",
-    "The corroboration is the festival's own site map, in fig. 0. Its bars are colour-coded by operator; the eighteen it marks as FR Eventos' — lit on the plate, twelve numbered bars and six branded stands — are the exact eighteen postos in the database, and the six it marks for other operators, drawn here as ghosts, are absent from it. FR Eventos is a real company with a public history of running these bars, and the festival ran on the dates the database records. What no external document attests is authorship: that is git's word, and git says 523 of 596 commits are mine, with two colleagues on the interface. The hard parts — the idempotent console, the tenancy, the operational day — are mine alone.",
-    "It is not in production the way the city platform is; it is a pilot that ran once, for real, and is still being built. The stack is deliberately ordinary — Next.js, Prisma, one Postgres — because a festival floor is no place to debug a clever abstraction at two in the morning, with a queue at the bar and no second engineer to call.",
+    "It ran live at NOS Alive 2026, 9 to 11 July, from a container behind the main stage, with three of us on site, walking the bars to show managers the console and fixing what came up in real time. Across eighteen bars the platform holds 209 rostered staff, 614 shifts and 944 clock events, virtually all of them entered by managers on the console. The self-service kiosk that was supposed to capture them was used five times and retired a week later.",
+    "The corroboration is the festival's own site map, in fig. 0. Its bars are colour-coded by operator; the eighteen it marks as FR Eventos' (lit on the plate, twelve numbered bars and six branded stands) are the exact eighteen postos in the database, and the six it marks for other operators, drawn here as ghosts, are absent from it. FR Eventos is a real company with a public history of running these bars, and the festival ran on the dates the database records. What no external document attests is authorship: that is git's word, and git says 523 of 596 commits are mine, with two colleagues on the interface. The hard parts (the idempotent console, the tenancy, the operational day) are mine alone.",
+    "It is not in production the way the city platform is; it is a pilot that ran once, for real, and is still being built. The stack is deliberately ordinary (Next.js, Prisma, one Postgres) because a festival floor is no place to debug a clever abstraction at two in the morning, with a queue at the bar and no second engineer to call.",
   ],
 } as const;

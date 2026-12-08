@@ -212,7 +212,7 @@ function Fig0Figure() {
                   <span className="measure text-sm leading-relaxed text-text-muted">
                     fig. 0 — The matching network over the seven freguesias (civil
                     parishes) of Porto, engraved from the official administrative charts.
-                    The amber line is an accepted application — the door the
+                    The amber line is an accepted application, the door the
                     platform exists to open.
                   </span>
                   <span className="mono-label whitespace-nowrap" aria-hidden>

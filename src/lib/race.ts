@@ -174,12 +174,12 @@ export const raceGuards: Guard[] = [
     summary:
       "The status check sits outside the transaction, and nothing re-checks it inside.",
     spotlight: {
-      text: "Beta never touches the track — nothing here ever asks whether the candidate is already taken",
+      text: "Beta never touches the track: nothing here ever asks whether the candidate is already taken",
     },
     matches: 2,
     verdict: "two placements",
     reading:
-      "Both confirms read SELECTED before either wrote, and nothing in the transaction looked again. Each wrote its own Match. The candidate is placed at two companies on the same day, and the second write is not an error — the database was never asked a question it could refuse.",
+      "Both confirms read SELECTED before either wrote, and nothing in the transaction looked again. Each wrote its own Match. The candidate is placed at two companies on the same day, and the second write is not an error, because the database was never asked a question it could refuse.",
     steps: [
       outerCheck("T1", "app_a"),
       outerCheck("T2", "app_b"),
@@ -218,7 +218,7 @@ export const raceGuards: Guard[] = [
         kind: "write",
         sql: "UPDATE applications SET status = 'REJECTED'\n  WHERE young_id = 'y_01' AND id <> 'app_a'\n    AND status IN ('PENDING', 'COMPANY_INTERESTED');",
         expect: "0 rows",
-        note: "app_b is SELECTED, and SELECTED is not in the list — so the competing selection is left standing.",
+        note: "app_b is SELECTED, and SELECTED is not in the list, so the competing selection is left standing.",
       },
       {
         id: "T1-commit",
@@ -236,7 +236,7 @@ export const raceGuards: Guard[] = [
         sql: "INSERT INTO matches (id, application_id, young_id, vacancy_id)\n  VALUES ('m_b', 'app_b', 'y_01', 'vac_b');",
         expect: "1 row",
         decisive: true,
-        note: "A different application, so the 1—1 constraint on matches never fires. The second placement is written.",
+        note: "A different application, so the one-to-one constraint on matches never fires. The second placement is written.",
       },
       {
         id: "T2-block",
@@ -266,12 +266,12 @@ export const raceGuards: Guard[] = [
       "The transaction re-reads the candidate's status before writing, and rejects the competing selections too.",
     spotlight: {
       at: "T2-reread",
-      text: "Beta does ask — but inside the window, so it is told ACTIVE and believes it",
+      text: "Beta does ask, but inside the window, so it is told ACTIVE and believes it",
     },
     matches: 2,
     verdict: "two placements",
     reading:
-      "This is the fix I shipped in the audit, and it does not hold. The re-read is a check-then-act: T2 asks the question while T1 is still uncommitted, gets ACTIVE, and proceeds on an answer that is already stale. T1 even rejects app_b on its way out — and T2 writes straight over the rejection, because T2's own UPDATE does not ask what the row currently says. The guard closes the sequential window (confirm one, come back later for the second) and leaves the concurrent one open, which is the only window that was ever the bug.",
+      "This is the fix I shipped in the audit, and it does not hold. The re-read is a check-then-act: T2 asks the question while T1 is still uncommitted, gets ACTIVE, and proceeds on an answer that is already stale. T1 even rejects app_b on its way out, and T2 writes straight over the rejection, because T2's own UPDATE does not ask what the row currently says. The guard closes the sequential window (confirm one, come back later for the second) and leaves the concurrent one open, which is the only window that was ever the bug.",
     steps: [
       outerCheck("T1", "app_a"),
       outerCheck("T2", "app_b"),
@@ -347,7 +347,7 @@ export const raceGuards: Guard[] = [
         kind: "write",
         sql: "UPDATE applications SET status = 'CONFIRMED' WHERE id = 'app_b';",
         expect: "1 row",
-        note: "app_b was REJECTED by T1 a moment ago. This overwrites it — the WHERE asks only for the id.",
+        note: "app_b was REJECTED by T1 a moment ago. This overwrites it: the WHERE asks only for the id.",
       },
       {
         id: "T2-match",
@@ -387,12 +387,12 @@ export const raceGuards: Guard[] = [
       "The guard stops being a question and becomes the write: claim the candidate conditionally, and believe the row count.",
     spotlight: {
       at: "T2-claim",
-      text: "Beta's question is its write, and it lands after the flip — BLOCKED, no rows, 409",
+      text: "Beta's question is its write, and it lands after the flip: BLOCKED, no rows, 409",
     },
     matches: 1,
     verdict: "one placement, one 409",
     reading:
-      "The check and the act are now a single statement, so there is no gap to lose. T2's UPDATE waits on T1's lock, and when it is released Postgres re-evaluates the WHERE against what is actually committed: status is BLOCKED, the row no longer matches, nothing is updated. Zero rows is not a failure to answer — it is the answer, and the handler turns it into a 409. The database refereed, because it was finally asked a question it could refuse.",
+      "The check and the act are now a single statement, so there is no gap to lose. T2's UPDATE waits on T1's lock, and when it is released Postgres re-evaluates the WHERE against what is actually committed: status is BLOCKED, the row no longer matches, nothing is updated. Zero rows is the answer, and the handler turns it into a 409. The database refereed, because it was finally asked a question it could refuse.",
     steps: [
       outerCheck("T1", "app_a"),
       outerCheck("T2", "app_b"),
@@ -479,4 +479,4 @@ export const raceCaption =
 
 /** How the interleave is produced, stated plainly rather than implied. */
 export const raceMethod =
-  "PGlite is a single-connection Postgres, so there is no second client to race against. The interleave is produced with two-phase commit: T1 does its work and PREPAREs — holding its locks, uncommitted — while T2 reads the pre-T1 world, which is the race window itself; T2's writes then land after T1 commits, exactly where a real lock-wait would have released them. Under READ COMMITTED each statement takes its own snapshot, so this schedule is indistinguishable, from T2's side, from two genuinely concurrent clients. The MVCC, the constraints and the row counts are Postgres's own.";
+  "PGlite is a single-connection Postgres, so there is no second client to race against. The interleave is produced with two-phase commit: T1 does its work and PREPAREs (holding its locks, uncommitted) while T2 reads the pre-T1 world, which is the race window itself; T2's writes then land after T1 commits, exactly where a real lock-wait would have released them. Under READ COMMITTED each statement takes its own snapshot, so this schedule is indistinguishable, from T2's side, from two genuinely concurrent clients. The MVCC, the constraints and the row counts are Postgres's own.";

@@ -69,7 +69,7 @@ export const projects: Project[] = [
     summary:
       "A full-stack recruitment platform for TERA, a youth-employment programme of Câmara Municipal do Porto. It connects young candidates with companies through profiles, vacancy listings and an end-to-end application pipeline. I own the entire system: I sat in requirements meetings with municipal stakeholders, designed the architecture, built it, and shipped it to production.",
     contributions: [
-      "Designed the full data model — candidates, companies, vacancies and applications across 12 relational models.",
+      "Designed the full data model: candidates, companies, vacancies and applications across 12 relational models.",
       "Built the API (Express + Prisma) and the React SPA, with auth, file uploads and transactional email.",
       "Ran the whole cycle solo: requirements gathering, architecture, implementation, deployment and maintenance.",
     ],
@@ -110,7 +110,7 @@ export const projects: Project[] = [
     caseStudyHref: "/work/unispot",
     secondaryCase: true,
     summary:
-      "A staffing console for event bar operators: managers roster each bar, clock staff in and out, correct the record on the spot, and read off billable hours. It ran live at NOS Alive 2026 for FR Eventos — eighteen bars, 209 staff, three nights, from a container behind the main stage — and is still being built.",
+      "A staffing console for event bar operators: managers roster each bar, clock staff in and out, correct the record on the spot, and read off billable hours. It ran live at NOS Alive 2026 for FR Eventos (eighteen bars, 209 staff, three nights, from a container behind the main stage) and is still being built.",
     contributions: [
       "Ran the floor at NOS Alive 2026 for FR Eventos: 18 bars, 209 staff, 944 clock events over three nights.",
       "Designed the 18-model schema and wrote the concurrency, tenancy and operational-day logic.",
@@ -227,7 +227,7 @@ export const projects: Project[] = [
     status: "Delivered",
     caseStudyHref: "/work/engineher",
     summary:
-      "A Flutter mobile app connecting female engineering students with mentors and role models. Built across three Agile sprints by a team of five, with a real CI pipeline and a thorough automated test suite. My focus was the architecture — data flow, system structure and the integration between components.",
+      "A Flutter mobile app connecting female engineering students with mentors and role models. Built across three Agile sprints by a team of five, with a real CI pipeline and a thorough automated test suite. My focus was the architecture: data flow, system structure and the integration between components.",
     contributions: [
       "Owned data flow and system structure; integrated the pieces the team built.",
       "Shipped iteratively across three sprints to four tagged releases.",
@@ -253,10 +253,10 @@ export const projects: Project[] = [
     status: "Delivered",
     caseStudyHref: "/work/keyblitz",
     summary:
-      "A typing-speed game for MINIX 3, built for FEUP's Computer Laboratory course from raw device drivers up — no engine, no graphics library, every frame written to the VBE framebuffer by hand. My part was the interrupt-driven RTC driver and the game's whole interface layer; three teammates wrote the keyboard, mouse, timer and video drivers.",
+      "A typing-speed game for MINIX 3, built for FEUP's Computer Laboratory course from raw device drivers up: no engine, no graphics library, every frame written to the VBE framebuffer by hand. My part was the interrupt-driven RTC driver and the game's whole interface layer; three teammates wrote the keyboard, mouse, timer and video drivers.",
     contributions: [
-      "Wrote an interrupt-driven RTC driver and the game's interface layer — menu, on-screen keyboard, and text rendered glyph by glyph into the framebuffer.",
-      "Worked in C on MINIX 3, driving hardware through interrupts and reading device registers directly — no libraries underneath.",
+      "Wrote an interrupt-driven RTC driver and the game's interface layer: menu, on-screen keyboard, and text rendered glyph by glyph into the framebuffer.",
+      "Worked in C on MINIX 3, driving hardware through interrupts and reading device registers directly, with no libraries underneath.",
       "One of four; the counterweight to a dossier that otherwise lives at the top of the stack.",
     ],
     stack: ["C", "MINIX 3", "VBE framebuffer", "i8042 / PS-2", "Interrupts"],

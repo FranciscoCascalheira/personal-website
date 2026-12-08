@@ -26,7 +26,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "UniSpot — an engineering case study",
   description:
-    "How a staffing console — built lead-developer with two colleagues — ran the bars at NOS Alive 2026 for FR Eventos: the 18-model schema, the shift lifecycle, the idempotent console that survived a festival's network, and what broke.",
+    "How a staffing console, built as lead developer with two colleagues, ran the bars at NOS Alive 2026 for FR Eventos: the 18-model schema, the shift lifecycle, the idempotent console that survived a festival's network, and what broke.",
 };
 
 /** A numbered section of the record: ghost folio numeral and mono label in
@@ -305,7 +305,7 @@ export default function UniSpotCaseStudyPage() {
           <Reveal>
             <p className="measure text-lg leading-relaxed text-text-muted">
               The platform stands on eighteen Prisma models over PostgreSQL. This
-              is the real schema, sanitised to shapes — click a model, or walk it
+              is the real schema, sanitised to shapes. Click a model, or walk it
               with the arrow keys.
             </p>
           </Reveal>
@@ -322,7 +322,7 @@ export default function UniSpotCaseStudyPage() {
             <p className="measure text-lg leading-relaxed text-text-muted">
               A shift is the contested object: it is planned against a bar, filled
               by whoever turns up, corrected when they punch in wrong, and finally
-              billed. Its life is an explicit sequence — actuals from clock
+              billed. Its life is an explicit sequence: actuals from clock
               punches, dated by the operational day, and made final by a human.
             </p>
           </Reveal>
@@ -359,7 +359,7 @@ export default function UniSpotCaseStudyPage() {
         <DocSection id="broke" n="05" label="What broke" title="What broke.">
           <Reveal>
             <p className="measure text-lg leading-relaxed text-text-muted">
-              A live festival is an honest test. Here is what broke — some of it
+              A live festival is an honest test. Here is what broke, some of it
               days before the gates opened, some of it my own good code that
               turned out to be the wrong thing to keep.
             </p>
@@ -390,7 +390,7 @@ export default function UniSpotCaseStudyPage() {
           {/* fig. 4 — the console batch made playable */}
           <Reveal className="mt-16">
             <p className="measure text-lg leading-relaxed text-text-muted">
-              The first of those — the idempotent console — is the engine that
+              The first of those, the idempotent console, is the engine that
               actually carried the festival. It is worth seeing run. The lever is
               the only variable: whether a batch key was written before the work.
             </p>

@@ -35,14 +35,14 @@ export const caseMeta = {
 export const assessment = {
   cite: "The course's own grading rubric — team 4.3, assessed by the ESOF teaching team",
   attests:
-    "0.538 of 0.600 available weight on every team-graded criterion (backlog refinement, design, all three construction increments, testing, DevOps automation, sprint ceremonies) — 89.7%, on the rubric FEUP's ESOF course uses to grade every team the same way.",
-  note: "Not a public document — the individual homework assignments and the personal assessment aren't in this figure, and no other team's row is either.",
+    "0.538 of 0.600 available weight on every team-graded criterion (backlog refinement, design, all three construction increments, testing, DevOps automation, sprint ceremonies), 89.7%, on the rubric FEUP's ESOF course uses to grade every team the same way.",
+  note: "Not a public document: the individual homework assignments and the personal assessment aren't in this figure, and no other team's row is either.",
 } as const;
 
 export const abstract = {
   claim:
-    "Five of us built a mentorship app for engineering students, and the way we worked together is the thing worth reading — the professor who graded it agreed.",
-  body: "EngineHER connects female engineering students with mentors and role models: a mentee finds someone further along, sends a request, and — once accepted — the two talk inside the app. It was built for FEUP's ESOF course by a team of five across three Agile sprints to four tagged releases, with a CI pipeline gating every merge and a test suite that grew alongside the app. I was one of the five; my part was the architecture — the data flow and system structure the rest of the app was built on top of.",
+    "Five of us built a mentorship app for engineering students, and the way we worked together is the thing worth reading. The professor who graded it agreed.",
+  body: "EngineHER connects female engineering students with mentors and role models: a mentee finds someone further along, sends a request, and, once accepted, the two talk inside the app. It was built for FEUP's ESOF course by a team of five across three Agile sprints to four tagged releases, with a CI pipeline gating every merge and a test suite that grew alongside the app. I was one of the five; my part was the architecture: the data flow and system structure the rest of the app was built on top of.",
   metrics: [
     {
       value: "5",
@@ -70,8 +70,8 @@ export const abstract = {
 
 export const problem = {
   paragraphs: [
-    "Engineering has a gender gap that starts before the workforce — it starts in who a student pictures when they picture an engineer, and in who they can ask when the degree gets hard. A first-year without a mentor still has classmates and forums; what she is often missing is someone a few years ahead who has already been the only woman in the room and can say plainly what that is like.",
-    "EngineHER is a Flutter app built to close that gap directly: a mentee describes what she's looking for, browses mentors and role models by field and background, and sends a request. Once a mentor accepts, the pairing moves into a chat inside the app. Role models — women already working as engineers — answer public questions from anyone in the community, so the app serves people who want an ongoing mentor and people who just have one question to ask.",
+    "Engineering has a gender gap that starts before the workforce, in who a student pictures when they picture an engineer, and in who they can ask when the degree gets hard. A first-year without a mentor still has classmates and forums; what she is often missing is someone a few years ahead who has already been the only woman in the room and can say plainly what that is like.",
+    "EngineHER is a Flutter app built to close that gap directly: a mentee describes what she's looking for, browses mentors and role models by field and background, and sends a request. Once a mentor accepts, the pairing moves into a chat inside the app. Role models (women already working as engineers) answer public questions from anyone in the community, so the app serves people who want an ongoing mentor and people who just have one question to ask.",
   ],
 } as const;
 
@@ -86,11 +86,11 @@ export const constraints = [
   },
   {
     k: "Real users, a real gap",
-    v: "The people this app is for are specific — engineering students who feel that gap firsthand — so a mockup that looked plausible wasn't enough; the team validated the flow against real prospective users before building past a prototype.",
+    v: "The people this app is for are specific (engineering students who feel that gap firsthand), so a mockup that looked plausible wasn't enough; the team validated the flow against real prospective users before building past a prototype.",
   },
   {
     k: "Everything had to be checkable",
-    v: "ESOF grades the process as much as the product: sprint backlogs, retrospectives, a CI pipeline, a growing test suite. The team wasn't just building an app — it was building a paper trail a professor could open and verify.",
+    v: "ESOF grades the process as much as the product: sprint backlogs, retrospectives, a CI pipeline, a growing test suite. Alongside the app, the team was building a paper trail a professor could open and verify.",
   },
 ] as const;
 
@@ -179,7 +179,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "appUser", label: "author" },
       { to: "appUser", label: "role model" },
     ],
-    note: "Any mentee or mentor can ask, not just the role model's own mentees — the answer is visible to whoever follows the thread, so one answer serves more than one asker.",
+    note: "Any mentee or mentor can ask, and the answer is visible to whoever follows the thread, so one answer serves more than one asker.",
   },
   {
     id: "article",
@@ -188,7 +188,7 @@ export const schemaModels: SchemaModel[] = [
     purpose: "A longer piece published by a mentor or role model.",
     fields: ["title, content, imageUrl", "authorName, authorId, createdAt"],
     relations: [{ to: "appUser", label: "author" }],
-    note: "The app's other content surface besides one-to-one mentorship — something to read even before a mentee has found or been accepted by a mentor.",
+    note: "The app's other content surface besides one-to-one mentorship: something to read even before a mentee has found or been accepted by a mentor.",
   },
 ];
 
@@ -299,7 +299,7 @@ export const rubric = {
   climb: {
     label: "Managing issues, branches and pull requests",
     scores: [5, 8, 17, 19],
-    note: "scored once per sprint — a team that got measurably better at its own process",
+    note: "scored once per sprint: a team that got measurably better at its own process",
   },
   caption: "fig. 4 — team 4.3's weighted score per activity, out of 20 · course rubric, sheet 4.3 only",
 } as const;
@@ -310,19 +310,19 @@ export const teamwork = [
   {
     index: "4.1",
     title: "No one carried the project alone",
-    body: "320 commits on main, split five ways: 109 mine, and the rest of the team at 88, 60, 33 and 30 — nobody past a third of the total, and four of the five names between them wrote almost two-thirds of the code. The work was shared, and the commit graph shows it.",
+    body: "320 commits on main, split five ways: 109 mine, and the rest of the team at 88, 60, 33 and 30, nobody past a third of the total, and four of the five names between them wrote almost two-thirds of the code. The work was shared, and the commit graph shows it.",
     evidence: "git shortlog -sne main, deduped by email across each person's git identities",
   },
   {
     index: "4.2",
     title: "The code changed hands",
-    body: "Thirty-nine pull requests, opened by all five of us. The work did not stay in silos: twelve of the thirty-five that merged were merged by a teammate rather than the person who opened them — one member's branch landing through another's hands. Formal review clustered on two of the five more than it spread evenly, so read this as evidence that the code crossed the team, not a claim that every line had a queue of reviewers.",
+    body: "Thirty-nine pull requests, opened by all five of us. The work did not stay in silos: twelve of the thirty-five that merged were merged by a teammate rather than the person who opened them, one member's branch landing through another's hands. Formal review clustered on two of the five more than it spread evenly, so read this as evidence that the code crossed the team. It does not show that every line was reviewed.",
     evidence: "GitHub PR authorship, reviews and merged_by across 39 pull requests (35 merged)",
   },
   {
     index: "4.3",
     title: "Three sprints, four releases, on schedule",
-    body: "The team shipped a tagged GitHub release at the end of each of the three Agile sprints and one stabilisation pass after — v0.1.0 through v0.4.0, 5 April to 27 May 2026. Each one was a working increment a professor could install and use.",
+    body: "The team shipped a tagged GitHub release at the end of each of the three Agile sprints and one stabilisation pass after: v0.1.0 through v0.4.0, 5 April to 27 May 2026. Each one was a working increment a professor could install and use.",
     evidence: "git tag, four annotated releases v0.1.0–v0.4.0",
   },
   {
@@ -335,7 +335,7 @@ export const teamwork = [
 
 export const outcome = {
   paragraphs: [
-    "EngineHER shipped as a delivered, accepted academic project — four tagged releases across three sprints, a CI pipeline that gated every merge, and 127 automated tests behind it. It is not in production and carries no live users; it was built, demoed, graded and handed in, which is what \"delivered\" means on this site.",
+    "EngineHER shipped as a delivered, accepted academic project: four tagged releases across three sprints, a CI pipeline that gated every merge, and 127 automated tests behind it. It is not in production and carries no live users; it was built, demoed, graded and handed in, which is what \"delivered\" means on this site.",
     "This case study claims one thing: five people coordinated well enough, for three months, that the commit graph, the pull requests and the course's own rubric all say the same thing independently. My part in it was architecture and integration: the data model above, and the plumbing between the screens the rest of the team built on top of it.",
     "The professor's assessment is the strongest single piece of evidence here, because I did not write it. An examiner with no reason to flatter the team scored the process as well as the app, and scored both well.",
   ],
