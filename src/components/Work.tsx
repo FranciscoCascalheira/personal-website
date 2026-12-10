@@ -1,9 +1,12 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { projects, statusLegend, type Project } from "@/lib/data";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 import { Fig0Plate } from "./Fig0Plate";
 import { Fig0Depth } from "./Fig0Depth";
+import { NosAlivePlate } from "./case/NosAlivePlate";
+import { CostValidation } from "./case/CostModel";
 
 /** Exhibit letter from a project's place in the record: A is the flagship,
  *  B the second case study, C onward the ledger. Kept off the render index so
@@ -16,57 +19,45 @@ const letter = (p: Project) => String.fromCharCode(65 + projects.indexOf(p));
 function CaseStudyTeaser({ project }: { project: Project }) {
   return (
     <Reveal>
-      <Link
-        href={project.caseStudyHref ?? "#"}
-        className="group block bg-field text-field-ink"
-      >
-        <div className="p-6 sm:p-10">
+      <article className="grid grid-cols-[minmax(0,1fr)] bg-field text-field-ink lg:grid-cols-12">
+        <Link href={project.caseStudyHref ?? "#"} className="group block p-6 sm:p-10 lg:col-span-5 lg:p-12">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em]">
+            <p className="font-mono text-[0.8125rem] font-semibold uppercase tracking-[0.12em]">
               Exhibit {letter(project)}
             </p>
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em]">
-              {project.status}
-            </p>
+            <p className="font-mono text-[0.8125rem] font-semibold uppercase tracking-[0.12em]">{project.status}</p>
           </div>
 
-          <h3 className="mt-6 font-serif text-[clamp(2.4rem,4.5vw,4.25rem)] leading-[0.95] tracking-[-0.01em] text-field-ink">
+          <h3 className="mt-6 font-serif text-[clamp(2.75rem,5vw,5.25rem)] leading-[0.9] tracking-[-0.015em] text-field-ink">
             {project.name}
           </h3>
-          <p className="mt-3 max-w-xl text-lg leading-relaxed text-field-ink-muted">
-            {project.tagline}, built alone from the requirements meetings to
-            production. The case study has the 12-model schema as a map you
-            can walk, the application state machine, and what broke and how
-            it was fixed, all taken from the real repository.
+          <p className="t-body mt-5 text-field-ink-muted">
+            {project.tagline}, built alone from the requirements meetings to production. The case study has the
+            12-model schema as a map you can walk, the application state machine, and what broke and how it was fixed,
+            all taken from the real repository.
           </p>
 
-          <dl className="mt-8 grid grid-cols-2 gap-y-6 border-t border-field-rule pt-6 sm:grid-cols-4">
-            {project.metrics.map((m, i) => (
-              <div
-                key={m.label}
-                className={i > 0 ? "sm:border-l sm:border-field-rule sm:pl-6" : ""}
-              >
-                <dt className="font-serif text-3xl leading-none sm:text-4xl">
-                  {m.value}
-                </dt>
-                <dd className="mt-2 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-field-ink-muted">
-                  {m.label}
-                </dd>
+          <dl className="mt-9 grid grid-cols-2 gap-x-6 gap-y-7 border-t border-field-rule pt-6">
+            {project.metrics.map((m) => (
+              <div key={m.label}>
+                <dt className="font-serif text-[clamp(2.5rem,3.6vw,3.75rem)] leading-[0.85] tracking-[-0.03em]">{m.value}</dt>
+                <dd className="mt-2 font-mono text-[0.75rem] uppercase tracking-[0.12em] text-field-ink-muted">{m.label}</dd>
               </div>
             ))}
           </dl>
 
-          <p className="mt-8 inline-flex items-center gap-2 border-t-2 border-field-ink pt-3 text-sm font-medium">
+          <p className="mt-9 inline-flex items-center gap-2 border-t-2 border-field-ink pt-3 text-sm font-medium">
             Read the case study
-            <span
-              className="transition-transform group-hover:translate-x-0.5"
-              aria-hidden
-            >
+            <span className="transition-transform group-hover:translate-x-0.5" aria-hidden>
               →
             </span>
           </p>
+        </Link>
+        {/* fig. 0 bound into the exhibit, on the paper it was engraved for */}
+        <div className="min-w-0 bg-bg p-4 sm:p-6 lg:col-span-7 lg:m-3 lg:p-8">
+          <Fig0Figure />
         </div>
-      </Link>
+      </article>
     </Reveal>
   );
 }
@@ -75,52 +66,52 @@ function CaseStudyTeaser({ project }: { project: Project }) {
  *  field. Rules and space give it weight — the metric row is the presence —
  *  without a second amber moment or a bordered card. It sits a clear step
  *  below Exhibit A and a clear step above the ledger. */
-function SecondaryCase({ project, blurb }: { project: Project; blurb: string }) {
+function SecondaryCase({
+  project,
+  blurb,
+  figure,
+  flip,
+}: {
+  project: Project;
+  blurb: string;
+  figure: ReactNode;
+  flip: boolean;
+}) {
   return (
     <Reveal>
-      <Link
-        href={project.caseStudyHref ?? "#"}
-        className="group block border-t-2 border-border-strong pt-7"
-      >
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <p className="mono-label">Exhibit {letter(project)}</p>
-          <p className="mono-label">
-            {project.year} · {project.status}
+      <article className="grid grid-cols-[minmax(0,1fr)] gap-y-10 border-t-2 border-border-strong pt-8 lg:grid-cols-12 lg:gap-x-12">
+        <Link
+          href={project.caseStudyHref ?? "#"}
+          className={`group block lg:col-span-5 ${flip ? "lg:order-2" : ""}`}
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <p className="mono-label">Exhibit {letter(project)}</p>
+            <p className="mono-label">
+              {project.year} · {project.status}
+            </p>
+          </div>
+          <h3 className="t-title mt-6">{project.name}</h3>
+          <p className="mono-label mt-3">{project.role}</p>
+          <p className="t-body mt-5 text-text-muted">{blurb}</p>
+
+          <dl className="mt-8 grid grid-cols-3 gap-x-5 border-t border-border pt-5 sm:gap-x-8">
+            {project.metrics.map((m) => (
+              <div key={m.label}>
+                <dt className="t-num text-[clamp(2.25rem,3.2vw,3.25rem)]">{m.value}</dt>
+                <dd className="mono-label mt-2">{m.label}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <p className="mt-8 inline-flex items-center gap-2 border-t-2 border-text pt-3 text-sm font-medium text-text">
+            Read the case study
+            <span className="transition-transform group-hover:translate-x-0.5" aria-hidden>
+              →
+            </span>
           </p>
-        </div>
-
-        <h3 className="mt-5 font-serif text-[clamp(2rem,3.6vw,2.9rem)] leading-[0.98] tracking-[-0.01em] text-text">
-          {project.name}
-        </h3>
-        <p className="mono-label mt-2">{project.role}</p>
-        <p className="mt-4 max-w-xl text-lg leading-relaxed text-text-muted">
-          {blurb}
-        </p>
-
-        <dl className="mt-7 grid max-w-3xl grid-cols-3 gap-x-5 border-t border-border pt-5 sm:gap-x-8">
-          {project.metrics.map((m, i) => (
-            <div
-              key={m.label}
-              className={i > 0 ? "border-l border-border pl-5 sm:pl-8" : ""}
-            >
-              <dt className="font-serif text-2xl leading-none text-text sm:text-3xl">
-                {m.value}
-              </dt>
-              <dd className="mono-label mt-2">{m.label}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <p className="mt-7 inline-flex items-center gap-2 border-t-2 border-text pt-3 text-sm font-medium text-text">
-          Read the case study
-          <span
-            className="transition-transform group-hover:translate-x-0.5"
-            aria-hidden
-          >
-            →
-          </span>
-        </p>
-      </Link>
+        </Link>
+        <div className={`min-w-0 lg:col-span-7 ${flip ? "lg:order-1" : ""}`}>{figure}</div>
+      </article>
     </Reveal>
   );
 }
@@ -243,6 +234,12 @@ const blurbs: Record<string, string> = {
     "A planning platform for bus networks, built in three weeks on open timetable data for a Luxembourg transport authority's tender. The case study has the cost model, how it was checked against operator contracts it had not seen, and what the checks found wrong.",
 };
 
+/** Each case study shows its own figure, the same one its page opens with. */
+const figures: Record<string, ReactNode> = {
+  unispot: <NosAlivePlate />,
+  "network-planner": <CostValidation />,
+};
+
 export function Work() {
   const flagship = projects.find((p) => p.flagship) ?? projects[0];
   const secondary = projects.filter((p) => p.secondaryCase && !p.flagship);
@@ -256,14 +253,16 @@ export function Work() {
       title="A year of software other people depend on."
       lede="Eight pieces of work from 2026. The first three have a full case study; the rest get one honest line each."
     >
-      <div className="space-y-10">
+      <div className="space-y-20 sm:space-y-28">
         <CaseStudyTeaser project={flagship} />
-        {/* on wide screens fig. 0 stands on the atlas stage beside the places */}
-        <div className="lg:hidden">
-          <Fig0Figure />
-        </div>
-        {secondary.map((p) => (
-          <SecondaryCase key={p.slug} project={p} blurb={blurbs[p.slug] ?? p.tagline} />
+        {secondary.map((p, i) => (
+          <SecondaryCase
+            key={p.slug}
+            project={p}
+            blurb={blurbs[p.slug] ?? p.tagline}
+            figure={figures[p.slug]}
+            flip={i % 2 === 0}
+          />
         ))}
         <ExhibitIndex items={ledger} />
       </div>
