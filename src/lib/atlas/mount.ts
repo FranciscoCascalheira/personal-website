@@ -4,12 +4,18 @@ import type { AtlasCore, AtlasHandle, Colors, LabelState, Opts } from "./scene";
  *  (OffscreenCanvas), the whole scene runs there and the page's main thread
  *  only moves the names; elsewhere the same scene runs on the page. */
 export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<AtlasHandle | undefined> {
-  const css = getComputedStyle(document.documentElement);
+  // the zone the atlas stands in decides its colours (the cover is night)
+  const css = getComputedStyle(host);
+  const bg = css.getPropertyValue("--bg").trim() || "#efe7d6";
+  const lum = (hex: string) => {
+    const n = parseInt(hex.replace("#", "").slice(0, 6), 16);
+    return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255;
+  };
   const colors = (): Colors => ({
-    ink: css.getPropertyValue("--text").trim() || "#191510",
-    accent: css.getPropertyValue("--accent").trim() || "#a06a10",
-    bg: css.getPropertyValue("--bg").trim() || "#f7f3ea",
-    night: document.documentElement.getAttribute("data-theme") === "dark",
+    ink: css.getPropertyValue("--text").trim() || "#16110a",
+    accent: css.getPropertyValue("--accent").trim() || "#9a5f09",
+    bg,
+    night: bg.startsWith("#") && lum(bg) < 0.4,
   });
   const newCanvas = () => {
     const c = document.createElement("canvas");
@@ -49,7 +55,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
   const env = { ...opts, width: rect.width, height: rect.height, dpr: Math.min(window.devicePixelRatio || 1, 2), colors: colors() };
   const { onReadout, onFirstFrame, onSlow, ...data } = env;
 
-  let core: Pick<AtlasCore, "setProgress" | "setPointer" | "setSize" | "setTheme" | "dispose"> | undefined;
+  let core: Pick<AtlasCore, "setProgress" | "setPointer" | "setSize" | "dispose"> | undefined;
   let canvas = newCanvas();
   if (typeof canvas.transferControlToOffscreen === "function" && typeof Worker === "function") {
     const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
@@ -71,7 +77,6 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
         setProgress: (p) => worker.postMessage({ type: "progress", p }),
         setPointer: (x, y) => worker.postMessage({ type: "pointer", x, y }),
         setSize: (w, h) => worker.postMessage({ type: "size", w, h }),
-        setTheme: (c) => worker.postMessage({ type: "theme", c }),
         dispose: () => worker.postMessage({ type: "dispose" }),
       };
     } else {
@@ -96,14 +101,11 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     c.setSize(r.width, r.height);
   });
   ro.observe(host);
-  const themeObserver = new MutationObserver(() => c.setTheme(colors()));
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   return {
     setProgress: c.setProgress,
     setPointer: c.setPointer,
     dispose() {
       ro.disconnect();
-      themeObserver.disconnect();
       c.dispose();
       canvas.remove();
       for (const n of names) {

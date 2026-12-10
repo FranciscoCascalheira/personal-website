@@ -46,7 +46,7 @@ export function Footer() {
                 (ODbL). The sun is where it is now, from the NOAA solar equations.
               </li>
               <li className="font-mono text-[0.68rem] text-text-faint">
-                First load ≈ 361 kB compressed · measured at build, 10 Dec 2026
+                First load ≈ 356 kB compressed · measured at build, 10 Dec 2026
                 · the marble, the map and the database arrive on demand
               </li>
             </ul>

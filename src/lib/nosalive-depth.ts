@@ -81,8 +81,6 @@ export function mountPlateDepth(
     amberRing: new THREE.MeshBasicMaterial({ color: amber, side: THREE.DoubleSide }),
     shadowDot: new THREE.MeshBasicMaterial({ color: ink, transparent: true, opacity: 0.12 }),
   };
-  const inkMats = [mats.stem, mats.node, mats.shadowDot];
-  const amberMats = [mats.amberRing];
 
   const intros: Intro[] = [];
   const disposables: { dispose(): void }[] = Object.values(mats);
@@ -132,18 +130,6 @@ export function mountPlateDepth(
     world.add(dot);
   });
 
-  // ---- theme: re-read the ink/amber vars when [data-theme] flips ----
-  const themeObserver = new MutationObserver(() => {
-    const nextInk = cssColor("--text");
-    const nextAmber = cssColor("--accent");
-    for (const m of inkMats) m.color.copy(nextInk);
-    for (const m of amberMats) m.color.copy(nextAmber);
-    wake();
-  });
-  themeObserver.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme"],
-  });
 
   // ---- tilt: the plate faces the cursor; pins overshoot for parallax ----
   const target = { x: 0, y: 0 };
@@ -234,7 +220,6 @@ export function mountPlateDepth(
     if (raf) cancelAnimationFrame(raf);
     io.disconnect();
     ro.disconnect();
-    themeObserver.disconnect();
     stage.removeEventListener("pointermove", onPointerMove);
     stage.removeEventListener("pointerleave", onPointerLeave);
     document.removeEventListener("visibilitychange", onVisibility);

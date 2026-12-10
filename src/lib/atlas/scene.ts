@@ -39,7 +39,6 @@ export type LabelState = { text: string; opacity: number; x: number; y: number; 
 /** The scene itself, with no DOM: it runs in a worker where the browser allows. */
 export type AtlasCore = AtlasHandle & {
   setSize(width: number, height: number): void;
-  setTheme(c: Colors): void;
 };
 
 export type Opts = {
@@ -358,7 +357,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     );
   };
 
-  // ---- colours from the tokens, re-read when the theme flips ----
+  // ---- colours from the tokens of the zone the atlas stands in ----
   const applyTheme = (c: Colors) => {
     const ink = new THREE.Color(c.ink);
     const amber = new THREE.Color(c.accent);
@@ -527,7 +526,6 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       size.height = Math.max(1, height);
       resize();
     },
-    setTheme: applyTheme,
     setProgress(p: number) {
       if (opts.still) {
         progress = p;

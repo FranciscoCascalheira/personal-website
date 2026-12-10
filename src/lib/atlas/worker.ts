@@ -2,8 +2,8 @@
 import { createAtlas, type AtlasCore } from "./scene";
 
 /** The atlas off the main thread: three.js, the scene, the shaders and every
- *  frame run here, on a canvas the page handed over. The page keeps the scroll,
- *  the theme and the names, and talks to this through messages. */
+ *  frame run here, on a canvas the page handed over. The page keeps the scroll
+ *  and the names, and talks to this through messages. */
 let core: AtlasCore | undefined;
 const post = (m: unknown) => (self as DedicatedWorkerGlobalScope).postMessage(m);
 
@@ -32,9 +32,6 @@ self.onmessage = async (e: MessageEvent) => {
       break;
     case "size":
       core?.setSize(m.w, m.h);
-      break;
-    case "theme":
-      core?.setTheme(m.c);
       break;
     case "dispose":
       core?.dispose();

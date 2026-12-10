@@ -32,13 +32,6 @@ export function AuthorPlate() {
               decoding="async"
               className="plate-img-light absolute inset-0 h-full w-full object-cover"
             />
-            <img
-              src="/portraits/author-d1.png"
-              alt="Francisco Cascalheira — engraved plate"
-              loading="lazy"
-              decoding="async"
-              className="plate-img-dark absolute inset-0 h-full w-full object-cover"
-            />
           </>
         )}
       </div>

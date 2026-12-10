@@ -96,8 +96,6 @@ export function mountPlateDepth(
       gapSize: 4,
     }),
   };
-  const inkMats = [mats.wire, mats.stem, mats.node, mats.square, mats.shadow, mats.shadowDot, mats.trace];
-  const amberMats = [mats.amberTube, mats.amberRing, mats.pulse];
 
   const intros: Intro[] = [];
   const disposables: { dispose(): void }[] = Object.values(mats);
@@ -241,18 +239,6 @@ export function mountPlateDepth(
   const pulse = new THREE.Mesh(pulseGeo, mats.pulse);
   world.add(pulse);
 
-  // ---- theme: re-read the ink/amber vars when [data-theme] flips ----
-  const themeObserver = new MutationObserver(() => {
-    const nextInk = cssColor("--text");
-    const nextAmber = cssColor("--accent");
-    for (const m of inkMats) m.color.copy(nextInk);
-    for (const m of amberMats) m.color.copy(nextAmber);
-    wake();
-  });
-  themeObserver.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme"],
-  });
 
   // ---- tilt: the plate faces the cursor; wires overshoot for parallax ----
   const target = { x: 0, y: 0 }; // normalised cursor, -0.5..0.5 from centre
@@ -349,7 +335,6 @@ export function mountPlateDepth(
     if (raf) cancelAnimationFrame(raf);
     io.disconnect();
     ro.disconnect();
-    themeObserver.disconnect();
     stage.removeEventListener("pointermove", onPointerMove);
     stage.removeEventListener("pointerleave", onPointerLeave);
     document.removeEventListener("visibilitychange", onVisibility);

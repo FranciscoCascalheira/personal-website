@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { Container } from "@/components/Section";
-import { ThemeToggle } from "@/components/ThemeToggle";
 
 /** The document's own error page. Without it a thrown client error drops the
  *  visitor onto Next's default screen — off-brand, and alarming on a site
@@ -32,7 +31,6 @@ export default function Error({
             <span className="mono-label hidden sm:block">
               {"/// FC-Dossier · error"}
             </span>
-            <ThemeToggle />
           </div>
         </Container>
       </header>

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { Container } from "@/components/Section";
 import { site } from "@/lib/site";
 
@@ -17,7 +16,6 @@ export function DocFrame({ docId, end, children, back }: { docId: string; end: s
           </Link>
           <div className="flex items-center gap-4">
             <span className="mono-label hidden sm:block">{docId}</span>
-            <ThemeToggle />
           </div>
         </Container>
       </header>

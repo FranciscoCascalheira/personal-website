@@ -2,7 +2,6 @@ import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { Container } from "@/components/Section";
 import { Reveal } from "@/components/Reveal";
 import { SchemaExplorer } from "@/components/case/SchemaExplorer";
@@ -107,7 +106,6 @@ export default async function CaseStudyPage() {
           </Link>
           <div className="flex items-center gap-4">
             <span className="mono-label hidden sm:block">{caseMeta.docId}</span>
-            <ThemeToggle />
           </div>
         </Container>
       </header>

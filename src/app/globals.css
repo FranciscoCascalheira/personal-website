@@ -1,29 +1,28 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────────────────
-   PUBLIC RECORD — the site is typeset like a municipal document.
-   Ivory paper is the default register; dark is the night edition of the
-   same document (warm brown-black, never neutral). Values are CSS variables
-   so the [data-theme] switch is instant.
+   PUBLIC RECORD — one document, two grounds, no switch. The cover and the
+   appendix are night (the atlas is a model lit by the real sun; the
+   influences live in a room of their own); the dossier between them is the
+   paper it is typeset on. The ground belongs to the zone, never to a toggle.
    ───────────────────────────────────────────────────────────────────────── */
 
-:root,
-[data-theme="light"] {
-  --bg: #f7f3ea; /* warm ivory paper — never a pure-white flat */
-  --bg-elevated: #f1ece0;
-  --bg-inset: #ebe4d4;
+:root {
+  --bg: #efe7d6; /* paper with weight — warm, never a pure-white flat */
+  --bg-elevated: #e6dcc6;
+  --bg-inset: #ddd1b8;
 
-  --border: rgba(58, 45, 24, 0.16); /* ruled ink lines — visible on purpose */
-  --border-strong: rgba(58, 45, 24, 0.32);
+  --border: rgba(28, 22, 12, 0.24); /* ruled ink lines — visible on purpose */
+  --border-strong: rgba(28, 22, 12, 0.5);
 
-  --text: #191510; /* warm near-black ink, never pure #000 */
-  --text-muted: #504a3d;
-  --text-faint: #6d6452; /* AA-clearing on the ivory for small mono labels */
+  --text: #16110a; /* warm near-black ink, never pure #000 */
+  --text-muted: #3e3628;
+  --text-faint: #5f5440; /* AA on the paper for small mono labels */
 
-  --accent: #a06a10; /* amber ink — the single signature hue, AA as text */
-  --accent-strong: #855808;
-  --accent-text: #8a5c0e;
-  --accent-soft: rgba(160, 106, 16, 0.1);
+  --accent: #885406; /* amber ink — the single signature hue, AA as text */
+  --accent-strong: #6f4304;
+  --accent-text: #774904;
+  --accent-soft: rgba(136, 84, 6, 0.12);
 
   /* the flooded amber field — amber as structure, not trim */
   --field: #e3a83c;
@@ -36,35 +35,34 @@
   color-scheme: light;
 }
 
-[data-theme="dark"] {
-  --bg: #16110b; /* the night edition — deep warm brown-black */
-  --bg-elevated: #1d1710;
-  --bg-inset: #241d14;
+/* the night zones: the cover with the atlas, and the appendix */
+.zone-night {
+  --bg: #120d08; /* deep warm brown-black, never neutral */
+  --bg-elevated: #1b150e;
+  --bg-inset: #241c13;
 
-  --border: rgba(233, 213, 175, 0.14);
-  --border-strong: rgba(233, 213, 175, 0.3);
+  --border: rgba(240, 230, 210, 0.16);
+  --border-strong: rgba(240, 230, 210, 0.34);
 
-  --text: #f0e9da; /* warm paper-white */
-  --text-muted: #b0a691;
-  --text-faint: #948a74;
+  --text: #f3ecdc; /* warm paper-white */
+  --text-muted: #c2b79f;
+  --text-faint: #978b73;
 
-  --accent: #e3a83c;
-  --accent-strong: #edbb5e;
-  --accent-text: #e3a83c;
-  --accent-soft: rgba(227, 168, 60, 0.14);
-
-  --field: #e3a83c;
-  --field-ink: #211603;
-  --field-ink-muted: #4d3a12;
-  --field-rule: rgba(33, 22, 3, 0.25);
+  --accent: #e8ae45;
+  --accent-strong: #f2c26a;
+  --accent-text: #e8ae45;
+  --accent-soft: rgba(232, 174, 69, 0.14);
 
   --positive: #4cc274;
 
   color-scheme: dark;
+  background: var(--bg);
+  color: var(--text-muted);
 }
 
 /* Map the semantic variables onto Tailwind's color/font system. `inline`
-   keeps them referencing the live CSS vars so runtime theme swaps work. */
+   keeps them referencing the live CSS vars, so a zone's ground re-colours
+   everything inside it. */
 @theme inline {
   --color-bg: var(--bg);
   --color-bg-elevated: var(--bg-elevated);
@@ -132,8 +130,6 @@ body {
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  /* the night-edition crossfade rides the one house easing, like everything else */
-  transition: background-color 0.4s var(--ease-press), color 0.4s var(--ease-press);
 }
 
 ::selection {
@@ -349,9 +345,6 @@ html.js .reveal-load:has(> .line-mask, > h1 > .line-mask, > h2 > .line-mask) {
   html.js .reveal-load .line-inner {
     animation: none;
   }
-  body {
-    transition: none;
-  }
 }
 
 /* fig. 0 plate — lines etch in (pathLength-normalised dash), lettering and
@@ -406,16 +399,9 @@ html.js .reveal[data-revealed="true"] .plate-fade {
   }
 }
 
-/* engraved portrait plates. An engraving IS ink on paper, so every plate now
-   shows the ivory-ink engraving on a warm paper ground on BOTH themes — on the
-   night edition it reads as a lit plate mounted under glass, crisp and
-   legible. The old white-line "night" variants are retired: they flooded to a
-   bright blob for flat-lit busts (light marble on a light ground inks
-   everything) and went too dark for low-key photos. The .dark image stays in
-   the DOM but is never shown (lazy, so never fetched). */
-.plate-img-dark {
-  display: none;
-}
+/* engraved portrait plates: an engraving IS ink on paper, so a plate shows
+   the ink engraving on a warm paper ground in either zone — in a night zone it
+   reads as a lit plate mounted under glass. */
 /* the mounted plate's paper — warm cream, the tone the dark ink was engraved
    for. Fixed, not a theme token: a physical plate is paper on either edition. */
 .plate-paper {
@@ -456,17 +442,13 @@ html.js .reveal[data-revealed="true"] .plate-fade {
   .plate-img-light {
     display: block !important;
   }
-  .plate-img-dark {
-    display: none !important;
-  }
   .plate-stage[data-plate-3d] .plate-net {
     opacity: 1 !important;
   }
 
   /* ink on white, regardless of the visitor's theme */
   :root,
-  [data-theme="light"],
-  [data-theme="dark"] {
+  .zone-night {
     --bg: #ffffff;
     --bg-elevated: #ffffff;
     --bg-inset: #f4f1e9;

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { nav, site } from "@/lib/site";
-import { ThemeToggle } from "./ThemeToggle";
 import { CommandPalette } from "./CommandPalette";
 
 export function Nav() {
@@ -100,8 +99,6 @@ export function Nav() {
               {isMac ? "⌘K" : "Ctrl K"}
             </kbd>
           </button>
-
-          <ThemeToggle />
 
           {/* Below md the section links and the ⌘K button are both hidden, and
               a phone has no keyboard shortcut — so this is the only way through

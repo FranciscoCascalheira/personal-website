@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Container } from "@/components/Section";
-import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const metadata: Metadata = {
   title: "404 — record not found",
@@ -23,7 +22,6 @@ export default function NotFound() {
             <span className="mono-label hidden sm:block">
               {"/// FC-Dossier · 404"}
             </span>
-            <ThemeToggle />
           </div>
         </Container>
       </header>

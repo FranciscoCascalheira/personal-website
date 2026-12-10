@@ -58,27 +58,8 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-/* Set the theme before first paint to avoid a flash. Falls back to the
-   system preference when the visitor has not chosen one. */
-const themeScript = `
-(function () {
-  document.documentElement.classList.add('js');
-  try {
-    var stored = localStorage.getItem('theme');
-    var mq = window.matchMedia('(prefers-color-scheme: dark)');
-    document.documentElement.dataset.theme = stored || (mq.matches ? 'dark' : 'light');
-    if (!stored && mq.addEventListener) {
-      mq.addEventListener('change', function (e) {
-        if (localStorage.getItem('theme')) return;
-        document.documentElement.dataset.theme = e.matches ? 'dark' : 'light';
-        window.dispatchEvent(new Event('themechange'));
-      });
-    }
-  } catch (e) {
-    document.documentElement.dataset.theme = 'light';
-  }
-})();
-`;
+/* Arm the reveal states before first paint (no-JS keeps the whole page). */
+const themeScript = `document.documentElement.classList.add('js');`;
 
 export default function RootLayout({
   children,

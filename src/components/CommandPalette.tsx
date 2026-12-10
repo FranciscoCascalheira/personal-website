@@ -114,17 +114,6 @@ export function CommandPalette() {
     [reduced],
   );
 
-  const toggleTheme = useCallback(() => {
-    const next =
-      document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem("theme", next);
-    } catch {
-      /* storage blocked */
-    }
-    window.dispatchEvent(new Event("themechange"));
-  }, []);
 
   const commands = useMemo<Command[]>(() => {
     const sections: Command[] = [
@@ -177,10 +166,9 @@ export function CommandPalette() {
       { id: "agenda", label: "Book a call", hint: "/agenda", group: "Actions", keywords: "meeting schedule calendar agenda talk meet", run: () => { window.location.href = "/agenda"; } },
       { id: "email", label: "Send an email", hint: "mailto", group: "Actions", keywords: "contact reach", run: () => { window.location.href = `mailto:${site.email}`; } },
       { id: "print", label: "Print the dossier", hint: "paper edition", group: "Actions", keywords: "pdf print paper document save", run: () => { setOpen(false); setTimeout(() => window.print(), 80); } },
-      { id: "theme", label: "Toggle theme", group: "Actions", keywords: "dark light mode appearance", run: toggleTheme },
     ];
     return [...sections, ...links, ...actions];
-  }, [goto, toggleTheme]);
+  }, [goto]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -254,7 +242,7 @@ export function CommandPalette() {
 
   const run = useCallback(
     (cmd: Command) => {
-      const keepOpen = cmd.id === "copy-email" || cmd.id === "theme";
+      const keepOpen = cmd.id === "copy-email";
       cmd.run();
       if (!keepOpen) close();
     },
@@ -373,7 +361,7 @@ export function CommandPalette() {
                     }`}
                   >
                     <span className={isActive ? "text-accent-text" : "text-text-faint"}>
-                      <Glyph name={cmd.id === "theme" ? "theme" : cmd.id === "cv" ? "doc" : cmd.id === "email" ? "mail" : cmd.id === "copy-email" ? "copy" : glyphFor[cmd.group]} />
+                      <Glyph name={cmd.id === "cv" ? "doc" : cmd.id === "email" ? "mail" : cmd.id === "copy-email" ? "copy" : glyphFor[cmd.group]} />
                     </span>
                     <span className="flex-1">{label}</span>
                     {cmd.hint ? (

@@ -98,18 +98,10 @@ export function PortraitPlate({ influence }: { influence: Influence }) {
     );
     io.observe(fig);
 
-    const themeObserver = new MutationObserver(() =>
-      controllerRef.current?.setInk(ink()),
-    );
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
 
     cleanupRef.current = () => {
       cancelled = true;
       io.disconnect();
-      themeObserver.disconnect();
       if (idleHandle !== undefined && "cancelIdleCallback" in window) {
         cancelIdleCallback(idleHandle);
       }
@@ -143,13 +135,6 @@ export function PortraitPlate({ influence }: { influence: Influence }) {
               loading="eager"
               decoding="async"
               className="plate-img-light absolute inset-0 h-full w-full object-cover"
-            />
-            <img
-              src={plate.dark}
-              alt={`Engraved plate — ${influence.name}`}
-              loading="lazy"
-              decoding="async"
-              className="plate-img-dark absolute inset-0 h-full w-full object-cover"
             />
           </>
         )}
