@@ -262,6 +262,7 @@ function windowPoints(layer: Layer, o: BuildOpts, fade?: Fade): Float32Array {
     per.push(w);
     total += w.length / 3;
   });
+  // ponytail: thinning by parity halves a dense file at most; past ~120 000 points use a stride from the ratio
   const keep = total > WINDOW_BUDGET ? per.filter((_, i) => i % 2 === 0) : per;
   return Float32Array.from(keep.flat());
 }

@@ -319,7 +319,6 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
             });
             builtLayers.set(f.file, built);
             built.setNight(isNight(sun.altitude));
-            if (process.env.NODE_ENV !== "production") console.info(`[atlas] ${f.file}: ${built.windowCount} window points`);
             scene.add(built.group);
             invalidate();
           })
@@ -461,7 +460,11 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     const half = st.w * 0.75;
     Object.assign(sunLight.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 1, far: 60 });
     sunLight.shadow.camera.updateProjectionMatrix();
-    for (const b of builtLayers.values()) if (b !== "loading") b.setNight(isNight(sun.altitude));
+    // at night the city goes dark, so the lit windows are what you see
+    const night = isNight(sun.altitude);
+    sunLight.intensity = night ? 0.35 : 2.6;
+    sky.intensity = night ? 0.25 : 0.7;
+    for (const b of builtLayers.values()) if (b !== "loading") b.setNight(night);
   };
   const sunTimer = opts.now ? undefined : setInterval(() => {
     updateSun(current);
