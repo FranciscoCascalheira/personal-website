@@ -16,7 +16,6 @@ export function AtlasLab() {
     const q = new URLSearchParams(window.location.search);
     const sun = q.get("sun");
     const start = Number(q.get("p") ?? 0);
-    setP(start);
     let cancelled = false;
     import("@/lib/atlas/scene").then(async (m) => {
       const h = await m.mountAtlas(host.current!, {
@@ -26,7 +25,10 @@ export function AtlasLab() {
         onReadout: setR,
       });
       if (cancelled) h?.dispose();
-      else atlas.current = h;
+      else {
+        atlas.current = h;
+        setP(start);
+      }
     });
     const move = (e: PointerEvent) =>
       atlas.current?.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
