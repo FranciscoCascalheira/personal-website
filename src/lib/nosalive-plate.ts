@@ -69,9 +69,9 @@ export type PlateStage = {
 };
 
 export const stages: PlateStage[] = [
-  { label: "PALCO CLUBBING", x: 400, y: 245, w: 120, h: 100 },
+  { label: "PALCO CLUBBING", x: 372, y: 245, w: 160, h: 100 },
   { label: "PALCO NOS", x: 620, y: 240, w: 200, h: 120 },
-  { label: "PALCO COMÉDIA", x: 430, y: 470, w: 130, h: 90 },
+  { label: "PALCO COMÉDIA", x: 420, y: 470, w: 150, h: 90 },
 ];
 
 /** The container behind the main stage where support ran — an amber mark. */
