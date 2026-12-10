@@ -22,7 +22,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
       edge: tok("--bg"),
       landmark: tok("--accent"),
       road: tok("--atlas-road"),
-      rail: tok("--text"),
+      rail: tok("--accent"),
       tram: tok("--accent"),
     },
   });

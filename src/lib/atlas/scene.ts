@@ -312,7 +312,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
               at: local,
               groundZ: (lon, lat) => groundZ(f.relief, lon, lat),
               zScale: zScaleOf(f.relief),
-              colors: pal,
+              colors: f.file === "luxembourg" ? { ...pal, rail: opts.colors.ink } : pal, // Luxembourg rail in ink, the tram in amber
               shadows: !opts.solo,
               fade: true,
             });
