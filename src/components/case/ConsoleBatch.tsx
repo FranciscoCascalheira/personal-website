@@ -43,7 +43,7 @@ const levers: { id: Lever; label: string; reading: string }[] = [
     id: "none",
     label: "No batch key",
     reading:
-      "The retry has nothing to collide with, so the server runs the whole batch again — twenty people and their hours, a second time.",
+      "The retry has nothing to collide with, so the server runs the whole batch again: twenty people and their hours, a second time.",
   },
   {
     id: "batch",
@@ -362,7 +362,7 @@ export function ConsoleBatch() {
             <span className="font-mono text-xs">updateMany</span> over still-open
             shifts, so a second manager closing the same bar gets a count of zero,
             not a phantom exit. The same change collapsed twenty per-person
-            transactions into one — a measured 101s → 13s for a bar of twenty.
+            transactions into one, a measured 101s → 13s for a bar of twenty.
           </p>
         </div>
       </div>

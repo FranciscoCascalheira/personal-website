@@ -201,7 +201,7 @@ function Fig0Figure() {
                 </div>
                 <figcaption className="mt-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-t border-border pt-3">
                   <span className="measure text-sm leading-relaxed text-text-muted">
-                    fig. 0 — The matching network over the seven freguesias (civil
+                    fig. 0. The matching network over the seven freguesias (civil
                     parishes) of Porto, engraved from the official administrative charts.
                     The amber line is an accepted application, the door the
                     platform exists to open.
@@ -251,7 +251,7 @@ export function Work() {
       index="01"
       label="The evidence"
       title="A year of software other people depend on."
-      lede="Eight pieces of work from 2026. The first three have a full case study; the rest get one honest line each."
+      lede="Eight pieces of work from 2026. The first three have a full case study; the rest get one line each."
     >
       <div className="space-y-20 sm:space-y-28">
         <CaseStudyTeaser project={flagship} />

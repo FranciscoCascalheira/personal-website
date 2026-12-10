@@ -62,7 +62,7 @@ export const projects: Project[] = [
     tagline: "A recruitment platform for the City of Porto",
     client: "Câmara Municipal do Porto · TERA",
     year: "2026",
-    role: "Sole developer — requirements to deployment",
+    role: "Sole developer · requirements to deployment",
     status: "In production",
     flagship: true,
     caseStudyHref: "/work/opportonities",
@@ -105,7 +105,7 @@ export const projects: Project[] = [
     // colleagues wrote interface. On a site whose headline is one thing built
     // alone, overclaiming a second is the cheapest way to make the true claim
     // worthless. See /work/unispot.
-    role: "Lead developer — 523 of 596 commits, with two colleagues",
+    role: "Lead developer · 523 of 596 commits, with two colleagues",
     status: "In development",
     caseStudyHref: "/work/unispot",
     secondaryCase: true,
@@ -142,7 +142,7 @@ export const projects: Project[] = [
     // demo or client data appear on this site.
     client: "A Luxembourg transport authority (tender)",
     year: "2026",
-    role: "Built most of it — 172 of 215 commits, with two colleagues",
+    role: "Built most of it · 172 of 215 commits, with two colleagues",
     status: "Submitted",
     caseStudyHref: "/work/network-planner",
     secondaryCase: true,
@@ -164,9 +164,9 @@ export const projects: Project[] = [
     slug: "student-app",
     index: "04",
     name: "Unilinkr student app",
-    tagline: "A student-work app, rebuilt in React Native",
+    tagline: "A student-work app in React Native",
     year: "2026",
-    role: "Sole developer — 517 commits",
+    role: "Sole developer · 517 commits",
     status: "In development",
     summary:
       "The React Native (Expo) rebuild of the Unilinkr student app, launching next to replace the Flutter app in production since 2023.",
@@ -198,7 +198,7 @@ export const projects: Project[] = [
     name: "VETO",
     tagline: "An LLM agent that argues against an investment thesis",
     year: "2026",
-    role: "Personal project — public code",
+    role: "Personal project · public code",
     status: "Public",
     links: [
       { label: "Open it", href: "https://veto-production.up.railway.app" },
@@ -223,7 +223,7 @@ export const projects: Project[] = [
     // the work by twelve months in the wrong direction.
     year: "2026",
     // nbsp: "team of 5" broke across lines and left "OF 5" orphaned on its own
-    role: "Architecture & integration — team of 5",
+    role: "Architecture & integration · team of 5",
     status: "Delivered",
     caseStudyHref: "/work/engineher",
     summary:
@@ -244,12 +244,12 @@ export const projects: Project[] = [
     slug: "keyblitz",
     index: "08",
     name: "KeyBlitz",
-    tagline: "A typing game on the metal — C on MINIX 3",
+    tagline: "A typing game on the metal, C on MINIX 3",
     // The register counterweight: the only case study that lives at the bottom
     // of the stack. Team of four, I was one; the grade (16.5) stays off the
     // page — the corroboration is that it runs. See /work/keyblitz.
     year: "2026",
-    role: "RTC driver + interface layer — team of 4",
+    role: "RTC driver + interface layer · team of 4",
     status: "Delivered",
     caseStudyHref: "/work/keyblitz",
     summary:
@@ -280,21 +280,21 @@ export const trajectory: Experience[] = [
   {
     role: "Head of Product",
     org: "Universal Linker (Unilinkr)",
-    period: "Jan 2026 — Present",
+    period: "Jan 2026 – Present",
     note: "A student-work marketplace with 45,000 student accounts. Head of Product since May 2026, software engineer before that. Sole developer of the City of Porto's internship platform and of the new React Native student app; lead developer of UniSpot; security and reliability work on the main platform.",
     kind: "work",
   },
   {
     role: "Software Engineer, project-based",
     org: "Data and AI company for the public sector",
-    period: "Oct 2026 — Present",
+    period: "Oct 2026 – Present",
     note: "Project-based, alongside my final year; the company is in Lisbon and I work remotely. Built most of a public-transport network planner for a Luxembourg transport authority's tender, and wrote the 51-page technical proposal; the bid went in in November 2026.",
     kind: "work",
   },
   {
     role: "Founding Engineer",
     org: "Monolítica",
-    period: "Aug — Oct 2026",
+    period: "Aug – Oct 2026",
     note: "One of five founders of an early-stage data and AI company, part-time alongside Universal Linker.",
     kind: "work",
   },
@@ -307,22 +307,22 @@ export const trajectory: Experience[] = [
   },
   {
     role: "Secretary",
-    org: "ACM FEUP — Porto Student Chapter",
-    period: "Sep 2025 — Sep 2026",
+    org: "ACM FEUP, Porto Student Chapter",
+    period: "Sep 2025 – Sep 2026",
     note: "Student events and capture-the-flag security activities at the University of Porto's engineering faculty.",
     kind: "leadership",
   },
   {
     role: "Software Developer",
     org: "Cascalheira & Filho Lda",
-    period: "Jul — Sep 2025",
+    period: "Jul – Sep 2025",
     note: "My family's machinery business, running since 1985. I built the internal software it uses to track sales and invoicing, replacing paper and spreadsheets.",
     kind: "work",
   },
   {
     role: "BSc, Computer Engineering",
     org: "Faculty of Engineering, University of Porto (FEUP)",
-    period: "2024 — 2027 (expected)",
+    period: "2024 – 2027 (expected)",
     note: "In the third and final year; graduating July 2027.",
     kind: "education",
   },

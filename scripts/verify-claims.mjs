@@ -1184,7 +1184,7 @@ if (!existsSync(join(RN, "src"))) {
   const rnAuthors = execFileSync("git", ["-C", RN, "shortlog", "-sn", "HEAD"], { encoding: "utf8" }).trim().split("\n");
   const rnCommits = Number(execFileSync("git", ["-C", RN, "rev-list", "--count", "HEAD"], { encoding: "utf8" }).trim());
   const rnTests = execFileSync("bash", ["-c", `find '${RN}/src' -name '*.test.ts*' | wc -l`], { encoding: "utf8" }).trim();
-  const okCommits = rnAuthors.length === 1 && dataTs.includes(`Sole developer — ${rnCommits} commits`);
+  const okCommits = rnAuthors.length === 1 && dataTs.includes(`Sole developer · ${rnCommits} commits`);
   record(
     "student app · commits, sole author",
     okCommits,

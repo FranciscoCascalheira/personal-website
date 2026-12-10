@@ -36,7 +36,7 @@ export function AuthorPlate() {
         )}
       </div>
       <figcaption className="mono-label mt-3 flex items-center justify-between gap-4 border-b border-border pb-3">
-        <span>Plate I — the author</span>
+        <span>Plate I · the author</span>
         <button
           type="button"
           onClick={() => setShowPhoto((p) => !p)}

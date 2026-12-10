@@ -149,7 +149,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "appUser", label: "mentee" },
       { to: "appUser", label: "mentor" },
     ],
-    note: "menteeName and menteeLevel are copied onto the request on purpose: a mentor's inbox reads as one query, not one read per card. This is fig. 2 — the whole request lifecycle.",
+    note: "menteeName and menteeLevel are copied onto the request on purpose: a mentor's inbox reads as one query, not one read per card. Fig. 2 has the whole request lifecycle.",
   },
   {
     id: "chatMessage",
