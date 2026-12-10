@@ -3,9 +3,10 @@ import { flight, type View } from "./flight.ts";
 import { sunPosition } from "./sun.ts";
 import { unproject, scaleAt } from "./project.ts";
 import { parseRelief, reliefGeometry, heightAt, type Relief } from "./terrain.ts";
-import { createEngraveMaterial, setSun } from "./engrave.ts";
+import { sunVector } from "./engrave.ts";
+import { parseLayers, buildLayers, type BuiltLayers, type LayerColors } from "./layers.ts";
 import { stations, reliefStyle, local, ORIGIN, type Station } from "./stations.ts";
-import { portoParishes, coast, borders, luxembourg, plateToLonLat, feupBuildings, algesVenue, type Ring } from "./geo.ts";
+import { portoParishes, coast, borders, luxembourg, plateToLonLat, algesVenue, type Ring } from "./geo.ts";
 import { companies, candidates, edges, sampleEdge } from "../plate-network";
 import { PLATE_W, PLATE_H, nodes as bars, stages, opsContainer, perimeter } from "../nosalive-plate";
 
@@ -31,7 +32,8 @@ export type AtlasHandle = {
 };
 
 /** The page's tokens, as colours: the scene cannot read CSS from a worker. */
-export type Colors = { ink: string; accent: string; bg: string; night: boolean };
+export type AtlasPalette = LayerColors & { low: string; high: string; ambient: string };
+export type Colors = { ink: string; accent: string; bg: string; atlas: AtlasPalette };
 
 /** Where a name stands on the canvas this frame, in CSS pixels. */
 export type LabelState = { text: string; opacity: number; x: number; y: number; flip: boolean };
@@ -122,18 +124,58 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   }
   const reliefs = Object.fromEntries(loaded) as Record<(typeof allReliefs)[number], Relief>;
 
-  const materials: THREE.ShaderMaterial[] = [];
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const pal = opts.colors.atlas;
+  // the ground: tinted from low to high, lit by the real sun (the intro fades it in)
+  const groundMats: THREE.MeshLambertMaterial[] = [];
   const zScaleOf = (n: keyof typeof reliefStyle) => {
     const b = reliefs[n].bbox;
     return (scaleAt((b.south + b.north) / 2) / 1000) * reliefStyle[n].exaggeration;
   };
   for (const n of reliefNames) {
-    const style = reliefStyle[n];
-    const m = createEngraveMaterial({ relief: style.bend, contour: style.contour });
-    m.uniforms.uDpr.value = dpr;
-    materials.push(m);
-    scene.add(new THREE.Mesh(reliefGeometry(reliefs[n], style.exaggeration, ORIGIN), m));
+    const r = reliefs[n];
+    const g = reliefGeometry(r, reliefStyle[n].exaggeration, ORIGIN);
+    const hs = g.getAttribute("aHeight");
+    const lo = new THREE.Color(pal.low);
+    const hi = new THREE.Color(pal.high);
+    const tint = new THREE.Color();
+    const col = new Float32Array(hs.count * 3);
+    // the sea in the relief is height 0: water to the horizon, past the end of
+    // the extracts' water polygons
+    const sea = new THREE.Color(pal.water);
+    for (let i = 0; i < hs.count; i++) {
+      const h = hs.getX(i);
+      if (h <= 0.5) tint.copy(sea);
+      else tint.copy(lo).lerp(hi, Math.min(1, h / Math.max(1, r.maxM)));
+      col.set([tint.r, tint.g, tint.b], i * 3);
+    }
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: !opts.still, opacity: opts.still ? 1 : 0 });
+    groundMats.push(m);
+    const mesh = new THREE.Mesh(g, m);
+    mesh.receiveShadow = true;
+    scene.add(mesh);
   }
+
+  // the Tagus runs past the end of Algés's relief: a sea-level plane under the
+  // station carries the water to the horizon (land stands above it)
+  const seaMat = new THREE.MeshLambertMaterial({ color: pal.water });
+  if (!opts.solo) {
+    const ag = stations.find((x) => x.id === "alges")!;
+    const c = local(ag.lon, ag.lat);
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), seaMat);
+    sea.position.set(c.x, c.y, -0.004);
+    scene.add(sea);
+  }
+
+  // ---- light: the real sun over the station in focus, and the sky ----
+  const sky = new THREE.HemisphereLight(pal.ambient, pal.ambient, 0.7);
+  const sunLight = new THREE.DirectionalLight(0xffffff, 2.6);
+  sunLight.shadow.mapSize.set(1024, 1024);
+  sunLight.shadow.bias = -0.0004;
+  sunLight.shadow.normalBias = 0.002;
+  scene.add(sky, sunLight, sunLight.target);
 
   const groundZ = (n: keyof typeof reliefStyle, lon: number, lat: number) =>
     heightAt(reliefs[n], lon, lat) * zScaleOf(n);
@@ -216,52 +258,46 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   network.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(nodesOf(candidates)), candidateMat));
   network.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(stems), faintLine));
 
-  // ---- FEUP, extruded from OpenStreetMap: walls engraved by the same sun, edges inked ----
-  const buildingMat = createEngraveMaterial({ relief: 0.05, contour: 1e6 });
-  buildingMat.uniforms.uDpr.value = dpr;
-  materials.push(buildingMat);
-  if (!opts.solo) {
-    const pos: number[] = [];
-    const hs: number[] = [];
-    const edgesPts: THREE.Vector3[] = [];
-    const zs = zScaleOf("porto");
-    for (const bld of feupBuildings) {
-      const ring = bld.ring.slice(0, -1);
-      const [lon0, lat0] = ring[0];
-      const base = heightAt(reliefs.porto, lon0, lat0);
-      const top = base + bld.levels * 3.5;
-      const pts = ring.map(([lon, lat]) => local(lon, lat));
-      const zb = base * zs;
-      const zt = top * zs;
-      for (let k = 0; k < pts.length; k++) {
-        const p = pts[k];
-        const q = pts[(k + 1) % pts.length];
-        pos.push(p.x, p.y, zb, q.x, q.y, zb, q.x, q.y, zt, p.x, p.y, zb, q.x, q.y, zt, p.x, p.y, zt);
-        hs.push(base, base, top, base, top, top);
-        edgesPts.push(new THREE.Vector3(p.x, p.y, zt), new THREE.Vector3(q.x, q.y, zt));
-        edgesPts.push(new THREE.Vector3(p.x, p.y, zb), new THREE.Vector3(p.x, p.y, zt));
+  // ---- OpenStreetMap layers: water, streets, rail, buildings, the city hall ----
+  // Loaded when the camera comes within about a station of them and released
+  // when it leaves, so a visit pays only for the places it reaches.
+  const layerFiles = [
+    { file: "porto", relief: "porto", near: [0, 1] },
+    { file: "alges", relief: "alges", near: [2] },
+    { file: "feup", relief: "porto", near: [4] },
+  ] as const;
+  const builtLayers = new Map<string, BuiltLayers | "loading">();
+  const syncLayers = () => {
+    for (const f of layerFiles) {
+      if (opts.solo && f.file !== "porto") continue;
+      const d = Math.min(...f.near.map((i) => Math.abs(progress - i)));
+      const have = builtLayers.get(f.file);
+      if (d < 1.2 && !have) {
+        builtLayers.set(f.file, "loading");
+        fetch(`/atlas/${f.file}-layers.bin`)
+          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+          .then((buf) => {
+            if (disposed || builtLayers.get(f.file) !== "loading") return;
+            const built = buildLayers(parseLayers(buf), {
+              at: local,
+              groundZ: (lon, lat) => groundZ(f.relief, lon, lat),
+              zScale: zScaleOf(f.relief),
+              colors: pal,
+              shadows: true,
+              fade: true,
+            });
+            builtLayers.set(f.file, built);
+            scene.add(built.group);
+            invalidate();
+          })
+          .catch(() => builtLayers.delete(f.file)); // the relief stands without them
+      } else if (d > 2.2 && have && have !== "loading") {
+        scene.remove(have.group);
+        have.dispose();
+        builtLayers.delete(f.file);
       }
-      const shape = new THREE.Shape(pts.map((p) => new THREE.Vector2(p.x, p.y)));
-      const roof = new THREE.ShapeGeometry(shape);
-      const rp = roof.getAttribute("position");
-      const ri = roof.getIndex();
-      const idx = ri ? Array.from(ri.array) : [...Array(rp.count).keys()];
-      for (const v of idx) {
-        pos.push(rp.getX(v), rp.getY(v), zt);
-        hs.push(top);
-      }
-      roof.dispose();
     }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute("aHeight", new THREE.Float32BufferAttribute(hs, 1));
-    g.setAttribute("aUv", new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2).fill(0.5), 2));
-    g.computeVertexNormals();
-    const mesh = new THREE.Mesh(g, buildingMat);
-    mesh.material.side = THREE.DoubleSide;
-    scene.add(mesh);
-    scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edgesPts), inkLine));
-  }
+  };
 
   // ---- Algés: the festival plan, held over the ground it describes ----
   // On the ground, OpenStreetMap's outline of the Passeio Marítimo. Above it, the
@@ -361,10 +397,6 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   const applyTheme = (c: Colors) => {
     const ink = new THREE.Color(c.ink);
     const amber = new THREE.Color(c.accent);
-    for (const m of materials) {
-      (m.uniforms.uInk.value as THREE.Color).copy(ink);
-      m.uniforms.uLightInk.value = c.night ? 1 : 0;
-    }
     inkLine.color.copy(ink);
     faintLine.color.copy(ink);
     contextLine.color.copy(ink);
@@ -384,7 +416,17 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   const updateSun = (st: Station) => {
     if (!opts.now) sunNow = new Date();
     sun = sunPosition(sunNow, st.lat, st.lon);
-    for (const m of materials) setSun(m, sun);
+    // below the horizon: the engraver's north-west light, and no shadows
+    const dir = sunVector(sun);
+    const t = local(st.lon, st.lat);
+    const tz = groundZ(st.relief, st.lon, st.lat);
+    sunLight.target.position.set(t.x, t.y, tz);
+    sunLight.position.set(t.x + dir.x * 20, t.y + dir.y * 20, tz + dir.z * 20);
+    // shadows only where there are buildings to cast them, over the station in focus
+    sunLight.castShadow = sun.altitude > 2 && st.id !== "luxembourg";
+    const half = st.w * 0.75;
+    Object.assign(sunLight.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 1, far: 60 });
+    sunLight.shadow.camera.updateProjectionMatrix();
   };
   const sunTimer = opts.now ? undefined : setInterval(() => {
     updateSun(current);
@@ -450,6 +492,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     placeLabels(st.id, Math.max(0, Math.min(1, (2 * st.w - view.w) / st.w)) * (introStart >= 0 ? 0 : 1));
     // the plan belongs to Algés: it is only legible from near the ground
     sheet.visible = view.w < 12 && current.id === "alges";
+    syncLayers();
     if (sheet.userData.stems) sheet.userData.stems.visible = sheet.visible;
   };
 
@@ -457,6 +500,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   let dirty = true;
   let raf = 0;
   let introStart = opts.still ? -1 : performance.now();
+  let disposed = false;
   let first = true;
   let introFrames = 0;
   function invalidate() {
@@ -468,11 +512,13 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     let animating = false;
     if (introStart >= 0) {
       const k = easePress((now - introStart) / INTRO_MS);
-      for (const m of materials) m.uniforms.uFade.value = k;
+      for (const m of groundMats) m.opacity = k;
       const drawn = Math.max(0, Math.min(1, ((now - introStart) / INTRO_MS - 0.35) / 0.65));
       for (const l of arcs) l.geometry.setDrawRange(0, Math.ceil(41 * easePress(drawn)));
       introFrames++;
       if (k >= 1 && drawn >= 1) {
+        for (const m of groundMats) Object.assign(m, { transparent: false, needsUpdate: true }); // opaque again
+
         // the intro is the only continuous run, so it doubles as the frame-rate probe
         if ((introFrames * 1000) / (now - introStart) < MIN_FPS) opts.onSlow?.();
         introStart = -1;
@@ -547,7 +593,9 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
         const g = (o as THREE.Mesh).geometry;
         if (g) g.dispose();
       });
-      for (const m of [...materials, inkLine, faintLine, contextLine, amberLine, edgeLine, companyMat, candidateMat, paperMat, barMat, ghostMat]) m.dispose();
+      disposed = true;
+      for (const b of builtLayers.values()) if (b !== "loading") b.dispose();
+      for (const m of [...groundMats, seaMat, inkLine, faintLine, contextLine, amberLine, edgeLine, companyMat, candidateMat, paperMat, barMat, ghostMat]) m.dispose();
       renderer.dispose();
     },
   };

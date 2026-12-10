@@ -58,6 +58,15 @@
   color-scheme: dark;
   background: var(--bg);
   color: var(--text-muted);
+  /* the atlas, read by the scene through getComputedStyle: the ground tinted
+     from low to high, the water, the city in pale stone */
+  --atlas-low: #2b2117;
+  --atlas-high: #5a4a35;
+  --atlas-water: #16272c;
+  --atlas-shore: #5d8a90;
+  --atlas-building: #d9cfbb;
+  --atlas-road: #9c8b6c;
+  --atlas-ambient: #7a6650;
 }
 
 /* Map the semantic variables onto Tailwind's color/font system. `inline`

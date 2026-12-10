@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { parseLayers } from "./layers.ts";
+import { parseLayers, fadeAt } from "./layers.ts";
 
 const read = (name: string) => {
   const b = gunzipSync(readFileSync(new URL(`../../../public/atlas/${name}-layers.bin`, import.meta.url)));
@@ -47,4 +47,12 @@ test("buildings carry heights in metres; water carries hole flags", () => {
   assert.ok(h.every((x) => x > 0 && x < 300));
   const water = l.layers.water!;
   assert.ok(!water.attr || water.attr.every((x) => x === 0 || x === 1));
+});
+
+test("buildings keep full height inside 60 % of the radius and vanish at its edge", () => {
+  const f = { lon: 0, lat: 0, kx: 1000, ky: 1000, r: 1000 };
+  assert.equal(fadeAt(f, 0, 0), 1);
+  assert.equal(fadeAt(f, 0.5, 0), 1);
+  assert.equal(fadeAt(f, 1, 0), 0);
+  assert.ok(Math.abs(fadeAt(f, 0.8, 0) - 0.5) < 1e-9);
 });

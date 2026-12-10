@@ -6,16 +6,24 @@ import type { AtlasCore, AtlasHandle, Colors, LabelState, Opts } from "./scene";
 export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<AtlasHandle | undefined> {
   // the zone the atlas stands in decides its colours (the cover is night)
   const css = getComputedStyle(host);
-  const bg = css.getPropertyValue("--bg").trim() || "#efe7d6";
-  const lum = (hex: string) => {
-    const n = parseInt(hex.replace("#", "").slice(0, 6), 16);
-    return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255;
-  };
+  const tok = (name: string) => css.getPropertyValue(name).trim();
   const colors = (): Colors => ({
-    ink: css.getPropertyValue("--text").trim() || "#16110a",
-    accent: css.getPropertyValue("--accent").trim() || "#9a5f09",
-    bg,
-    night: bg.startsWith("#") && lum(bg) < 0.4,
+    ink: tok("--text"),
+    accent: tok("--accent"),
+    bg: tok("--bg"),
+    atlas: {
+      low: tok("--atlas-low"),
+      high: tok("--atlas-high"),
+      ambient: tok("--atlas-ambient"),
+      water: tok("--atlas-water"),
+      shore: tok("--atlas-shore"),
+      building: tok("--atlas-building"),
+      roof: tok("--text"),
+      edge: tok("--bg"),
+      landmark: tok("--accent"),
+      road: tok("--atlas-road"),
+      rail: tok("--accent"),
+    },
   });
   const newCanvas = () => {
     const c = document.createElement("canvas");

@@ -70,8 +70,11 @@ for (const file of files) {
 
 // A token nothing reads — in a class, in var(), anywhere — is cruft that reads
 // as an available choice. --grid-line sat dead through a hero rewrite.
+// the atlas reads its tokens from script (getPropertyValue("--atlas-…")), so a
+// quoted custom property in source counts as a read
+const quoted = files.map((f) => readFileSync(f, "utf8")).join("\n");
 const orphans = declared.filter(
-  (t) => !used.has(t) && !new RegExp(`var\\(--${t}\\)`).test(css) && !exported.has(t),
+  (t) => !used.has(t) && !new RegExp(`var\\(--${t}\\)`).test(css) && !exported.has(t) && !quoted.includes(`"--${t}"`),
 );
 
 console.log("\n  verify-tokens — every design token used as a class must exist\n");

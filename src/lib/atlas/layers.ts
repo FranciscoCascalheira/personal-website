@@ -103,6 +103,28 @@ export type BuildOpts = {
   colors: LayerColors;
   /** cast and receive shadows (the sun's) */
   shadows?: boolean;
+  /** lower the buildings towards the edge of the extract, so the city thins
+   *  out into the relief instead of ending in a disc */
+  fade?: boolean;
+};
+
+export type Fade = { lon: number; lat: number; kx: number; ky: number; r: number };
+
+/** Metres from the extract's centre to its farthest building, and the scale to get there. */
+function fadeOf(l: Layers, layer: Layer): Fade {
+  const [lon, lat] = l.origin;
+  const kx = 111320 * Math.cos((lat * Math.PI) / 180);
+  const ky = 110540;
+  let r = 1;
+  for (const ring of layer.rings) r = Math.max(r, Math.hypot((ring[0] - lon) * kx, (ring[1] - lat) * ky));
+  return { lon, lat, kx, ky, r };
+}
+
+/** 1 inside the inner 60 % of the radius, falling to 0 at the edge. */
+export const fadeAt = (f: Fade, lon: number, lat: number) => {
+  const d = Math.hypot((lon - f.lon) * f.kx, (lat - f.lat) * f.ky) / f.r;
+  const t = Math.min(1, Math.max(0, (1 - d) / 0.4));
+  return t * t * (3 - 2 * t);
 };
 
 const LIFT = 0.0015; // km: just clear of the ground, so lines and water never z-fight it
@@ -141,7 +163,7 @@ function waterMesh(layer: Layer, o: BuildOpts) {
 
 /** Buildings: walls and a flat roof per outline, standing on the ground at
  *  their first vertex, `attr` metres tall. */
-function buildingGeometry(layer: Layer, o: BuildOpts) {
+function buildingGeometry(layer: Layer, o: BuildOpts, fade?: Fade) {
   const pos: number[] = [];
   const col: number[] = [];
   const wall = new THREE.Color(o.colors.building);
@@ -151,8 +173,10 @@ function buildingGeometry(layer: Layer, o: BuildOpts) {
     const pts = ringPoints(ring, o);
     if (pts.length < 3) return;
     if (THREE.ShapeUtils.isClockWise(pts)) pts.reverse();
+    const k = fade ? fadeAt(fade, ring[0], ring[1]) : 1;
+    if (k < 0.08) return;
     const zb = o.groundZ(ring[0], ring[1]) - 0.002; // sunk a little, so slopes leave no gap
-    const zt = zb + 0.002 + (layer.attr?.[i] ?? 10) * o.zScale;
+    const zt = zb + 0.002 + (layer.attr?.[i] ?? 10) * k * o.zScale;
     for (let k = 0; k < pts.length; k++) {
       const p = pts[k];
       const q = pts[(k + 1) % pts.length];
@@ -235,10 +259,19 @@ export function buildLayers(l: Layers, o: BuildOpts): BuiltLayers {
     w.receiveShadow = !!o.shadows;
     w.renderOrder = 1;
     group.add(w);
+    // the shore, but not where the polygon was cut by the extract's box: that edge is no coast
+    const [bw, bs, be, bn] = l.bbox;
+    const EPS = 0.0002; // degrees, ~20 m
+    const onBox = (lon: number, lat: number) =>
+      Math.abs(lon - bw) < EPS || Math.abs(lon - be) < EPS || Math.abs(lat - bs) < EPS || Math.abs(lat - bn) < EPS;
     const shore: number[] = [];
     for (const ring of l.layers.water.rings) {
-      const pts = ringPoints(ring, o);
-      for (let k = 0; k + 1 < pts.length; k++) shore.push(pts[k].x, pts[k].y, LIFT, pts[k + 1].x, pts[k + 1].y, LIFT);
+      for (let k = 0; k + 3 < ring.length; k += 2) {
+        if (onBox(ring[k], ring[k + 1]) && onBox(ring[k + 2], ring[k + 3])) continue;
+        const p = o.at(ring[k], ring[k + 1]);
+        const q = o.at(ring[k + 2], ring[k + 3]);
+        shore.push(p.x, p.y, LIFT, q.x, q.y, LIFT);
+      }
     }
     const sg = new THREE.BufferGeometry();
     sg.setAttribute("position", new THREE.Float32BufferAttribute(shore, 3));
@@ -253,7 +286,7 @@ export function buildLayers(l: Layers, o: BuildOpts): BuiltLayers {
     if (layer) group.add(new THREE.LineSegments(drapedLines(layer, o, LIFT * 2), railMat));
   }
   if (l.layers.building) {
-    const { g, e } = buildingGeometry(l.layers.building, o);
+    const { g, e } = buildingGeometry(l.layers.building, o, o.fade ? fadeOf(l, l.layers.building) : undefined);
     const m = new THREE.Mesh(g, bldMat);
     m.castShadow = m.receiveShadow = !!o.shadows;
     group.add(m, new THREE.LineSegments(e, edgeMat));
