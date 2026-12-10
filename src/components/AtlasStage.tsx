@@ -306,7 +306,7 @@ function AtlasReadout({
             wide
           </span>
           <span>{sun}</span>
-          {r.station.id === "alges" ? <span>18 bars · positions schematic</span> : null}
+          {r.station.id === "alges" ? <span>18 bars · lit by count, order schematic</span> : null}
           {/* a fixed width: the hour changes twice a second and must not reflow the line */}
           {r.clock ? <span className="min-w-[32ch] text-text tabular-nums">NOS Alive · {festivalClock(r.clock)}</span> : null}
         </p>

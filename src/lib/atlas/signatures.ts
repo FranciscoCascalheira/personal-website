@@ -46,7 +46,7 @@ export type SignatureCtx = {
   scene: THREE.Scene;
   /** scene-space points of each Porto arc, in drawing order */
   arcs: THREE.Vector3[][];
-  /** scene-space positions of the 18 bar lights (schematic: the plan's lit nodes) */
+  /** scene-space positions of the 18 bar lights (the plan's lit nodes; lit by count, in a fixed order) */
   bars: THREE.Vector3[];
   /** scene-space polylines of Luxembourg rail and tram, once loaded */
   luxLines: () => THREE.Vector3[][];
@@ -63,7 +63,9 @@ export function buildSignatures(ctx: SignatureCtx) {
   // Porto: one bright head travelling along the arc being "placed"
   const head = new THREE.Points(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3()]), dot(ctx.colors.accent, 7));
   head.frustumCulled = false; // its one point moves; the bounding sphere stays where it was built
-  // Algés: 18 lights, dim until their bar opens
+  // Algés: 18 lights; at each hour as many are lit as bars had opened by then
+  // (barsLit), always filling in the same fixed order: the data gives the count,
+  // not which bar opened when, so the order is schematic
   const barGeo = new THREE.BufferGeometry().setFromPoints(ctx.bars);
   const barCol = new Float32Array(ctx.bars.length * 3);
   barGeo.setAttribute("color", new THREE.BufferAttribute(barCol, 3));
@@ -74,7 +76,7 @@ export function buildSignatures(ctx: SignatureCtx) {
   const runners = new THREE.Points(new THREE.BufferGeometry(), dot(ctx.colors.window, 4));
   runners.frustumCulled = false;
   group.add(head, bars, runners);
-  const on = new THREE.Color(ctx.colors.window);
+  const on = new THREE.Color(ctx.colors.accent); // amber, as the plan's nodes always were
   const off = new THREE.Color(ctx.colors.ink).multiplyScalar(0.5);
 
   return {
