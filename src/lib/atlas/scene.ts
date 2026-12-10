@@ -283,7 +283,10 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     { file: "feup", relief: "porto", near: [4] },
   ] as const;
   const builtLayers = new Map<string, BuiltLayers | "loading">();
+  // a phone's band waits until the page has settled before it adds the city
+  let layersReady = !opts.solo;
   const syncLayers = () => {
+    if (!layersReady) return;
     for (const f of layerFiles) {
       if (opts.solo && f.file !== "porto") continue;
       const d = Math.min(...f.near.map((i) => Math.abs(progress - i)));
@@ -299,7 +302,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
               groundZ: (lon, lat) => groundZ(f.relief, lon, lat),
               zScale: zScaleOf(f.relief),
               colors: pal,
-              shadows: true,
+              shadows: !opts.solo,
               fade: true,
             });
             builtLayers.set(f.file, built);
@@ -440,7 +443,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     sunLight.target.position.set(t.x, t.y, tz);
     sunLight.position.set(t.x + dir.x * 20, t.y + dir.y * 20, tz + dir.z * 20);
     // shadows only where there are buildings to cast them, over the station in focus
-    sunLight.castShadow = sun.altitude > 2 && st.id !== "luxembourg";
+    sunLight.castShadow = !opts.solo && sun.altitude > 2 && st.id !== "luxembourg";
     const half = st.w * 0.75;
     Object.assign(sunLight.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 1, far: 60 });
     sunLight.shadow.camera.updateProjectionMatrix();
@@ -562,6 +565,11 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       if (first) {
         first = false;
         opts.onFirstFrame?.();
+        if (!layersReady)
+          setTimeout(() => {
+            layersReady = true;
+            syncLayers();
+          }, 4000);
       }
     }
     if (animating) raf = nextFrame(frame);
