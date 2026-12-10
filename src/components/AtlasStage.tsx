@@ -72,6 +72,12 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
           still: reduced.matches,
           onReadout: setReadout,
           onFirstFrame: () => setLive(true),
+          onSlow: () => {
+            if (forced) return;
+            atlas?.dispose();
+            atlas = undefined;
+            setLive(false);
+          },
         });
         if (cancelled) atlas?.dispose();
       } catch (err) {

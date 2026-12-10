@@ -38,11 +38,14 @@ type Opts = {
   onReadout?: (r: Readout) => void;
   /** called once the first frame with the relief is on screen */
   onFirstFrame?: () => void;
+  /** called if the intro ran below MIN_FPS: this machine should get the plate */
+  onSlow?: () => void;
 };
 
 const VFOV = 30;
 const INTRO_MS = 1100;
 const SETTLE_MS = 450;
+const MIN_FPS = 45;
 
 // the house curve, cubic-bezier(0.22, 1, 0.36, 1), solved for x
 function easePress(x: number): number {
@@ -336,6 +339,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
   let raf = 0;
   let introStart = opts.still ? -1 : performance.now();
   let first = true;
+  let introFrames = 0;
   function invalidate() {
     dirty = true;
     if (!raf) raf = requestAnimationFrame(frame);
@@ -348,8 +352,12 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
       for (const m of materials) m.uniforms.uFade.value = k;
       const drawn = Math.max(0, Math.min(1, ((now - introStart) / INTRO_MS - 0.35) / 0.65));
       for (const l of arcs) l.geometry.setDrawRange(0, Math.ceil(41 * easePress(drawn)));
-      if (k >= 1 && drawn >= 1) introStart = -1;
-      else animating = true;
+      introFrames++;
+      if (k >= 1 && drawn >= 1) {
+        // the intro is the only continuous run, so it doubles as the frame-rate probe
+        if ((introFrames * 1000) / (now - introStart) < MIN_FPS) opts.onSlow?.();
+        introStart = -1;
+      } else animating = true;
     }
     if (tween) {
       const k = easePress((now - tween.start) / SETTLE_MS);
