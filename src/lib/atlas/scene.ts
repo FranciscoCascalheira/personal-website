@@ -8,7 +8,9 @@ import { parseRelief, reliefGeometry, heightAt, type Relief } from "./terrain.ts
 import { sunVector } from "./engrave.ts";
 import { parseLayers, buildLayers, type BuiltLayers, type LayerColors } from "./layers.ts";
 import { stations, band, reliefStyle, local, ORIGIN, type Station } from "./stations.ts";
-import { portoParishes, coast, borders, luxembourg, plateToLonLat, algesVenue, type Ring } from "./geo.ts";
+import { portoParishes, coast, borders, luxembourg, plateToLonLat, algesVenue, feupBuildings, type Ring } from "./geo.ts";
+import { buildSignatures } from "./signatures.ts";
+import algesHours from "./alges-hours.json";
 import { companies, candidates, edges, sampleEdge } from "../plate-network";
 import { PLATE_W, PLATE_H, nodes as bars, stages, opsContainer, perimeter } from "../nosalive-plate";
 
@@ -25,6 +27,8 @@ export type Readout = {
   sun: { altitude: number; azimuth: number };
   station: Station;
   at: Date;
+  /** Algés only: the festival clock's hour, ISO local ("2026-07-09T15"), while it runs */
+  clock?: string;
 };
 
 export type AtlasHandle = {
@@ -43,6 +47,8 @@ export type LabelState = { text: string; opacity: number; x: number; y: number; 
 /** The scene itself, with no DOM: it runs in a worker where the browser allows. */
 export type AtlasCore = AtlasHandle & {
   setSize(width: number, height: number): void;
+  /** the page is hidden: no frames until it shows again */
+  setVisible(visible: boolean): void;
 };
 
 export type Opts = {
@@ -309,7 +315,9 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
           .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
           .then((buf) => {
             if (disposed || builtLayers.get(f.file) !== "loading") return;
-            const built = buildLayers(parseLayers(buf), {
+            const parsed = parseLayers(buf);
+            if (f.file === "luxembourg") luxLines = railLines(parsed);
+            const built = buildLayers(parsed, {
               at: local,
               groundZ: (lon, lat) => groundZ(f.relief, lon, lat),
               zScale: zScaleOf(f.relief),
@@ -327,6 +335,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
         scene.remove(have.group);
         have.dispose();
         builtLayers.delete(f.file);
+        if (f.file === "luxembourg") luxLines = [];
       }
     }
   };
@@ -336,7 +345,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   // case study's plan as a sheet: stylised, so it floats instead of pretending to
   // be surveyed. Its long side follows the promenade; stems tie it to the ground.
   const paperMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide });
-  const barMat = nodeMat(true);
+  const barLights: THREE.Vector3[] = [];
   const ghostMat = nodeMat(false);
   ghostMat.opacity = 0.4;
   ghostMat.alphaTest = 0.1;
@@ -376,11 +385,12 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       pts.renderOrder = 3;
       sheet.add(pts);
     };
-    points(true, barMat);
     points(false, ghostMat);
     scene.add(sheet);
     // stems from the sheet's corners down to the ground
     sheet.updateMatrixWorld();
+    // the eighteen lit nodes (the bars in the database) are the signature's lights
+    for (const n of bars) if (n.lit) barLights.push(P(n.x, n.y, 0.004).applyMatrix4(sheet.matrixWorld));
     const stemPts: THREE.Vector3[] = [];
     for (const corner of rect(0, 0, PLATE_W, PLATE_H)) {
       const top = corner.clone().applyMatrix4(sheet.matrixWorld);
@@ -390,6 +400,96 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     const stemLines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(stemPts), faintLine);
     sheet.userData.stems = stemLines;
     scene.add(stemLines);
+  }
+
+  // ---- signatures: each station's own movement (signatures.ts) ----
+  // Luxembourg's rail and tram in scene space, the longest first: the runners
+  // need lines long enough to be seen moving from the station's height
+  let luxLines: THREE.Vector3[][] = [];
+  const railLines = (l: ReturnType<typeof parseLayers>) =>
+    (["rail", "light_rail", "tram"] as const)
+      .flatMap((k) => l.layers[k]?.rings ?? [])
+      .map((ring) => {
+        const pts: THREE.Vector3[] = [];
+        for (let i = 0; i < ring.length; i += 2) {
+          const p = local(ring[i], ring[i + 1]);
+          pts.push(new THREE.Vector3(p.x, p.y, groundZ("luxembourg", ring[i], ring[i + 1]) + 0.003));
+        }
+        return pts;
+      })
+      .map((pts) => ({ pts, len: pts.reduce((m, q, i) => (i ? m + q.distanceTo(pts[i - 1]) : 0), 0) }))
+      .sort((x, y) => y.len - x.len)
+      .slice(0, 24)
+      .map((x) => x.pts);
+  let clock: string | null = null;
+  let lastReadout: Readout | undefined;
+  const sigs = buildSignatures({
+    scene,
+    arcs: arcs.map((l) => {
+      const a = l.geometry.getAttribute("position");
+      return Array.from({ length: a.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(a, i));
+    }),
+    bars: barLights,
+    luxLines: () => luxLines,
+    colors: { accent: opts.colors.accent, ink: opts.colors.ink, window: pal.window },
+    hours: algesHours.hours,
+    opened: algesHours.opened,
+    onClock: (hour) => {
+      if (opts.still || hour === clock) return; // reduced motion: the clock stays hidden
+      clock = hour;
+      if (lastReadout) opts.onReadout?.({ ...lastReadout, clock: hour ?? undefined });
+    },
+  });
+  // FEUP: the department's building in amber (OSM way 207355096, "Electrotecnia &
+  // Informática (I)", where DEI is), and the walk to it from the metro
+  const feupSig = new THREE.Group();
+  const walkMat = new THREE.LineDashedMaterial({ color: opts.colors.ink, dashSize: 0.012, gapSize: 0.008 });
+  if (!opts.solo) {
+    const dei = feupBuildings.find((b) => b.ring[0][0] === -8.595511 && b.ring[0][1] === 41.178462);
+    if (dei) {
+      const lon0 = dei.ring[0][0];
+      const lat0 = dei.ring[0][1];
+      const built = buildLayers(
+        { origin: [lon0, lat0], bbox: [lon0, lat0, lon0, lat0], layers: { landmark: { rings: [Float64Array.from(dei.ring.flat())], attr: [10.5] } } },
+        { at: local, groundZ: (lon, lat) => groundZ("porto", lon, lat), zScale: zScaleOf("porto"), colors: { ...pal, landmark: opts.colors.accent } },
+      );
+      // lit from within a little, so it still reads amber when the sun is down
+      const m = built.landmark!.material as THREE.MeshLambertMaterial;
+      m.emissive.set(opts.colors.accent).multiplyScalar(0.3);
+      feupSig.add(built.group);
+      feupSig.userData.dispose = built.dispose;
+    }
+    // ponytail: hand-picked, not routed: the station node (railway=station "Pólo
+    // Universitário", Geofabrik portugal extract; porto.gpkg has no points), its north
+    // entrance, Rua Doutor Roberto Frias and the campus footway past building B (porto
+    // extract), building I's south face. Route it on the footways if it ever matters.
+    const walk: Ring = [
+      [-8.6036568, 41.1746021],
+      [-8.6036594, 41.1752015],
+      [-8.6000191, 41.1751417],
+      [-8.5991554, 41.1778437],
+      [-8.5979304, 41.1773025],
+      [-8.5973983, 41.1773009],
+      [-8.5958, 41.17785],
+      [-8.5952, 41.17797],
+    ];
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i + 1 < walk.length; i++) {
+      const [lo0, la0] = walk[i];
+      const [lo1, la1] = walk[i + 1];
+      const n = Math.max(1, Math.ceil(Math.hypot(lo1 - lo0, la1 - la0) / 0.00025)); // ~25 m, draped
+      for (let k = 0; k <= n; k++) {
+        if (k === 0 && i > 0) continue;
+        const lon = lo0 + ((lo1 - lo0) * k) / n;
+        const lat = la0 + ((la1 - la0) * k) / n;
+        const p = local(lon, lat);
+        pts.push(new THREE.Vector3(p.x, p.y, groundZ("porto", lon, lat) + 0.004));
+      }
+    }
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), walkMat);
+    line.computeLineDistances();
+    feupSig.add(line);
+    scene.add(feupSig);
   }
 
   // ---- names: a few mono labels in the page's own type, pinned to the ground ----
@@ -438,7 +538,6 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     companyMat.color.copy(ink);
     candidateMat.color.copy(ink);
     paperMat.color.set(c.bg);
-    barMat.color.copy(amber);
     ghostMat.color.copy(ink);
     invalidate();
   };
@@ -515,7 +614,9 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     camera.far = dist * 20;
     camera.updateProjectionMatrix();
     updateSun(current);
-    opts.onReadout?.({
+    lastLeg = leg;
+    if (!leg.dwell) clock = null;
+    lastReadout = {
       lon: geo.lon,
       lat: geo.lat,
       widthKm: view.w,
@@ -523,7 +624,8 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       sun,
       station: current,
       at: sunNow,
-    });
+    };
+    opts.onReadout?.(clock ? { ...lastReadout, clock } : lastReadout);
     const wide = Math.min(1, Math.max(0, (view.w - 40) / 160));
     contextLine.opacity = 0.4 * wide;
     contextLine.visible = wide > 0;
@@ -546,6 +648,8 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     }
     seaMat.visible = leg.dwell && current.id === "alges";
     if (sheet.userData.stems) sheet.userData.stems.visible = sheet.visible;
+    sigs.group.visible = leg.dwell;
+    feupSig.visible = leg.dwell && current.id === "feup";
   };
 
   // ---- drawing on demand ----
@@ -555,6 +659,11 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   let disposed = false;
   let first = true;
   let introFrames = 0;
+  let lastLeg: ReturnType<typeof stationTimeline> | undefined;
+  let hidden = false;
+  let sigOn = false;
+  // reduced motion: one fixed moment, the end of the festival loop (every bar open)
+  const STILL_MS = 24_000 - 1;
   function invalidate() {
     dirty = true;
     if (!raf) raf = nextFrame(frame);
@@ -589,8 +698,13 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       pointer.y += (pointer.ty - pointer.y) * 0.12;
       if (Math.abs(pointer.tx - pointer.x) + Math.abs(pointer.ty - pointer.y) > 0.001) animating = true;
     }
-    if (dirty || animating) {
-      place();
+    // a signature keeps the frames coming while the camera rests at its station
+    const sigLive = !opts.still && !hidden && !!lastLeg?.dwell && sigOn;
+    let moving = false;
+    if (dirty || animating || sigLive) {
+      if (dirty || animating) place();
+      sigOn = !!lastLeg?.dwell && sigs.update(opts.still ? STILL_MS : now, current.id);
+      moving = sigOn && !opts.still && !hidden;
       renderer.render(scene, camera);
       dirty = false;
       if (first) {
@@ -603,7 +717,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
           }, 4000);
       }
     }
-    if (animating) raf = nextFrame(frame);
+    if (animating || moving) raf = nextFrame(frame);
   }
 
   const resize = () => {
@@ -638,6 +752,10 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       } else return;
       invalidate();
     },
+    setVisible(visible: boolean) {
+      hidden = !visible;
+      if (visible) invalidate();
+    },
     setPointer(nx: number, ny: number) {
       if (opts.still) return;
       pointer.tx = Math.max(-1, Math.min(1, nx));
@@ -652,8 +770,11 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
         if (g) g.dispose();
       });
       disposed = true;
+      sigs.dispose();
+      feupSig.userData.dispose?.();
+      walkMat.dispose();
       for (const b of builtLayers.values()) if (b !== "loading") b.dispose();
-      for (const m of [...groundMats, seaMat, inkLine, faintLine, contextLine, amberLine, edgeLine, companyMat, candidateMat, paperMat, barMat, ghostMat]) m.dispose();
+      for (const m of [...groundMats, seaMat, inkLine, faintLine, contextLine, amberLine, edgeLine, companyMat, candidateMat, paperMat, ghostMat]) m.dispose();
       renderer.dispose();
     },
   };

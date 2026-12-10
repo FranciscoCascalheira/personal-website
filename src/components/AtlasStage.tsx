@@ -256,6 +256,10 @@ function Locator({ lon, lat }: { lon: number; lat: number }) {
   );
 }
 
+// the hour is already Lisbon local, so it is formatted as if it were UTC
+const clockFmt = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+const festivalClock = (h: string) => clockFmt.format(new Date(h + ":00:00Z")).replace(",", "");
+
 function AtlasReadout({
   r,
   compact = false,
@@ -302,6 +306,9 @@ function AtlasReadout({
             wide
           </span>
           <span>{sun}</span>
+          {r.station.id === "alges" ? <span>18 bars · positions schematic</span> : null}
+          {/* a fixed width: the hour changes twice a second and must not reflow the line */}
+          {r.clock ? <span className="min-w-[32ch] text-text tabular-nums">NOS Alive · {festivalClock(r.clock)}</span> : null}
         </p>
         <p className="mt-1 text-xs text-text-faint">
           Relief: Copernicus DEM GLO-30 (places) and GLO-90 (between them). {credits[r.station.id]}
