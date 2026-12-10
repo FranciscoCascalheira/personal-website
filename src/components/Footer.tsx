@@ -49,7 +49,7 @@ export function Footer() {
                 solar equations, and the buildings cast its shadows.
               </li>
               <li className="font-mono text-xs text-text-faint">
-                First load ≈ 363 kB compressed · measured at build, 10 Dec 2026
+                First load ≈ 368 kB compressed · measured at build, 10 Dec 2026
                 · the marble, the map and the database arrive on demand
               </li>
             </ul>
