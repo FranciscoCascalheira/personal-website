@@ -46,7 +46,7 @@ export function Footer() {
                 (ODbL). The sun is where it is now, from the NOAA solar equations.
               </li>
               <li className="font-mono text-[0.68rem] text-text-faint">
-                First load ≈ 348 kB compressed · measured at build, 10 Dec 2026
+                First load ≈ 361 kB compressed · measured at build, 10 Dec 2026
                 · the marble, the map and the database arrive on demand
               </li>
             </ul>
@@ -58,7 +58,7 @@ export function Footer() {
             <Link href="/#contact" className="link-quiet">
               Contact
             </Link>
-            <Link href="/appendix" className="link-quiet">
+            <Link href="/#appendix" className="link-quiet">
               Appendix
             </Link>
             <a href="/agenda" className="link-quiet">

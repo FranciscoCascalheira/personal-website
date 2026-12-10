@@ -43,7 +43,7 @@ export function About() {
               Porto&apos;s tech and startup meetups.
             </p>
             <p>
-              <Link href="/appendix" className="accent-underline text-text">
+              <Link href="#appendix" className="accent-underline text-text">
                 What I read, and where the habit comes from
               </Link>{" "}
               is filed in the appendix.

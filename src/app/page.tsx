@@ -9,6 +9,7 @@ import { About } from "@/components/About";
 import { Stack } from "@/components/Stack";
 import { Path } from "@/components/Path";
 import { Contact } from "@/components/Contact";
+import { Appendix } from "@/components/Appendix";
 import { Footer } from "@/components/Footer";
 import { getProductionStatus } from "@/lib/proof";
 
@@ -45,6 +46,7 @@ export default async function Home() {
         <About />
         <Stack />
         <Contact />
+        <Appendix />
       </main>
       <Footer />
     </>
