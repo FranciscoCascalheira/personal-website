@@ -1,0 +1,115 @@
+import type { AtlasCore, AtlasHandle, Colors, LabelState, Opts } from "./scene";
+
+/** Puts the atlas in `host`. Where the browser can draw WebGL in a worker
+ *  (OffscreenCanvas), the whole scene runs there and the page's main thread
+ *  only moves the names; elsewhere the same scene runs on the page. */
+export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<AtlasHandle | undefined> {
+  const css = getComputedStyle(document.documentElement);
+  const colors = (): Colors => ({
+    ink: css.getPropertyValue("--text").trim() || "#191510",
+    accent: css.getPropertyValue("--accent").trim() || "#a06a10",
+    bg: css.getPropertyValue("--bg").trim() || "#f7f3ea",
+    night: document.documentElement.getAttribute("data-theme") === "dark",
+  });
+  const newCanvas = () => {
+    const c = document.createElement("canvas");
+    c.setAttribute("aria-hidden", "true");
+    c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;";
+    host.appendChild(c);
+    return c;
+  };
+
+  // the names: page type, so they stay in the DOM; the scene says where
+  const names: { el: HTMLSpanElement; dot: HTMLSpanElement }[] = [];
+  const onLabels = (states: LabelState[]) =>
+    states.forEach((s, i) => {
+      let n = names[i];
+      if (!n) {
+        const el = document.createElement("span");
+        el.className = "mono-label pointer-events-none absolute left-0 top-0 whitespace-nowrap bg-bg/85 px-1.5 py-0.5 text-text";
+        el.textContent = s.text;
+        // the point the name belongs to: a small ink dot on the ground
+        const dot = document.createElement("span");
+        dot.className = "pointer-events-none absolute left-0 top-0 size-1.5 rounded-full bg-text";
+        for (const x of [el, dot]) {
+          x.style.opacity = "0";
+          x.style.transition = "opacity 0.45s var(--ease-press)";
+          host.appendChild(x);
+        }
+        n = names[i] = { el, dot };
+      }
+      n.el.style.opacity = n.dot.style.opacity = String(s.opacity);
+      if (s.opacity > 0) {
+        n.el.style.transform = `translate(${s.flip ? s.x - 8 : s.x + 8}px, ${s.y - 8}px) translate(${s.flip ? "-100%" : "0"}, -100%)`;
+        n.dot.style.transform = `translate(${s.x}px, ${s.y}px) translate(-50%, -50%)`;
+      }
+    });
+
+  const rect = host.getBoundingClientRect();
+  const env = { ...opts, width: rect.width, height: rect.height, dpr: Math.min(window.devicePixelRatio || 1, 2), colors: colors() };
+  const { onReadout, onFirstFrame, onSlow, ...data } = env;
+
+  let core: Pick<AtlasCore, "setProgress" | "setPointer" | "setSize" | "setTheme" | "dispose"> | undefined;
+  let canvas = newCanvas();
+  if (typeof canvas.transferControlToOffscreen === "function" && typeof Worker === "function") {
+    const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+    const offscreen = canvas.transferControlToOffscreen();
+    const ok = await new Promise<boolean>((resolve) => {
+      worker.onmessage = (e: MessageEvent) => {
+        const m = e.data;
+        if (m.type === "ready" || m.type === "failed") resolve(m.type === "ready");
+        else if (m.type === "readout") onReadout?.(m.r);
+        else if (m.type === "labels") onLabels(m.l);
+        else if (m.type === "first") onFirstFrame?.();
+        else if (m.type === "slow") onSlow?.();
+      };
+      worker.onerror = () => resolve(false);
+      worker.postMessage({ type: "init", canvas: offscreen, env: data }, [offscreen]);
+    });
+    if (ok) {
+      core = {
+        setProgress: (p) => worker.postMessage({ type: "progress", p }),
+        setPointer: (x, y) => worker.postMessage({ type: "pointer", x, y }),
+        setSize: (w, h) => worker.postMessage({ type: "size", w, h }),
+        setTheme: (c) => worker.postMessage({ type: "theme", c }),
+        dispose: () => worker.postMessage({ type: "dispose" }),
+      };
+    } else {
+      // no WebGL in a worker here (Safari before 17): the page draws it instead
+      worker.terminate();
+      canvas.remove();
+      canvas = newCanvas();
+    }
+  }
+  if (!core) {
+    const { createAtlas } = await import("./scene");
+    core = await createAtlas(canvas, { ...env, onLabels });
+  }
+  if (!core) {
+    canvas.remove();
+    return undefined;
+  }
+
+  const c = core;
+  const ro = new ResizeObserver(() => {
+    const r = host.getBoundingClientRect();
+    c.setSize(r.width, r.height);
+  });
+  ro.observe(host);
+  const themeObserver = new MutationObserver(() => c.setTheme(colors()));
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return {
+    setProgress: c.setProgress,
+    setPointer: c.setPointer,
+    dispose() {
+      ro.disconnect();
+      themeObserver.disconnect();
+      c.dispose();
+      canvas.remove();
+      for (const n of names) {
+        n.el.remove();
+        n.dot.remove();
+      }
+    },
+  };
+}

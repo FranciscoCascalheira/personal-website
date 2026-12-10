@@ -30,7 +30,19 @@ export type AtlasHandle = {
   dispose(): void;
 };
 
-type Opts = {
+/** The page's tokens, as colours: the scene cannot read CSS from a worker. */
+export type Colors = { ink: string; accent: string; bg: string; night: boolean };
+
+/** Where a name stands on the canvas this frame, in CSS pixels. */
+export type LabelState = { text: string; opacity: number; x: number; y: number; flip: boolean };
+
+/** The scene itself, with no DOM: it runs in a worker where the browser allows. */
+export type AtlasCore = AtlasHandle & {
+  setSize(width: number, height: number): void;
+  setTheme(c: Colors): void;
+};
+
+export type Opts = {
   progress?: number;
   /** a fixed time for the sun (verification); otherwise the clock, re-read each minute */
   now?: Date;
@@ -44,6 +56,14 @@ type Opts = {
   solo?: boolean;
   /** called if the intro ran below MIN_FPS: this machine should get the plate */
   onSlow?: () => void;
+};
+
+type Env = Opts & {
+  width: number;
+  height: number;
+  dpr: number;
+  colors: Colors;
+  onLabels?: (l: LabelState[]) => void;
 };
 
 const VFOV = 30;
@@ -67,15 +87,12 @@ function easePress(x: number): number {
   return bez(t, 1, 1);
 }
 
-function token(name: string, fallback: string) {
-  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return new THREE.Color(v || fallback);
-}
+// a worker has requestAnimationFrame in Chrome and Firefox; elsewhere, a timer
+const nextFrame = (f: FrameRequestCallback): number =>
+  typeof requestAnimationFrame === "function" ? requestAnimationFrame(f) : (setTimeout(() => f(performance.now()), 16) as unknown as number);
+const cancelFrame = (id: number) => (typeof cancelAnimationFrame === "function" ? cancelAnimationFrame(id) : clearTimeout(id));
 
-const isNight = () => document.documentElement.getAttribute("data-theme") === "dark";
-
-export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<AtlasHandle | undefined> {
-  const canvas = document.createElement("canvas");
+export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, opts: Env): Promise<AtlasCore | undefined> {
   let renderer: THREE.WebGLRenderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
@@ -83,11 +100,9 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     return undefined; // no WebGL: the SVG engraving stands
   }
   renderer.setClearColor(0x000000, 0);
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = opts.dpr;
   renderer.setPixelRatio(dpr);
-  canvas.setAttribute("aria-hidden", "true");
-  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;";
-  host.appendChild(canvas);
+  const size = { width: Math.max(1, opts.width), height: Math.max(1, opts.height) };
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(VFOV, 1, 0.01, 10000);
@@ -104,7 +119,6 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
   ).catch(() => undefined);
   if (!loaded) {
     renderer.dispose();
-    canvas.remove();
     return undefined;
   }
   const reliefs = Object.fromEntries(loaded) as Record<(typeof allReliefs)[number], Relief>;
@@ -177,9 +191,8 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     network.add(line);
   }
   const dotTexture = (square: boolean) => {
-    const cv = document.createElement("canvas");
-    cv.width = cv.height = 32;
-    const ctx = cv.getContext("2d")!;
+    const cv = typeof OffscreenCanvas === "function" ? new OffscreenCanvas(32, 32) : Object.assign(document.createElement("canvas"), { width: 32, height: 32 });
+    const ctx = cv.getContext("2d") as CanvasRenderingContext2D;
     ctx.fillStyle = "#fff";
     if (square) ctx.fillRect(6, 6, 20, 20);
     else {
@@ -315,24 +328,12 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
   // ---- names: a few mono labels in the page's own type, pinned to the ground ----
   // Positions: the city hall and FEUP from OpenStreetMap; the venue from its
   // polygon; Luxembourg at the station's own centre.
-  type Label = { el: HTMLSpanElement; dot: HTMLSpanElement; at: THREE.Vector3; station: Station["id"][] };
+  type Label = { text: string; at: THREE.Vector3; station: Station["id"][] };
   const labels: Label[] = [];
   const addLabel = (text: string, lon: number, lat: number, rel: keyof typeof reliefStyle, only: Station["id"][], lift = 0.05) => {
     if (opts.solo) return; // the phone band is too small for names; its readout says Porto
-    const el = document.createElement("span");
-    el.className = "mono-label pointer-events-none absolute left-0 top-0 whitespace-nowrap bg-bg/85 px-1.5 py-0.5 text-text";
-    el.textContent = text;
-    el.style.opacity = "0";
-    el.style.transition = "opacity 0.45s var(--ease-press)";
-    host.appendChild(el);
-    // the point the name belongs to: a small ink dot on the ground
-    const dot = document.createElement("span");
-    dot.className = "pointer-events-none absolute left-0 top-0 size-1.5 rounded-full bg-text";
-    dot.style.opacity = "0";
-    dot.style.transition = el.style.transition;
-    host.appendChild(dot);
     const p = local(lon, lat);
-    labels.push({ el, dot, at: new THREE.Vector3(p.x, p.y, groundZ(rel, lon, lat) + lift), station: only });
+    labels.push({ text, at: new THREE.Vector3(p.x, p.y, groundZ(rel, lon, lat) + lift), station: only });
   };
   addLabel("Câmara Municipal do Porto", -8.6107, 41.1502, "porto", ["porto"], 0.02);
   addLabel("FEUP", -8.5963, 41.1779, "porto", ["porto", "feup"], 0.14); // above the roofs
@@ -345,29 +346,25 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
   }
   const v = new THREE.Vector3();
   const placeLabels = (here: Station["id"], near: number) => {
-    const { width, height } = host.getBoundingClientRect();
+    if (labels.length === 0) return;
     camera.updateMatrixWorld(); // project() reads the matrix render() would only refresh later
-    for (const l of labels) {
-      v.copy(l.at).project(camera);
-      const on = l.station.includes(here) && v.z < 1 && Math.hypot(v.x, v.y) < 0.7;
-      l.el.style.opacity = l.dot.style.opacity = on ? String(near) : "0";
-      // right of its point in the left half, left of it in the right half, so a name never runs into the fade
-      const px = ((v.x + 1) / 2) * width;
-      const py = ((1 - v.y) / 2) * height;
-      if (on) {
-        l.el.style.transform = `translate(${v.x > 0 ? px - 8 : px + 8}px, ${py - 8}px) translate(${v.x > 0 ? "-100%" : "0"}, -100%)`;
-        l.dot.style.transform = `translate(${px}px, ${py}px) translate(-50%, -50%)`;
-      }
-    }
+    opts.onLabels?.(
+      labels.map((l) => {
+        v.copy(l.at).project(camera);
+        const on = l.station.includes(here) && v.z < 1 && Math.hypot(v.x, v.y) < 0.7;
+        // the page puts the name right of its point in the left half, left of it in the right half
+        return { text: l.text, opacity: on ? near : 0, x: ((v.x + 1) / 2) * size.width, y: ((1 - v.y) / 2) * size.height, flip: v.x > 0 };
+      }),
+    );
   };
 
   // ---- colours from the tokens, re-read when the theme flips ----
-  const applyTheme = () => {
-    const ink = token("--text", "#191510");
-    const amber = token("--accent", "#a06a10");
+  const applyTheme = (c: Colors) => {
+    const ink = new THREE.Color(c.ink);
+    const amber = new THREE.Color(c.accent);
     for (const m of materials) {
       (m.uniforms.uInk.value as THREE.Color).copy(ink);
-      m.uniforms.uLightInk.value = isNight() ? 1 : 0;
+      m.uniforms.uLightInk.value = c.night ? 1 : 0;
     }
     inkLine.color.copy(ink);
     faintLine.color.copy(ink);
@@ -376,13 +373,11 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     edgeLine.color.copy(ink);
     companyMat.color.copy(ink);
     candidateMat.color.copy(ink);
-    paperMat.color.copy(token("--bg", "#f7f3ea"));
+    paperMat.color.set(c.bg);
     barMat.color.copy(amber);
     ghostMat.color.copy(ink);
     invalidate();
   };
-  const themeObserver = new MutationObserver(applyTheme);
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   // ---- sun ----
   let sunNow = opts.now ?? new Date();
@@ -392,7 +387,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     sun = sunPosition(sunNow, st.lat, st.lon);
     for (const m of materials) setSun(m, sun);
   };
-  const sunTimer = opts.now ? undefined : window.setInterval(() => {
+  const sunTimer = opts.now ? undefined : setInterval(() => {
     updateSun(current);
     invalidate();
   }, 60_000);
@@ -417,8 +412,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     const lift = Math.min(1, (2.5 * Math.max(A.w, B.w)) / view.w);
     const tilt = (A.tilt + (B.tilt - A.tilt) * t) * lift + pointer.y * 2.5;
     const bearing = A.bearing + (B.bearing - A.bearing) * t + pointer.x * 3;
-    const { width, height } = renderer.domElement.getBoundingClientRect();
-    const aspect = Math.max(0.3, width / Math.max(1, height));
+    const aspect = Math.max(0.3, size.width / size.height);
     camera.aspect = aspect;
     const hfov = 2 * Math.atan(Math.tan((VFOV * Math.PI) / 360) * aspect);
     const dist = view.w / 2 / Math.tan(hfov / 2);
@@ -468,7 +462,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
   let introFrames = 0;
   function invalidate() {
     dirty = true;
-    if (!raf) raf = requestAnimationFrame(frame);
+    if (!raf) raf = nextFrame(frame);
   }
   function frame(now: number) {
     raf = 0;
@@ -507,31 +501,33 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
         opts.onFirstFrame?.();
       }
     }
-    if (animating) raf = requestAnimationFrame(frame);
+    if (animating) raf = nextFrame(frame);
   }
 
   const resize = () => {
-    const { width, height } = host.getBoundingClientRect();
-    renderer.setSize(Math.max(1, width), Math.max(1, height), false);
+    renderer.setSize(size.width, size.height, false);
     invalidate();
   };
   // Compile every shader before the first frame, off the main thread where the
   // driver allows (KHR_parallel_shader_compile); done inside the first render it
   // blocked a phone for over a second.
   {
-    const { width, height } = host.getBoundingClientRect();
-    renderer.setSize(Math.max(1, width), Math.max(1, height), false);
+    renderer.setSize(size.width, size.height, false);
     place();
     await renderer.compileAsync(scene, camera);
     if (introStart >= 0) introStart = performance.now();
   }
-  const ro = new ResizeObserver(resize);
-  ro.observe(host);
-  applyTheme();
+  applyTheme(opts.colors);
   updateSun(current);
   resize();
 
   return {
+    setSize(width: number, height: number) {
+      size.width = Math.max(1, width);
+      size.height = Math.max(1, height);
+      resize();
+    },
+    setTheme: applyTheme,
     setProgress(p: number) {
       if (opts.still) {
         progress = p;
@@ -547,18 +543,14 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
       invalidate();
     },
     dispose() {
-      cancelAnimationFrame(raf);
+      cancelFrame(raf);
       if (sunTimer) clearInterval(sunTimer);
-      ro.disconnect();
-      themeObserver.disconnect();
       scene.traverse((o) => {
         const g = (o as THREE.Mesh).geometry;
         if (g) g.dispose();
       });
       for (const m of [...materials, inkLine, faintLine, contextLine, amberLine, edgeLine, companyMat, candidateMat, paperMat, barMat, ghostMat]) m.dispose();
       renderer.dispose();
-      canvas.remove();
-      for (const l of labels) l.el.remove(), l.dot.remove();
     },
   };
 }

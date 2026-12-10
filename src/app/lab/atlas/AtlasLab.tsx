@@ -17,7 +17,7 @@ export function AtlasLab() {
     const sun = q.get("sun");
     const start = Number(q.get("p") ?? 0);
     let cancelled = false;
-    import("@/lib/atlas/scene").then(async (m) => {
+    import("@/lib/atlas/mount").then(async (m) => {
       const h = await m.mountAtlas(host.current!, {
         progress: start,
         now: sun ? new Date(sun) : undefined,

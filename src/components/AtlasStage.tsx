@@ -83,7 +83,7 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
 
     const start = async () => {
       try {
-        const mod = await import("@/lib/atlas/scene");
+        const mod = await import("@/lib/atlas/mount");
         if (cancelled || !target.isConnected) return;
         atlas = await mod.mountAtlas(target, {
           progress: reduced.matches ? Math.round(progressNow()) : progressNow(),
