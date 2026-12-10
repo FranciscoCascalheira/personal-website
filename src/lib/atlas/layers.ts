@@ -90,6 +90,7 @@ export type LayerColors = {
   landmark: string;
   road: string;
   rail: string;
+  tram: string;
   edge: string;
 };
 
@@ -252,7 +253,8 @@ export function buildLayers(l: Layers, o: BuildOpts): BuiltLayers {
   const road = (op: number) => new THREE.LineBasicMaterial({ color: c.road, transparent: true, opacity: op });
   const roadMats = { road1: road(0.35), road2: road(0.6), road3: road(0.9), bridge: road(1) };
   const railMat = new THREE.LineBasicMaterial({ color: c.rail });
-  const mats: THREE.Material[] = [waterMat, shoreMat, bldMat, lmMat, edgeMat, railMat, ...Object.values(roadMats)];
+  const tramMat = new THREE.LineBasicMaterial({ color: c.tram });
+  const mats: THREE.Material[] = [waterMat, shoreMat, bldMat, lmMat, edgeMat, railMat, tramMat, ...Object.values(roadMats)];
 
   if (l.layers.water) {
     const w = new THREE.Mesh(waterMesh(l.layers.water, o), waterMat);
@@ -283,7 +285,7 @@ export function buildLayers(l: Layers, o: BuildOpts): BuiltLayers {
   }
   for (const k of ["rail", "light_rail", "tram"] as const) {
     const layer = l.layers[k];
-    if (layer) group.add(new THREE.LineSegments(drapedLines(layer, o, LIFT * 2), railMat));
+    if (layer) group.add(new THREE.LineSegments(drapedLines(layer, o, LIFT * 2), k === "rail" ? railMat : tramMat));
   }
   if (l.layers.building) {
     const { g, e } = buildingGeometry(l.layers.building, o, o.fade ? fadeOf(l, l.layers.building) : undefined);
@@ -309,6 +311,7 @@ export function buildLayers(l: Layers, o: BuildOpts): BuiltLayers {
       lmMat.color.set(n.landmark);
       edgeMat.color.set(n.edge);
       railMat.color.set(n.rail);
+      tramMat.color.set(n.tram);
       for (const m of Object.values(roadMats)) m.color.set(n.road);
     },
     dispose() {

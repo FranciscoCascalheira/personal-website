@@ -56,3 +56,8 @@ test("buildings keep full height inside 60 % of the radius and vanish at its edg
   assert.equal(fadeAt(f, 1, 0), 0);
   assert.ok(Math.abs(fadeAt(f, 0.8, 0) - 0.5) < 1e-9);
 });
+
+test("the Luxembourg file holds rail and tram only", () => {
+  const L = parseLayers(read("luxembourg"));
+  assert.deepEqual(Object.keys(L.layers).sort(), ["rail", "tram"]);
+});

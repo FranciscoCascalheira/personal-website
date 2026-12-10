@@ -490,6 +490,51 @@ def write_layers(name, cfg, layers, to_m, q=1.0):
     assert kb <= LAYER_MAX_KB, f"{name}-layers is {kb:.1f} kB, over {LAYER_MAX_KB}"
 
 
+def rail_kind(railway, other_tags):
+    """Which atlas kind a Luxembourg OSM line belongs to, or None.
+    Heavy rail in service is ink, the tram is amber; sidings, yards,
+    disused and construction lines stay off the plate."""
+    tags = other_tags or ""
+    if any(f'"service"=>"{s}"' in tags for s in ("yard", "siding", "spur", "crossover")):
+        return None
+    if railway == "rail":
+        return "rail"
+    if railway in ("tram", "light_rail"):
+        return "tram"
+    return None
+
+
+def selftest():
+    assert rail_kind("rail", None) == "rail"
+    assert rail_kind("rail", '"service"=>"yard"') is None
+    assert rail_kind("tram", '"electrified"=>"contact_line"') == "tram"
+    assert rail_kind("light_rail", "") == "tram"
+    assert rail_kind("disused", "") is None
+    assert rail_kind("construction", '"construction"=>"tram"') is None
+    assert rail_kind(None, "") is None
+    print("selftest ok")
+
+
+LUX_RAIL = {"centre": (6.13, 49.81), "bbox": (5.70, 49.43, 6.55, 50.20)}
+
+
+def luxembourg_rail_layers():
+    ogr, _ = _osm()
+    ds = ogr.Open(os.path.join(SRC, "osm", "luxembourg-rail.gpkg"))
+    ln = ds.GetLayerByName("lines")
+    to_m, kx, _ = _metres(LUX_RAIL["centre"])
+    out = {"rail": [], "tram": []}
+    for f in ln:
+        kind = rail_kind(f.GetField("railway"), f.GetField("other_tags"))
+        g = f.GetGeometryRef()
+        if kind is None or g is None:
+            continue
+        for pts in _lines(g.SimplifyPreserveTopology(8 / kx)):
+            if len(pts) >= 2:
+                out[kind].append(([p[:2] for p in pts], 0))
+    return out, to_m
+
+
 def layers_main(only=None):
     for name, cfg in LAYER_STATIONS.items():
         if only and name not in only:
@@ -497,6 +542,9 @@ def layers_main(only=None):
         layers, stats, to_m = station_layers(name, cfg)
         print(f"{name}: {stats['buildings']} buildings, {stats['defaulted']} at the default {DEFAULT_FLOORS} floors")
         write_layers(name, cfg, layers, to_m)
+    if not only or "luxembourg" in only:
+        layers, to_m = luxembourg_rail_layers()
+        write_layers("luxembourg", LUX_RAIL, layers, to_m, q=4.0)
 
 def main():
     results = {k: relief(k, *v) for k, v in STATIONS.items()}
@@ -558,6 +606,9 @@ def main():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--selftest":
+        selftest()
+        sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == "--layers":
         layers_main(sys.argv[2:])
     else:

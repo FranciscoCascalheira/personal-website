@@ -291,6 +291,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     { file: "porto", relief: "porto", near: [0, 1] },
     { file: "alges", relief: "alges", near: [2] },
     { file: "feup", relief: "porto", near: [4] },
+    { file: "luxembourg", relief: "luxembourg", near: [3] },
   ] as const;
   const builtLayers = new Map<string, BuiltLayers | "loading">();
   // a phone's band waits until the page has settled before it adds the city
