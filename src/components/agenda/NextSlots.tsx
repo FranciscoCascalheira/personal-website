@@ -23,7 +23,7 @@ export function NextSlots() {
   return (
     <div className="mt-10">
       <p className="mono-label">
-        {"/// Or book a call"}
+        Or book a call
         {next.length ? (
           <>
             {" · next open"}

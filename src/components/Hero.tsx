@@ -40,7 +40,7 @@ export function Hero({ proof }: { proof: Proof }) {
           className="hidden flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-border pb-4 pt-8 sm:flex"
         >
           <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
-            <p className="mono-label">{"/// FC-Dossier"}</p>
+            <p className="mono-label">FC-Dossier</p>
             <p className="mono-label">Software engineer</p>
             <p className="mono-label">{site.locator}</p>
           </div>

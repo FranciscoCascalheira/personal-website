@@ -13,19 +13,19 @@ export function About() {
       title="Who is behind the work."
       lede="The short version of who I am when I step away from the editor."
     >
-      <div className="grid gap-12 lg:grid-cols-[300px_1fr] lg:gap-16">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-12 lg:gap-x-6">
         {/* the plate: the author engraved in the document's own ink; the
             photograph stays one press away */}
-        <Reveal>
+        <Reveal className="lg:col-span-4 xl:col-span-3">
           <AuthorPlate />
         </Reveal>
 
-        <Reveal delay={100}>
-          <blockquote className="max-w-2xl font-serif text-3xl italic leading-[1.15] text-text [hanging-punctuation:first] sm:text-4xl">
+        <Reveal delay={100} className="lg:col-span-7 lg:col-start-6 xl:col-start-5">
+          <blockquote className="t-title italic [hanging-punctuation:first]">
             “A CV is a claim. A system in production is proof.”
           </blockquote>
 
-          <div className="measure mt-8 space-y-5 leading-relaxed text-text-muted">
+          <div className="t-body mt-10 max-w-[36rem] space-y-5 text-text-muted">
             <p>
               That conviction comes from the Austrian economists I read for
               fun: value isn&apos;t declared, it&apos;s demonstrated in
@@ -50,16 +50,16 @@ export function About() {
             </p>
           </div>
 
-          <dl className="mt-10 max-w-2xl">
+          <dl className="mt-12">
             <div className="grid gap-2 border-t border-border py-4 sm:grid-cols-[140px_1fr] sm:gap-6">
               <dt className="mono-label">Into</dt>
-              <dd className="text-sm leading-relaxed text-text">
+              <dd className="text-base leading-relaxed text-text">
                 {interests.join(" · ")}
               </dd>
             </div>
             <div className="grid gap-2 border-t border-border py-4 sm:grid-cols-[140px_1fr] sm:gap-6">
               <dt className="mono-label">Languages</dt>
-              <dd className="text-sm leading-relaxed text-text">
+              <dd className="text-base leading-relaxed text-text">
                 {languages.map((l, i) => (
                   <span key={l.name}>
                     {i > 0 ? " · " : ""}

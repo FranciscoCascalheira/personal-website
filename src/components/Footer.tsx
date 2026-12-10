@@ -8,12 +8,13 @@ export function Footer() {
       <div className="mx-auto w-full max-w-[1520px] px-5 pt-20 sm:px-10">
         <div className="flex flex-col gap-10 pb-16 sm:flex-row sm:items-end sm:justify-between">
           {/* the colophon — how the document is made, stated like one */}
-          <div className="max-w-md">
+          <div className="max-w-4xl">
             <p className="mono-label mb-4">Colophon</p>
-            <ul className="space-y-1.5 border-l border-border pl-4 text-xs leading-relaxed text-text-muted">
+            <ul className="gap-x-10 space-y-2 border-l border-border pl-5 text-sm leading-relaxed text-text-muted lg:columns-2 [&>li]:break-inside-avoid">
               <li>
-                Set in Instrument Serif, Geist and Geist Mono on ivory paper
-                tokens; one amber ink.
+                Set in Instrument Serif, Geist and Geist Mono. One design:
+                the record is on paper, the cover and the appendix are night;
+                one amber ink.
               </li>
               <li>
                 fig. 0 is engraved from the official administrative charts
@@ -45,7 +46,7 @@ export function Footer() {
                 Natural Earth, FEUP&apos;s buildings © OpenStreetMap contributors
                 (ODbL). The sun is where it is now, from the NOAA solar equations.
               </li>
-              <li className="font-mono text-[0.68rem] text-text-faint">
+              <li className="font-mono text-xs text-text-faint">
                 First load ≈ 356 kB compressed · measured at build, 10 Dec 2026
                 · the marble, the map and the database arrive on demand
               </li>

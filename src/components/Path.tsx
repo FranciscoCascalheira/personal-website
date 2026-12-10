@@ -43,11 +43,11 @@ export function Path() {
                 aria-hidden
               />
               <p className="mono-label">{item.period}</p>
-              <h3 className="mt-2 text-lg font-medium text-text">
+              <h3 className="mt-3 font-serif text-[1.75rem] leading-[1.05] text-text">
                 {item.role}
               </h3>
-              <p className="text-sm text-accent-text">{item.org}</p>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-text-muted">
+              <p className="mt-1 text-sm text-accent-text">{item.org}</p>
+              <p className="mt-3 max-w-xl text-[0.95rem] leading-relaxed text-text-muted">
                 {item.note}
               </p>
             </li>

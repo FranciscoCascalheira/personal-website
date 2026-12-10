@@ -21,10 +21,10 @@ export function Stack() {
           <Reveal
             key={group.group}
             delay={i * 50}
-            className="grid gap-2 border-t border-border py-5 sm:grid-cols-[200px_1fr] sm:gap-6"
+            className="sheet gap-y-2 border-t border-border py-5"
           >
-            <dt className="mono-label sm:pt-0.5">{group.group}</dt>
-            <dd className="text-sm leading-relaxed text-text">
+            <dt className="mono-label col-span-full pt-1 md:col-span-3">{group.group}</dt>
+            <dd className="t-body col-span-full text-text md:col-span-9">
               {group.items.join(" · ")}
             </dd>
           </Reveal>

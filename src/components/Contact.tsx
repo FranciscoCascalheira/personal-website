@@ -16,7 +16,7 @@ function LinkButton({
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-      className="group inline-flex items-center gap-2 border border-border-strong px-4 py-2 text-sm text-text transition-colors hover:bg-bg-elevated"
+      className="group inline-flex min-h-11 items-center gap-2 border border-border-strong px-5 py-3 text-sm text-text transition-colors hover:bg-bg-elevated"
     >
       {label}
       <span
@@ -52,14 +52,14 @@ export function Contact() {
           /* Dated, because it is the only line here that rots without anyone
              touching it — see the note in site.ts. */
           <p className="mono-label border-t border-border pt-6">
-            {`/// Available full-time from ${site.availability.from} · stated ${stated}`}
+            {`Available full-time from ${site.availability.from} · stated ${stated}`}
           </p>
         ) : (
           <div className="border-t border-border pt-6" />
         )}
         <a
           href={`mailto:${site.email}`}
-          className="group mt-6 block font-serif text-[clamp(1.6rem,3.6vw,3.6rem)] leading-[1.05] text-text [overflow-wrap:anywhere]"
+          className="group mt-8 block font-serif text-[clamp(1.4rem,4.8vw,5rem)] leading-[1] tracking-[-0.015em] text-text [overflow-wrap:anywhere]"
         >
           <span className="accent-underline">{site.email}</span>
           <span
