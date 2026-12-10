@@ -318,9 +318,16 @@ html.js .reveal-load .line-inner {
     transform: none;
   }
 }
+/* The load rise starts with the line already part-way out of its slug, and the
+   headline's wrapper does not fade: a line that is fully clipped or at opacity 0
+   on first paint is not painted at all, so the largest paint (this headline)
+   waited for every script before it to run (LCP 3.5 s on a throttled phone). */
+html.js .reveal-load:has(> .line-mask, > h1 > .line-mask, > h2 > .line-mask) {
+  animation: none;
+}
 @keyframes line-rise {
   from {
-    transform: translateY(112%);
+    transform: translateY(60%);
   }
   to {
     transform: none;
