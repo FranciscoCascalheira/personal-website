@@ -304,7 +304,7 @@ function AtlasReadout({
           <span>{sun}</span>
         </p>
         <p className="mt-1 text-xs text-text-faint">
-          Relief: Copernicus DEM GLO-30. {credits[r.station.id]}
+          Relief: Copernicus DEM GLO-30 (places) and GLO-90 (between them). {credits[r.station.id]}
         </p>
       </div>
     </div>
