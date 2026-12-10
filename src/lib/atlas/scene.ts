@@ -164,8 +164,8 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     for (let i = 0; i < hs.count; i++) {
       const h = hs.getX(i);
       if (h <= 0.5) tint.copy(sea);
-      else tint.copy(lo).lerp(hi, Math.min(1, h / Math.max(1, r.maxM)));
-      if (n === "base") tint.lerp(lo, 0.6).multiplyScalar(0.7); // quieter than any station
+      else tint.copy(lo).lerp(hi, Math.min(1, (n === "base" ? Math.sqrt(h / Math.max(1, r.maxM)) : h / Math.max(1, r.maxM))));
+      if (n === "base" && h > 0.5) tint.multiplyScalar(0.85); // land reads against the sea, quieter than a station
       if (n === "luxembourg" && !inCountry(pos.getX(i), pos.getY(i))) tint.lerp(lo, 0.75).multiplyScalar(0.55);
       col.set([tint.r, tint.g, tint.b], i * 3);
     }
@@ -174,13 +174,19 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     groundMats.push(m);
     const mesh = new THREE.Mesh(g, m);
     mesh.receiveShadow = true;
-    if (n === "base") mesh.position.z = -0.05; // km: the station reliefs win where they overlap
+    if (n === "base") {
+      // the plate under everything: drawn first, never tested or written to depth, so its
+      // exaggerated hills can't hide the station reliefs or the context lines
+      m.depthTest = false;
+      m.depthWrite = false;
+      mesh.renderOrder = -1;
+    }
     scene.add(mesh);
   }
 
   // the Tagus runs past the end of Algés's relief: a sea-level plane under the
   // station carries the water to the horizon (land stands above it)
-  const seaMat = new THREE.MeshLambertMaterial({ color: pal.water });
+  const seaMat = new THREE.MeshLambertMaterial({ color: pal.water, transparent: true }); // transparent pass, after the base
   if (!opts.solo) {
     const ag = stations.find((x) => x.id === "alges")!;
     const c = local(ag.lon, ag.lat);
@@ -514,12 +520,12 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     contextLine.opacity = 0.4 * wide;
     contextLine.visible = wide > 0;
     // the network belongs to Porto: it stands only near the Porto stations
-    network.visible = view.w < 60 && current.relief === "porto";
+    network.visible = leg.dwell && view.w < 60 && current.relief === "porto";
     // names only once the camera is down near a station
     const settle = leg.dwell ? Math.min(1, (1 - Math.abs(leg.orbit)) / 0.3) : 0;
     placeLabels(current.id, (introStart >= 0 ? 0 : 1) * settle);
     // the plan belongs to Algés: it is only legible from near the ground
-    sheet.visible = view.w < 12 && current.id === "alges";
+    sheet.visible = leg.dwell && view.w < 12 && current.id === "alges";
     syncLayers();
     // the city layers and the Tagus plane read only at street scale; pulled
     // out between stations they were stray lines over an empty plate
