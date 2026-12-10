@@ -7,14 +7,13 @@ import type { AtlasHandle, Readout } from "@/lib/atlas/scene";
 /** The stage the atlas stands on: the right half of the screen, fixed while
  *  the hero and the places scroll past on the left. The server renders fig. 0's
  *  SVG engraving here, so the first paint is already a finished plate and no
- *  loader ever shows. On capable clients (≥1024px, fine pointer, WebGL) the
- *  three.js atlas loads after the page is idle, draws over the plate, and the
- *  plate steps back once the first frame is on screen. Reduced motion keeps the
- *  atlas still on Porto. Anything else keeps the SVG, which is the record.
+ *  loader ever shows. On capable clients (≥1024px, WebGL) the three.js atlas
+ *  loads after the page is idle, draws over the plate, and the plate steps back
+ *  once the first frame is on screen. Reduced motion cuts between stations
+ *  instead of flying. Without WebGL the plate stays, in the hero only.
  *
- *  Below 1024px, or with a coarse pointer, there are no flights: the atlas
- *  stands on Porto only, and on small screens it stands in the hero's band
- *  ([data-atlas-slot]) above the claim.
+ *  Below 1024px there are no flights: the atlas stands on Porto only, in the
+ *  hero's band ([data-atlas-slot]) above the claim.
  *
  *  Progress comes from the scroll: each [data-atlas-station] panel on the left
  *  is one station, and the screen's middle line between two panels' middles is
@@ -41,7 +40,8 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
     const slot = wide.matches ? null : wrap.current?.querySelector<HTMLElement>("[data-atlas-slot]") ?? null;
     const bandEl = slot?.parentElement ?? null;
     const target = wide.matches ? host.current : slot;
-    const flights = wide.matches && (fine.matches || forced);
+    // any wide screen flies (a tablet in landscape too); only a fine pointer tilts
+    const flights = wide.matches;
     const standDown = () => {
       if (bandEl) bandEl.style.display = "none";
     };
@@ -74,7 +74,8 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        atlas?.setProgress(reduced.matches ? 0 : progressNow());
+        // reduced motion: no flight, the atlas cuts to the station in view
+        atlas?.setProgress(reduced.matches ? Math.round(progressNow()) : progressNow());
       });
     };
     const onPointer = (e: PointerEvent) =>
@@ -85,7 +86,7 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
         const mod = await import("@/lib/atlas/scene");
         if (cancelled || !target.isConnected) return;
         atlas = await mod.mountAtlas(target, {
-          progress: reduced.matches ? 0 : progressNow(),
+          progress: reduced.matches ? Math.round(progressNow()) : progressNow(),
           now: sun ? new Date(sun) : undefined,
           // with no flights nothing moves after the first frame, so draw just that one
           still: reduced.matches || !flights,
@@ -113,7 +114,7 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
     else idle = setTimeout(start, 400) as unknown as number;
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    if (flights) window.addEventListener("pointermove", onPointer, { passive: true });
+    if (flights && fine.matches) window.addEventListener("pointermove", onPointer, { passive: true });
     // turning reduced motion on mid-visit stands the atlas down to the plate
     const onMotion = () => {
       if (reduced.matches && !forced) {
@@ -141,7 +142,9 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
   return (
     <div ref={wrap} className="relative">
       <div aria-hidden={live} className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/2 lg:block">
-        <div className="sticky top-0 h-screen">
+        {/* fig. 0 belongs to the hero only: it scrolls away with it, so where
+            the atlas cannot fly no panel stands beside a picture of Porto */}
+        <div className="absolute inset-x-0 top-0 h-screen">
           <div
             className="atlas-plate absolute inset-x-8 top-1/2 -translate-y-1/2"
             data-live={live || undefined}
@@ -149,9 +152,11 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
           >
             {plate}
           </div>
+        </div>
+        <div className="sticky top-0 h-screen">
           <div
             ref={host}
-            className="absolute inset-x-0 top-0 bottom-32"
+            className="absolute inset-x-0 top-16 bottom-28"
             // one oval fade for relief and line work alike, so no stroke is cut by the canvas edge
             style={{ maskImage: "radial-gradient(closest-side, #000 72%, transparent)" }}
           />
@@ -179,11 +184,10 @@ function AtlasReadout({ r, compact = false }: { r: Readout; compact?: boolean })
         <span className="text-text">{r.station.place}</span>
         <span>{deg(r.lat, "N", "S")}</span>
         <span>{deg(r.lon, "E", "W")}</span>
-        <span>{sun}</span>
       </p>
     );
   return (
-    <div className="absolute inset-x-8 bottom-6 border-t border-border pt-3">
+    <div className="absolute bottom-6 left-8 right-10 border-t border-border pt-3">
       <p className="mono-label flex flex-wrap gap-x-4 gap-y-1">
         <span className="text-text">{r.station.place}</span>
         <span>{deg(r.lat, "N", "S")}</span>

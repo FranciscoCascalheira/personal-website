@@ -49,7 +49,7 @@ export function Hero({ proof }: { proof: Proof }) {
             stands here, above the claim. The band is reserved from the first
             paint (no layout shift when the atlas arrives) and AtlasStage
             removes it where the atlas cannot run. */}
-        <div data-atlas-band className="no-print relative h-[34svh] min-h-56 lg:hidden" aria-hidden>
+        <div data-atlas-band className="no-print relative h-44 lg:hidden" aria-hidden>
           <div
             data-atlas-slot
             className="absolute inset-0 opacity-0 transition-opacity duration-700 ease-[var(--ease-press)]"

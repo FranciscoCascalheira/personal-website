@@ -49,7 +49,8 @@ const FRAG = /* glsl */ `
     // and a slope turned away reads dark, whatever the sun's height
     float flatLit = max(uSun.z, 0.05);
     float shade = clamp((flatLit - lit) * 1.5, -1.0, 1.0);
-    float k = mix(clamp(0.11 + shade * 0.7, 0.0, 0.8), clamp(0.11 - shade * 0.7, 0.0, 0.8), uLightInk);
+    // capped well short of solid: the deepest shadow stays a tone, never a blot
+    float k = mix(clamp(0.11 + shade * 0.6, 0.0, 0.6), clamp(0.11 - shade * 0.6, 0.0, 0.6), uLightInk);
 
     vec2 sp = gl_FragCoord.xy / uDpr;
     float water = 1.0 - smoothstep(0.4, 1.2, vH);
@@ -58,7 +59,7 @@ const FRAG = /* glsl */ `
     float ink = lineAA(coord, uSpacing, mix(k * 5.0, 1.1, water));
 
     // a second family crosses the deepest shadows only
-    float c = clamp((k - 0.6) / 0.18, 0.0, 1.0) * (1.0 - water);
+    float c = clamp((k - 0.48) / 0.12, 0.0, 1.0) * 0.6 * (1.0 - water);
     ink = max(ink, lineAA(sp.x - sp.y * 0.1 - vH * uRelief * 0.7, uSpacing * 0.85, c * 2.6) * step(0.002, c));
 
     // contour lines, every fifth one heavier
@@ -73,7 +74,8 @@ const FRAG = /* glsl */ `
     float r = length(q * vec2(1.0, 1.15)) * 2.0;
     float vig = 1.0 - smoothstep(0.55, 0.98, r);
 
-    float a = ink * vig * uFade;
+    // at most the muted ink: the plate sits behind the type, never louder than it
+    float a = ink * vig * uFade * 0.78;
     if (a < 0.02) discard;
     gl_FragColor = vec4(uInk, a);
   }

@@ -38,5 +38,5 @@ export const stations: Station[] = [
 export const reliefStyle = {
   porto: { exaggeration: 2.6, contour: 20, bend: 0.22 },
   alges: { exaggeration: 2.6, contour: 20, bend: 0.3 },
-  luxembourg: { exaggeration: 5, contour: 50, bend: 0.045 },
+  luxembourg: { exaggeration: 3.5, contour: 100, bend: 0.03 },
 } as const;
