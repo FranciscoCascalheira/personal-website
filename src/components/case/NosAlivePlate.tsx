@@ -4,6 +4,7 @@ import {
   nodes,
   stages,
   opsContainer,
+  perimeter,
 } from "@/lib/nosalive-plate";
 import { NosAliveDepth } from "./NosAliveDepth";
 
@@ -55,7 +56,7 @@ export function NosAlivePlate() {
 
             {/* the ground: perimeter of the recinto */}
             <path
-              d="M60 96 L560 78 L980 150 L968 470 L900 560 L150 588 L44 470 Z"
+              d={`M${perimeter.map((p) => p.join(" ")).join(" L")} Z`}
               className="plate-line fill-none stroke-text"
               strokeWidth={1.4}
               pathLength={1}

@@ -15,6 +15,11 @@
 export const PLATE_W = 1000;
 export const PLATE_H = 620;
 
+/** The ground: the perimeter of the recinto, as drawn on the plate. */
+export const perimeter: [number, number][] = [
+  [60, 96], [560, 78], [980, 150], [968, 470], [900, 560], [150, 588], [44, 470],
+];
+
 export type PlateNode = {
   /** number for a numbered bar, letters for a branded stand */
   label: string;

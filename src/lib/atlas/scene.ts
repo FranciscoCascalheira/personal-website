@@ -5,8 +5,9 @@ import { unproject, scaleAt } from "./project.ts";
 import { parseRelief, reliefGeometry, heightAt, type Relief } from "./terrain.ts";
 import { createEngraveMaterial, setSun } from "./engrave.ts";
 import { stations, reliefStyle, local, ORIGIN, type Station } from "./stations.ts";
-import { portoParishes, coast, borders, luxembourg, plateToLonLat, feupBuildings, type Ring } from "./geo.ts";
+import { portoParishes, coast, borders, luxembourg, plateToLonLat, feupBuildings, algesVenue, type Ring } from "./geo.ts";
 import { companies, candidates, edges, sampleEdge } from "../plate-network";
+import { PLATE_W, PLATE_H, nodes as bars, stages, opsContainer, perimeter } from "../nosalive-plate";
 
 /** The atlas. Everything here is driven by one number, progress: 0 is Porto,
  *  1 Algés, 2 Luxembourg, 3 FEUP, and fractions are flights between them. The
@@ -244,6 +245,67 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edgesPts), inkLine));
   }
 
+  // ---- Algés: the festival plan, held over the ground it describes ----
+  // On the ground, OpenStreetMap's outline of the Passeio Marítimo. Above it, the
+  // case study's plan as a sheet: stylised, so it floats instead of pretending to
+  // be surveyed. Its long side follows the promenade; stems tie it to the ground.
+  const paperMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide });
+  const barMat = nodeMat(true);
+  const ghostMat = nodeMat(false);
+  ghostMat.opacity = 0.4;
+  ghostMat.alphaTest = 0.1;
+  const sheet = new THREE.Group();
+  {
+    addRing(algesVenue, inkLine, "alges");
+    const SHEET_KM = 1.5;
+    const LIFT = 0.2;
+    const k = SHEET_KM / PLATE_W;
+    const lon0 = algesVenue.reduce((s, p) => s + p[0], 0) / algesVenue.length;
+    const lat0 = algesVenue.reduce((s, p) => s + p[1], 0) / algesVenue.length;
+    const c = local(lon0, lat0);
+    const g = groundZ("alges", lon0, lat0);
+    const far = algesVenue.reduce((m, p) => (Math.hypot(p[0] - algesVenue[0][0], p[1] - algesVenue[0][1]) > Math.hypot(m[0] - algesVenue[0][0], m[1] - algesVenue[0][1]) ? p : m));
+    const a0 = local(algesVenue[0][0], algesVenue[0][1]);
+    const a1 = local(far[0], far[1]);
+    let ang = Math.atan2(a1.y - a0.y, a1.x - a0.x);
+    if (Math.cos(ang) < 0) ang += Math.PI; // the plate reads left to right, west to east
+    sheet.position.set(c.x, c.y, g + LIFT);
+    sheet.rotation.z = ang;
+    const P = (x: number, y: number, z = 0.002) => new THREE.Vector3((x - PLATE_W / 2) * k, (PLATE_H / 2 - y) * k, z);
+    const loop = (pts: THREE.Vector3[], mat: THREE.LineBasicMaterial) => {
+      const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), mat);
+      l.renderOrder = 2;
+      sheet.add(l);
+    };
+    const rect = (x: number, y: number, w: number, h: number) => [P(x, y), P(x + w, y), P(x + w, y + h), P(x, y + h)];
+    const paper = new THREE.Mesh(new THREE.PlaneGeometry(SHEET_KM, PLATE_H * k), paperMat);
+    paper.renderOrder = 1;
+    sheet.add(paper);
+    loop(rect(0, 0, PLATE_W, PLATE_H), faintLine);
+    loop(perimeter.map(([x, y]) => P(x, y)), inkLine);
+    for (const st of stages) loop(rect(st.x, st.y, st.w, st.h), faintLine);
+    loop(rect(opsContainer.x, opsContainer.y, opsContainer.w, opsContainer.h), amberLine);
+    const points = (lit: boolean, mat: THREE.PointsMaterial) => {
+      const pts = new THREE.Points(new THREE.BufferGeometry().setFromPoints(bars.filter((n) => n.lit === lit).map((n) => P(n.x, n.y, 0.004))), mat);
+      pts.renderOrder = 3;
+      sheet.add(pts);
+    };
+    points(true, barMat);
+    points(false, ghostMat);
+    scene.add(sheet);
+    // stems from the sheet's corners down to the ground
+    sheet.updateMatrixWorld();
+    const stemPts: THREE.Vector3[] = [];
+    for (const corner of rect(0, 0, PLATE_W, PLATE_H)) {
+      const top = corner.clone().applyMatrix4(sheet.matrixWorld);
+      const geo = unproject(top.x + ORIGIN.x, top.y + ORIGIN.y);
+      stemPts.push(top, new THREE.Vector3(top.x, top.y, groundZ("alges", geo.lon, geo.lat)));
+    }
+    const stemLines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(stemPts), faintLine);
+    sheet.userData.stems = stemLines;
+    scene.add(stemLines);
+  }
+
   // ---- colours from the tokens, re-read when the theme flips ----
   const applyTheme = () => {
     const ink = token("--text", "#191510");
@@ -259,6 +321,9 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     edgeLine.color.copy(ink);
     companyMat.color.copy(ink);
     candidateMat.color.copy(ink);
+    paperMat.color.copy(token("--bg", "#f7f3ea"));
+    barMat.color.copy(amber);
+    ghostMat.color.copy(ink);
     invalidate();
   };
   const themeObserver = new MutationObserver(applyTheme);
@@ -332,6 +397,8 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     contextLine.visible = wide > 0;
     // the network belongs to Porto: it stands only near the first station
     network.visible = view.w < 60 && i === 0 ? true : i === 2 && tRaw > 0.5;
+    // the plan belongs to Algés: it is only legible from near the ground
+    sheet.visible = sheet.userData.stems.visible = view.w < 12 && current.id === "alges";
   };
 
   // ---- drawing on demand ----
@@ -418,7 +485,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
         const g = (o as THREE.Mesh).geometry;
         if (g) g.dispose();
       });
-      for (const m of [...materials, inkLine, faintLine, contextLine, amberLine, edgeLine, companyMat, candidateMat]) m.dispose();
+      for (const m of [...materials, inkLine, faintLine, contextLine, amberLine, edgeLine, companyMat, candidateMat, paperMat, barMat, ghostMat]) m.dispose();
       renderer.dispose();
       canvas.remove();
     },

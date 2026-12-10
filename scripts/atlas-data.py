@@ -166,6 +166,19 @@ def feup_buildings():
     return res
 
 
+def alges_venue():
+    """The festival ground: OSM's own polygon for the Passeio Marítimo de Algés."""
+    pbf = os.path.join(SRC, "portugal-latest.osm.pbf")
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, "venue.geojson")
+        subprocess.run(["ogr2ogr", "-q", "-f", "GeoJSON", out, pbf, "multipolygons",
+                        "-spat", "-9.25", "38.69", "-9.22", "38.71", "-where", "name = 'Passeio Marítimo de Algés'"],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        fs = json.load(open(out))["features"]
+    assert len(fs) == 1, f"{len(fs)} polygons named Passeio Marítimo de Algés"
+    return [[round(x, 6), round(y, 6)] for x, y in rings(fs[0]["geometry"])[0]]
+
+
 def main():
     results = {k: relief(k, *v) for k, v in STATIONS.items()}
     porto_lo, porto_hi = results["porto"]
@@ -197,6 +210,7 @@ def main():
     border_rings = [r for ft in borders["features"] for r in rings(ft["geometry"])]
 
     feup = feup_buildings()
+    venue = alges_venue()
 
     def fmt(rs):
         return json.dumps([[[round(x, 5), round(y, 5)] for x, y in r] for r in rs], separators=(",", ":"))
@@ -212,6 +226,8 @@ def main():
         f.write(f"export const borders: Ring[] = {fmt(border_rings)};\n\n")
         f.write("/** FEUP's buildings, OpenStreetMap (ODbL): outline and floors (3 where OSM has none). */\n")
         f.write(f"export const feupBuildings: {{ ring: Ring; levels: number }}[] = {json.dumps(feup, separators=(',', ':'))};\n\n")
+        f.write("/** The Passeio Marítimo de Algés, where NOS Alive is held: OpenStreetMap's polygon (ODbL). */\n")
+        f.write(f"export const algesVenue: Ring = {json.dumps(venue, separators=(',', ':'))};\n\n")
         f.write("/** fig. 0 plate (x, y) to [lon, lat]: lon = a*x + b*y + c, lat = d*x + e*y + f.\n")
         f.write(f" *  Least squares on the seven parish area centroids; worst residual {resid:.0f} m. */\n")
         f.write(f"export const plateToLonLat = {json.dumps([round(v, 10) for v in affine])} as const;\n")

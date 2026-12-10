@@ -28,7 +28,7 @@ export type Station = {
 
 export const stations: Station[] = [
   { id: "porto", relief: "porto", lon: -8.618, lat: 41.157, w: 15, tilt: 36, bearing: 0, place: "Porto" },
-  { id: "alges", relief: "alges", lon: -9.233, lat: 38.701, w: 3.6, tilt: 55, bearing: 20, place: "Algés, Lisbon" },
+  { id: "alges", relief: "alges", lon: -9.2276, lat: 38.6958, w: 3.2, tilt: 52, bearing: 20, place: "Algés, Lisbon" },
   { id: "luxembourg", relief: "luxembourg", lon: 6.12, lat: 49.8, w: 78, tilt: 48, bearing: -10, place: "Luxembourg" },
   { id: "feup", relief: "porto", lon: -8.5963, lat: 41.1779, w: 2.4, tilt: 55, bearing: 25, place: "FEUP, Porto" },
 ];
