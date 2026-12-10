@@ -59,7 +59,8 @@ const FRAG = /* glsl */ `
     float ink = lineAA(coord, uSpacing, mix(k * 5.0, 1.1, water));
 
     // a second family crosses the deepest shadows only
-    float c = clamp((k - 0.48) / 0.12, 0.0, 1.0) * 0.6 * (1.0 - water);
+    // not in the night edition: light lines crossing on dark paper read as a moiré grid
+    float c = clamp((k - 0.48) / 0.12, 0.0, 1.0) * 0.6 * (1.0 - water) * (1.0 - uLightInk);
     ink = max(ink, lineAA(sp.x - sp.y * 0.1 - vH * uRelief * 0.7, uSpacing * 0.85, c * 2.6) * step(0.002, c));
 
     // contour lines, every fifth one heavier
