@@ -312,6 +312,43 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     scene.add(stemLines);
   }
 
+  // ---- names: a few mono labels in the page's own type, pinned to the ground ----
+  // Positions: the city hall and FEUP from OpenStreetMap; the venue from its
+  // polygon; Luxembourg at the station's own centre.
+  type Label = { el: HTMLSpanElement; at: THREE.Vector3; station: Station["id"][] };
+  const labels: Label[] = [];
+  const addLabel = (text: string, lon: number, lat: number, rel: keyof typeof reliefStyle, only: Station["id"][], lift = 0.05) => {
+    if (opts.solo && !only.includes("porto")) return;
+    const el = document.createElement("span");
+    el.className = "mono-label pointer-events-none absolute left-0 top-0 whitespace-nowrap bg-bg/85 px-1.5 py-0.5 text-text";
+    el.textContent = text;
+    el.style.opacity = "0";
+    el.style.transition = "opacity 0.45s var(--ease-press)";
+    host.appendChild(el);
+    const p = local(lon, lat);
+    labels.push({ el, at: new THREE.Vector3(p.x, p.y, groundZ(rel, lon, lat) + lift), station: only });
+  };
+  addLabel("Câmara Municipal do Porto", -8.6107, 41.1502, "porto", ["porto"], PIN + 0.05);
+  addLabel("FEUP", -8.5963, 41.1779, "porto", ["porto", "feup"], 0.12);
+  if (!opts.solo) {
+    const vLon = algesVenue.reduce((a, q) => a + q[0], 0) / algesVenue.length;
+    const vLat = algesVenue.reduce((a, q) => a + q[1], 0) / algesVenue.length;
+    addLabel("NOS Alive · Passeio Marítimo de Algés", vLon, vLat, "alges", ["alges"], 0.45);
+    addLabel("Luxembourg", stations[2].lon, stations[2].lat, "luxembourg", ["luxembourg"], 0.3);
+  }
+  const v = new THREE.Vector3();
+  const placeLabels = (here: Station["id"], near: number) => {
+    const { width, height } = host.getBoundingClientRect();
+    for (const l of labels) {
+      v.copy(l.at).project(camera);
+      const on = l.station.includes(here) && v.z < 1 && Math.abs(v.x) < 0.85 && Math.abs(v.y) < 0.85;
+      l.el.style.opacity = on ? String(near) : "0";
+      // right of its point in the left half, left of it in the right half, so a name never runs into the fade
+      const px = ((v.x + 1) / 2) * width;
+      if (on) l.el.style.transform = `translate(${v.x > 0 ? px - 8 : px + 8}px, ${((1 - v.y) / 2) * height - 8}px) translate(${v.x > 0 ? "-100%" : "0"}, -100%)`;
+    }
+  };
+
   // ---- colours from the tokens, re-read when the theme flips ----
   const applyTheme = () => {
     const ink = token("--text", "#191510");
@@ -403,6 +440,9 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     contextLine.visible = wide > 0;
     // the network belongs to Porto: it stands only near the first station
     network.visible = view.w < 60 && i === 0 ? true : i === 2 && tRaw > 0.5;
+    // names only once the camera is down near a station
+    const st = tRaw < 0.5 ? A : B;
+    placeLabels(st.id, Math.max(0, Math.min(1, (2 * st.w - view.w) / st.w)) * (introStart >= 0 ? 0 : 1));
     // the plan belongs to Algés: it is only legible from near the ground
     sheet.visible = view.w < 12 && current.id === "alges";
     if (sheet.userData.stems) sheet.userData.stems.visible = sheet.visible;
@@ -431,6 +471,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
         // the intro is the only continuous run, so it doubles as the frame-rate probe
         if ((introFrames * 1000) / (now - introStart) < MIN_FPS) opts.onSlow?.();
         introStart = -1;
+        dirty = true; // one more frame, now with the names
       } else animating = true;
     }
     if (tween) {
@@ -505,6 +546,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
       for (const m of [...materials, inkLine, faintLine, contextLine, amberLine, edgeLine, companyMat, candidateMat, paperMat, barMat, ghostMat]) m.dispose();
       renderer.dispose();
       canvas.remove();
+      for (const l of labels) l.el.remove();
     },
   };
 }
