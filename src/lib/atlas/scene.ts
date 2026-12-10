@@ -335,7 +335,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     labels.push({ el, dot, at: new THREE.Vector3(p.x, p.y, groundZ(rel, lon, lat) + lift), station: only });
   };
   addLabel("Câmara Municipal do Porto", -8.6107, 41.1502, "porto", ["porto"], 0.02);
-  addLabel("FEUP", -8.5963, 41.1779, "porto", ["porto", "feup"], 0.02);
+  addLabel("FEUP", -8.5963, 41.1779, "porto", ["porto", "feup"], 0.14); // above the roofs
   if (!opts.solo) {
     const vLon = algesVenue.reduce((a, q) => a + q[0], 0) / algesVenue.length;
     const vLat = algesVenue.reduce((a, q) => a + q[1], 0) / algesVenue.length;
