@@ -8,7 +8,7 @@ export const alt = "Book a call with Francisco Cascalheira";
  *  cached for days, and a stale "next open" would be a false claim. */
 export default async function Image() {
   return renderOgImage({
-    header: "/// FC-Agenda · Book a call · Porto · PT",
+    header: "FC-Agenda · Book a call · Porto · PT",
     claim: "Book",
     rupture: "thirty minutes",
     after: "with me.",

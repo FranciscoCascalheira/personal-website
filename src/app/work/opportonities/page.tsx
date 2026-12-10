@@ -59,7 +59,7 @@ function DocSection({
               scroll the whole page sideways instead of scrolling itself */}
           <div className="min-w-0 lg:border-l lg:border-border lg:pl-12 xl:pl-16">
             <Reveal>
-              <h2 className="display text-[clamp(1.9rem,3.4vw,3.1rem)]">
+              <h2 className="t-title">
                 {title}
               </h2>
             </Reveal>
@@ -99,7 +99,7 @@ export default async function CaseStudyPage() {
   return (
     <>
       {/* slim document header */}
-      <header className="no-print fixed inset-x-0 top-0 z-40 border-b border-border bg-bg">
+      <header className="zone-night no-print fixed inset-x-0 top-0 z-40 border-b border-border bg-bg">
         <Container className="flex h-14 items-center justify-between">
           <Link href="/" className="link-quiet font-mono text-xs">
             ← Francisco Cascalheira
@@ -112,7 +112,7 @@ export default async function CaseStudyPage() {
 
       <main className="pt-14">
         {/* document title block — the plate cover */}
-        <section className="border-b border-border py-16 sm:py-24">
+        <section className="zone-night border-b border-border bg-bg py-16 sm:py-24">
           <Container>
             {/* immediate: this is the case study's above-fold masthead (the LCP
                 text on a shared-link landing), so it plays its rise-in on load
@@ -138,7 +138,7 @@ export default async function CaseStudyPage() {
               </div>
               <h1 className="line-mask mt-10">
                 <ViewTransition name="case-opportonities">
-                  <span className="line-inner display text-[clamp(3rem,9vw,8.5rem)]">
+                  <span className="line-inner t-hero">
                     {caseMeta.title}
                   </span>
                 </ViewTransition>
@@ -271,7 +271,7 @@ export default async function CaseStudyPage() {
                   key={m.label}
                   className={i > 0 ? "lg:border-l lg:border-border lg:pl-8" : ""}
                 >
-                  <dt className="font-serif text-4xl leading-none text-text sm:text-5xl">
+                  <dt className="t-num text-text">
                     {m.value}
                   </dt>
                   <dd className="mono-label mt-3">{m.label}</dd>

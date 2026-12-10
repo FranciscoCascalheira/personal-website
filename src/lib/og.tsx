@@ -45,7 +45,7 @@ async function loadFaces(name: string, family: string, text: string): Promise<Fa
 
 /** Defaults are the homepage card; other documents (e.g. /agenda) pass their own lines. */
 export async function renderOgImage({
-  header = "/// FC-Dossier · Software engineer · Porto · PT",
+  header = "FC-Dossier · Software engineer · Porto · PT",
   claim = "The City of Porto runs its youth-internship programme",
   rupture = "on software I built alone.",
   after = "",

@@ -32,17 +32,17 @@ const clauses = [
 export default function AgendaPrivacyPage() {
   return (
     <DocFrame docId="FC-AGENDA · PRIVACY" end="End of notice" back="agenda">
-      <section className="border-b border-border">
+      <section className="zone-night border-b border-border bg-bg">
         <Container>
           <Reveal immediate className="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-b border-border pb-5 pt-10 sm:pt-16">
-            <p className="mono-label">{"/// FC-Agenda"}</p>
+            <p className="mono-label">{"FC-Agenda"}</p>
             <p className="mono-label">Privacy notice</p>
             <p className="mono-label">Stated 10 Oct 2026</p>
           </Reveal>
           <div className="pb-14 pt-12 sm:pb-20 sm:pt-16">
             <Reveal immediate>
               <h1 className="line-mask">
-                <span className="line-inner display max-w-[16ch] text-[clamp(2.7rem,7.4vw,7rem)] leading-[0.92]">
+                <span className="line-inner t-section max-w-[16ch]">
                   What the agenda <em className="italic text-accent-text">keeps</em>.
                 </span>
               </h1>

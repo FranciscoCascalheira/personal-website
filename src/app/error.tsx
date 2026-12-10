@@ -22,14 +22,14 @@ export default function Error({
 
   return (
     <main className="flex min-h-screen flex-col">
-      <header className="border-b border-border">
+      <header className="zone-night border-b border-border bg-bg">
         <Container className="flex h-14 items-center justify-between">
           <Link href="/" className="link-quiet font-mono text-xs">
             ← Francisco Cascalheira
           </Link>
           <div className="flex items-center gap-4">
             <span className="mono-label hidden sm:block">
-              {"/// FC-Dossier · error"}
+              {"FC-Dossier · error"}
             </span>
           </div>
         </Container>
@@ -47,7 +47,7 @@ export default function Error({
               <p className="mono-label">
                 Runtime error{error.digest ? ` · ${error.digest}` : ""}
               </p>
-              <h1 className="display mt-6 text-[clamp(2.3rem,5.6vw,4.5rem)] leading-[0.98]">
+              <h1 className="t-section mt-6">
                 Something interrupted this page.
               </h1>
               <p className="mt-8 max-w-xl text-lg leading-relaxed text-text-muted">

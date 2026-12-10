@@ -202,17 +202,6 @@ body {
   font-weight: 500;
 }
 
-/* the display voice: Instrument Serif, set big, tight leading, real
-   hanging punctuation where the engine supports it */
-.display {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 0.98;
-  color: var(--text);
-  hanging-punctuation: first last;
-  text-wrap: balance;
-}
 
 /* ── The scale (one register, 10/12) ──────────────────────────────────
    An order of magnitude between the claim and the body: the hero is

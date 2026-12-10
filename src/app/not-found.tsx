@@ -13,14 +13,14 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <main className="flex min-h-screen flex-col">
-      <header className="border-b border-border">
+      <header className="zone-night border-b border-border bg-bg">
         <Container className="flex h-14 items-center justify-between">
           <Link href="/" className="link-quiet font-mono text-xs">
             ← Francisco Cascalheira
           </Link>
           <div className="flex items-center gap-4">
             <span className="mono-label hidden sm:block">
-              {"/// FC-Dossier · 404"}
+              {"FC-Dossier · 404"}
             </span>
           </div>
         </Container>
@@ -36,7 +36,7 @@ export default function NotFound() {
 
             <div className="lg:border-l lg:border-border lg:pl-12 xl:pl-16">
               <p className="mono-label">HTTP 404 · record not found</p>
-              <h1 className="display mt-6 text-[clamp(2.3rem,5.6vw,4.5rem)] leading-[0.98]">
+              <h1 className="t-section mt-6">
                 This page isn&apos;t on file.
               </h1>
               <p className="mt-8 max-w-xl text-lg leading-relaxed text-text-muted">

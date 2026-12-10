@@ -50,7 +50,7 @@ function Part({ id, n, label, title, children }: { id: string; n?: string; label
           <div className="min-w-0 lg:border-l lg:border-border lg:pl-12 xl:pl-16">
             {title ? (
               <Reveal>
-                <h2 tabIndex={-1} style={{ outline: "none" }} className="display text-[clamp(1.9rem,3.4vw,3.1rem)]">
+                <h2 tabIndex={-1} style={{ outline: "none" }} className="t-title">
                   {title}
                 </h2>
               </Reveal>
@@ -268,7 +268,7 @@ function Notice({ stamp, title, text, onRetry, action }: { stamp: string; title:
   return (
     <div role="status">
       <p className="stamp">{stamp}</p>
-      <h2 tabIndex={-1} style={{ outline: "none" }} className="display mt-7 max-w-[20ch] text-[clamp(1.9rem,3.4vw,3.1rem)]">{title}</h2>
+      <h2 tabIndex={-1} style={{ outline: "none" }} className="t-title mt-7 max-w-[20ch]">{title}</h2>
       <p className="measure mt-5 text-lg leading-relaxed text-text-muted">{text}</p>
       <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-5">
         {action}
@@ -472,11 +472,11 @@ export function Booking({ initialLen, token, preselect }: { initialLen: Length; 
   const dot = phase === "down" || phase === "gone" || status === "Off the clock" ? "off" : status.startsWith("Busy") ? "busy" : "live";
 
   const cover = (
-    <section className={`border-b border-border ${phase === "done" ? "no-print" : ""}`}>
+    <section className={`zone-night border-b border-border bg-bg ${phase === "done" ? "no-print" : ""}`}>
       <Container>
         <Reveal immediate className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-border pb-5 pt-10 sm:pt-16">
           <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
-            <p className="mono-label">{"/// FC-Agenda"}</p>
+            <p className="mono-label">{"FC-Agenda"}</p>
             <p className="mono-label">{site.locator}</p>
           </div>
           <p className="mono-label flex items-center gap-2" aria-live="polite">
@@ -491,7 +491,7 @@ export function Booking({ initialLen, token, preselect }: { initialLen: Length; 
         <div className="pb-14 pt-12 sm:pb-20 sm:pt-16">
           <Reveal immediate>
             <h1 className="line-mask">
-              <span className="line-inner display max-w-[16ch] text-[clamp(2.7rem,7.4vw,7rem)] leading-[0.92]">
+              <span className="line-inner t-section max-w-[16ch]">
                 {managing && booking ? (
                   <>
                     Your call on <em className="pr-[0.04em] italic text-accent-text">{dayLong(new Date(booking.start))}</em>.

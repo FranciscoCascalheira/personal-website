@@ -49,7 +49,7 @@ function DocSection({
           </Reveal>
           <div className="min-w-0 lg:border-l lg:border-border lg:pl-12 xl:pl-16">
             <Reveal>
-              <h2 className="display text-[clamp(1.9rem,3.4vw,3.1rem)]">{title}</h2>
+              <h2 className="t-title">{title}</h2>
             </Reveal>
             <div className="mt-8">{children}</div>
           </div>
@@ -71,7 +71,7 @@ const contents = [
 export default function KeyBlitzCaseStudyPage() {
   return (
     <>
-      <header className="no-print fixed inset-x-0 top-0 z-40 border-b border-border bg-bg">
+      <header className="zone-night no-print fixed inset-x-0 top-0 z-40 border-b border-border bg-bg">
         <Container className="flex h-14 items-center justify-between">
           <Link href="/" className="link-quiet font-mono text-xs">
             ← Francisco Cascalheira
@@ -84,7 +84,7 @@ export default function KeyBlitzCaseStudyPage() {
 
       <main className="pt-14">
         {/* document title block */}
-        <section className="border-b border-border py-16 sm:py-24">
+        <section className="zone-night border-b border-border bg-bg py-16 sm:py-24">
           <Container>
             <Reveal immediate>
               <div className="flex flex-wrap items-baseline justify-between gap-4">
@@ -93,7 +93,7 @@ export default function KeyBlitzCaseStudyPage() {
               </div>
               <h1 className="line-mask mt-10">
                 <ViewTransition name="case-keyblitz">
-                  <span className="line-inner display text-[clamp(3rem,9vw,8.5rem)]">
+                  <span className="line-inner t-hero">
                     {caseMeta.title}
                   </span>
                 </ViewTransition>
@@ -188,7 +188,7 @@ export default function KeyBlitzCaseStudyPage() {
             <dl className="mt-10 grid grid-cols-2 gap-y-8 border-t border-border-strong pt-6 lg:grid-cols-4">
               {abstract.metrics.map((m, i) => (
                 <div key={m.label} className={i > 0 ? "lg:border-l lg:border-border lg:pl-8" : ""}>
-                  <dt className="font-serif text-4xl leading-none text-text sm:text-5xl">{m.value}</dt>
+                  <dt className="t-num text-text">{m.value}</dt>
                   <dd className="mono-label mt-3">{m.label}</dd>
                   {"footnote" in m && m.footnote ? (
                     <dd className="mt-1 font-mono text-[0.68rem] leading-relaxed text-text-faint">

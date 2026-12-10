@@ -14,7 +14,7 @@ export function RubricBreakdown() {
       <div className="py-8 sm:py-10">
         {/* the headline total */}
         <div className="mb-8 flex flex-wrap items-baseline gap-x-6 gap-y-1 border-b border-border pb-6">
-          <span className="font-serif text-4xl leading-none text-text sm:text-5xl">
+          <span className="t-num text-text">
             {rubric.total.score}
             <span className="text-text-faint">/{FULL}</span>
           </span>

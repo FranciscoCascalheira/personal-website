@@ -9,7 +9,7 @@ import { site } from "@/lib/site";
 export function DocFrame({ docId, end, children, back }: { docId: string; end: string; children: ReactNode; back?: "agenda" }) {
   return (
     <>
-      <header className="no-print fixed inset-x-0 top-0 z-40 border-b border-border bg-bg">
+      <header className="zone-night no-print fixed inset-x-0 top-0 z-40 border-b border-border bg-bg">
         <Container className="flex h-14 items-center justify-between">
           <Link href="/" className="link-quiet font-mono text-xs">
             ← Francisco Cascalheira
