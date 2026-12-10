@@ -55,10 +55,11 @@ export function CostModelLedger() {
  *  not (a negative price per kilometre). */
 /** n: the figure's number where it stands. Off its case page fig. 1 is not
  *  beside it, so the notes stop pointing at it. */
-export function CostValidation({ n = 2 }: { n?: number }) {
+/** topRule: false where a rule already sits directly above (the home exhibit). */
+export function CostValidation({ n = 2, topRule = true }: { n?: number; topRule?: boolean }) {
   const MAX = 20;
   return (
-    <figure className="border-y border-border-strong" aria-labelledby="planner-fig2">
+    <figure className={`${topRule ? "border-t " : ""}border-b border-border-strong`} aria-labelledby="planner-fig2">
       <ol className="space-y-4 py-8">
         {validation.models.map((m) => (
           <li key={m.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1.5 sm:grid-cols-[250px_minmax(0,1fr)_auto] sm:items-center">

@@ -238,7 +238,7 @@ const blurbs: Record<string, string> = {
 /** Each case study shows its own figure, the same one its page opens with. */
 const figures: Record<string, ReactNode> = {
   unispot: <NosAlivePlate n={1} topRule={false} />,
-  "network-planner": <CostValidation n={2} />,
+  "network-planner": <CostValidation n={2} topRule={false} />,
 };
 
 export function Work() {
