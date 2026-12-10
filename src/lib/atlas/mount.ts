@@ -40,7 +40,9 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
       let n = names[i];
       if (!n) {
         const el = document.createElement("span");
-        el.className = `mono-label pointer-events-none absolute left-0 top-0 whitespace-nowrap bg-bg/85 px-1.5 py-0.5 ${s.accent ? "text-accent-text" : "text-text"}`;
+        el.className = "mono-label pointer-events-none absolute left-0 top-0 whitespace-nowrap bg-bg/85 px-1.5 py-0.5";
+        // inline: .mono-label sets its own (faint) colour outside the utility layer
+        el.style.color = s.accent ? "var(--accent-text)" : "var(--text)";
         el.textContent = s.text;
         // the point the name belongs to: a small dot on the ground, and a leader up to the name
         const dot = document.createElement("span");

@@ -43,8 +43,10 @@ export function Footer() {
                 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS
                 by the European Union and ESA; all rights reserved. Parishes from
                 CAOP 2025 (Direção-Geral do Território), coast and borders from
-                Natural Earth, FEUP&apos;s buildings © OpenStreetMap contributors
-                (ODbL). The sun is where it is now, from the NOAA solar equations.
+                Natural Earth; water, buildings, streets and rail in Porto, at
+                FEUP and in Algés © OpenStreetMap contributors (ODbL), from
+                Geofabrik extracts. The sun is where it is now, from the NOAA
+                solar equations, and the buildings cast its shadows.
               </li>
               <li className="font-mono text-xs text-text-faint">
                 First load ≈ 363 kB compressed · measured at build, 10 Dec 2026
