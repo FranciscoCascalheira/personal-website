@@ -69,11 +69,13 @@ export function InfluenceMap() {
           role="listbox"
           aria-label="Influences, in the order they were born. Use the arrow keys to move between them."
         >
-          <dl>
+          <div>
             {rows.map((r) => (
-              <div key={r.label} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 border-t border-border py-2.5 first:border-t-0">
-                <dt className="mono-label pt-1.5">{r.label}</dt>
-                <dd className="flex flex-wrap gap-x-4 gap-y-1">
+              <div key={r.label} role="group" aria-label={r.label} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 border-t border-border py-2.5 first:border-t-0">
+                <p className="mono-label pt-1.5" aria-hidden>
+                  {r.label}
+                </p>
+                <div className="flex flex-wrap gap-x-4 gap-y-1">
                   {r.ids.map((id) => {
                     const f = byId.get(id)!;
                     const isSel = id === selected.id;
@@ -102,10 +104,10 @@ export function InfluenceMap() {
                       </button>
                     );
                   })}
-                </dd>
+                </div>
               </div>
             ))}
-          </dl>
+          </div>
           <p className="mono-label mt-6 hidden sm:block" aria-hidden>
             ← → walk them in order · underlined: a documented debt
           </p>

@@ -133,6 +133,7 @@ export function PortraitPlate({ influence }: { influence: Influence }) {
             <img
               src={plate.dark}
               alt={`Engraved plate — ${influence.name}`}
+              loading="lazy"
               decoding="async"
               className="absolute inset-0 h-full w-full object-cover print:hidden"
             />
