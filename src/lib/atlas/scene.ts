@@ -125,7 +125,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   const reliefs = Object.fromEntries(loaded) as Record<(typeof allReliefs)[number], Relief>;
 
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const pal = opts.colors.atlas;
   // the ground: tinted from low to high, lit by the real sun (the intro fades it in)
   const groundMats: THREE.MeshLambertMaterial[] = [];
