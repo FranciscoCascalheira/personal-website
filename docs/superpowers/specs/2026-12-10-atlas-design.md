@@ -142,6 +142,14 @@ senão sai.
    on/off × movimento on/off), FPS, Lighthouse, `design-reviewer` uma vez.
 6. Commits pequenos no `main`; deploy só com OK do Francisco para esse deploy.
 
+## Regras das referências (10/12, ver `ficheiros/site/2026-12/referencias/notas.md`)
+
+1. Nunca há carregador: o primeiro ecrã pinta texto e a gravura SVG; o atlas aparece por cima sem anunciar.
+2. A legenda viva é uma faixa de instrumentos por baixo do atlas: latitude, longitude, rumo, largura visível em km, sol (altitude e azimute), fonte do relevo, todos ao vivo.
+3. Curvas de nível do relevo real como segunda família de linhas (10 m no Porto, 50 m no Luxemburgo).
+4. Só linha, nunca superfície: o papel fica papel.
+5. Em cada estação, um cartão pequeno do trabalho ancorado ao ponto do mapa, com o número que importa.
+
 ## Fora de âmbito
 
 Rede de autocarros do Luxemburgo; fotografia aérea; som; voos no telemóvel;
