@@ -181,8 +181,8 @@ body {
 /* mono technical microcopy — evidence labels and marginalia */
 .mono-label {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-faint);
   font-weight: 500;
@@ -198,6 +198,65 @@ body {
   color: var(--text);
   hanging-punctuation: first last;
   text-wrap: balance;
+}
+
+/* ── The scale (one register, 10/12) ──────────────────────────────────
+   An order of magnitude between the claim and the body: the hero is
+   6–10× the running text, as on the reference sheets (referencias.md).
+   Five steps and no others. */
+.t-hero {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(3rem, 7vw, 7.5rem);
+  line-height: 0.88;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  text-wrap: balance;
+  hanging-punctuation: first last;
+}
+.t-section {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 6.4vw, 6.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-wrap: balance;
+}
+.t-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 3.6vw, 3.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  text-wrap: balance;
+}
+.t-num {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(3rem, 6vw, 6.5rem);
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  font-variant-numeric: lining-nums;
+}
+.t-body {
+  font-size: clamp(1.0625rem, 1.2vw, 1.25rem);
+  line-height: 1.55;
+}
+
+/* The 12-column sheet: 4 columns on a phone, 12 from 768 px. */
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 1rem;
+}
+@media (min-width: 768px) {
+  .sheet {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
 }
 
 /* ghost folio numeral — the section number used architecturally.
