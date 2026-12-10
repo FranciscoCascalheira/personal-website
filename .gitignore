@@ -49,3 +49,4 @@ __pycache__/
 
 # Claude Code local session/tooling config
 .claude/
+/.data-src
