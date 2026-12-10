@@ -206,7 +206,7 @@ function Fig0Figure() {
                     The amber line is an accepted application, the door the
                     platform exists to open.
                   </span>
-                  <span className="mono-label whitespace-nowrap" aria-hidden>
+                  <span className="mono-label" aria-hidden>
                     ● candidate&ensp;□ company&ensp;— match
                     <span className="ml-3 text-text-faint sm:hidden">
                       · swipe →
@@ -236,8 +236,8 @@ const blurbs: Record<string, string> = {
 
 /** Each case study shows its own figure, the same one its page opens with. */
 const figures: Record<string, ReactNode> = {
-  unispot: <NosAlivePlate />,
-  "network-planner": <CostValidation />,
+  unispot: <NosAlivePlate n={1} />,
+  "network-planner": <CostValidation n={2} />,
 };
 
 export function Work() {

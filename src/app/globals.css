@@ -726,3 +726,26 @@ html.js .reveal[data-revealed="true"] .plate-fade {
     animation: none !important;
   }
 }
+
+/* Without a live atlas (stood down, off, or not yet drawn) there is no right
+   half to fly over: the places set as a two-column sheet instead of four
+   screen-tall panels beside empty night. The swap happens below the cover. */
+@media (min-width: 1024px) {
+  .atlas-stage:not([data-live]) .journey-col {
+    width: 100%;
+    padding-right: 0;
+  }
+  .atlas-stage:not([data-live]) .journey-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 4rem;
+    margin-top: 2.5rem;
+    padding-bottom: 4rem;
+  }
+  .atlas-stage:not([data-live]) .journey-panel {
+    min-height: 0;
+    padding-block: 3rem;
+    border-top: 1px solid var(--border);
+  }
+}
+

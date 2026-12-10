@@ -20,7 +20,8 @@ import { NosAliveDepth } from "./NosAliveDepth";
  *  page's Reveal the plate etches itself in with the house easing; no-JS and
  *  reduced-motion show it settled. On phones it rides the wide-figure rail.
  */
-export function NosAlivePlate() {
+/** n: the figure's number where it stands (0 on its case page). */
+export function NosAlivePlate({ n = 0 }: { n?: number }) {
   return (
     <figure
       className="border-y border-border-strong"
@@ -287,9 +288,13 @@ export function NosAlivePlate() {
         id="fig0-caption"
         className="border-t border-border-strong py-3"
       >
-        <span className="mono-label">
-          fig. 0 — NOS Alive 2026, Algés · 18 bars lit = FR Eventos = the
-          database · 6 ghosts = other operators, absent from it
+        <span className="mono-label mr-3">fig. {n}</span>
+        <span className="text-sm leading-relaxed text-text-muted">
+          NOS Alive 2026, Algés. The 18 bars lit are FR Eventos, the database;
+          the 6 ghosts are other operators, absent from it.
+        </span>
+        <span className="mono-label ml-3 text-text-faint sm:hidden" aria-hidden>
+          swipe →
         </span>
       </figcaption>
     </figure>

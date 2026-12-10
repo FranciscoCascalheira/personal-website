@@ -21,7 +21,7 @@ export function Path() {
       index="02"
       label="Path"
       title="How I got here."
-      lede="Work, study and what I took on beside them, most recent first."
+      lede="Work, study and what I took on beside them, current roles first."
       minor
     >
       <Reveal>

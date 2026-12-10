@@ -53,7 +53,9 @@ export function CostModelLedger() {
  *  model on a shared 0–20% scale. Amber marks the model that shipped; the
  *  least-squares row is struck because its fit is as good and its meaning is
  *  not (a negative price per kilometre). */
-export function CostValidation() {
+/** n: the figure's number where it stands. Off its case page fig. 1 is not
+ *  beside it, so the notes stop pointing at it. */
+export function CostValidation({ n = 2 }: { n?: number }) {
   const MAX = 20;
   return (
     <figure className="border-y border-border-strong" aria-labelledby="planner-fig2">
@@ -70,7 +72,7 @@ export function CostValidation() {
                   style={{ width: `${(m.error / MAX) * 100}%` }}
                 />
               </span>
-              <span className="mt-1 block text-sm leading-relaxed text-text-muted">{m.note}</span>
+              <span className="mt-1 block text-sm leading-relaxed text-text-muted">{n === 2 ? m.note : m.note.replace(" in fig. 1", "")}</span>
             </span>
             <span className="w-14 text-right font-mono text-sm tabular-nums text-text">
               {m.error.toFixed(1)}%
@@ -82,7 +84,7 @@ export function CostValidation() {
         model · mean absolute error, out of sample · scale 0–{MAX}%
       </p>
       <figcaption id="planner-fig2" className="border-t border-border-strong py-3">
-        <span className="mono-label mr-3">fig. 2</span>
+        <span className="mono-label mr-3">fig. {n}</span>
         <span className="text-sm leading-relaxed text-text-muted">{validation.caption}</span>
       </figcaption>
     </figure>

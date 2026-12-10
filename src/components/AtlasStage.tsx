@@ -143,7 +143,7 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
   }, []);
 
   return (
-    <div ref={wrap} className="zone-night relative">
+    <div ref={wrap} className="atlas-stage zone-night relative" data-live={live || undefined}>
       <div aria-hidden={live} className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/2 lg:block">
         {/* fig. 0 belongs to the hero only: it scrolls away with it, so where
             the atlas cannot fly no panel stands beside a picture of Porto */}
