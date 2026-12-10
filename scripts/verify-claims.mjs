@@ -113,7 +113,7 @@ record(
 const sites = [
   ["src/lib/case-study.ts", /value:\s*"(\d+)",\s*\n\s*label:\s*"commits, all mine"/, "abstract metric"],
   ["src/lib/data.ts", /\{\s*value:\s*"(\d+)",\s*label:\s*"solo commits"\s*\}/, "data.ts metric"],
-  ["src/components/Hero.tsx", /"(\d+) — sole author, verified by git"/, "hero docket"],
+  ["src/components/Hero.tsx", /n: "(\d+)", k: "commits, sole author \(git\)"/, "hero docket"],
   ["src/components/Fig0Plate.tsx", /12 MODELS · (\d+) COMMITS/, "fig. 0 cartouche"],
 ];
 for (const [file, re, what] of sites) {

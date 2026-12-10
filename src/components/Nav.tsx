@@ -6,11 +6,17 @@ import { CommandPalette } from "./CommandPalette";
 
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
+  // the bar takes the ground it sits on: night over the cover and the appendix
+  const [night, setNight] = useState(true);
   const [isMac, setIsMac] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      const under = document.elementFromPoint(8, 72);
+      setNight(!!under?.closest(".zone-night"));
+    };
     const kick = setTimeout(() => {
       onScroll();
       const uaPlatform =
@@ -44,7 +50,7 @@ export function Nav() {
 
   return (
     <header
-      className={`no-print fixed inset-x-0 top-0 z-50 transition-colors duration-300 ease-[var(--ease-press)] ${
+      className={`no-print fixed inset-x-0 top-0 z-50 ${night ? "zone-night" : ""} transition-colors duration-300 ease-[var(--ease-press)] ${
         scrolled || menuOpen
           ? "border-b border-border bg-bg"
           : "border-b border-transparent"
