@@ -169,6 +169,14 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
   );
 }
 
+/** What else is on screen at each station, and whose it is. */
+const credits: Record<Readout["station"]["id"], string> = {
+  porto: "Parishes: CAOP 2025, DGT.",
+  alges: "Venue outline: © OpenStreetMap contributors. Plan: the UniSpot case study.",
+  luxembourg: "Outlines: Natural Earth.",
+  feup: "Buildings: © OpenStreetMap contributors. Parishes: CAOP 2025, DGT.",
+};
+
 const deg = (v: number, pos: string, neg: string) => `${Math.abs(v).toFixed(4)}° ${v >= 0 ? pos : neg}`;
 
 /** The instrument strip: what produced the image on screen, live. */
@@ -196,7 +204,7 @@ function AtlasReadout({ r, compact = false }: { r: Readout; compact?: boolean })
         <span>{sun}</span>
       </p>
       <p className="mt-1 text-xs text-text-faint">
-        Relief: Copernicus DEM GLO-30. Boundaries: CAOP 2025, Natural Earth. Buildings: © OpenStreetMap contributors.
+        Relief: Copernicus DEM GLO-30. {credits[r.station.id]}
       </p>
     </div>
   );
