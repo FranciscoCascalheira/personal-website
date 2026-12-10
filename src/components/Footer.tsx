@@ -48,6 +48,12 @@ export function Footer() {
                 Geofabrik extracts. The sun is where it is now, from the NOAA
                 solar equations, and the buildings cast its shadows.
               </li>
+              <li>
+                Reading is counted without cookies or addresses: which pages,
+                for how long, and whether the CV was opened. A link I send
+                carries a tag, so I know it was read; the tab forgets it on
+                closing. The agenda counts nothing.
+              </li>
               <li className="font-mono text-xs text-text-faint">
                 First load ≈ 368 kB compressed · measured at build, 10 Dec 2026
                 · the marble, the map and the database arrive on demand
