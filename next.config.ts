@@ -18,6 +18,17 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // the atlas's relief, written gzipped under its own name by
+        // scripts/atlas-data.py, for the same reason as fig. 4's engine
+        source: "/atlas/:file*.bin",
+        headers: [
+          { key: "Content-Encoding", value: "gzip" },
+          { key: "Content-Type", value: "application/octet-stream" },
+          { key: "Vary", value: "Accept-Encoding" },
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
         source: "/pg/:file*.js",
         headers: [
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
