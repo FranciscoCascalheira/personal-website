@@ -48,3 +48,6 @@ export const reliefStyle = {
   luxembourg: { exaggeration: 3.5, contour: 100, bend: 0.03 },
   base: { exaggeration: 6, contour: 400, bend: 0 },
 } as const;
+
+/** NOS Alive: the bars FR Eventos ran, all on the platform (the site cites 18). */
+export const BARS = 18;

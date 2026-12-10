@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import type { Station } from "./stations.ts";
 
-export const BARS = 18;
+export { BARS } from "./stations.ts";
 /** one pass of the festival clock over the recorded hours */
 export const FESTIVAL_LOOP_MS = 24_000;
 

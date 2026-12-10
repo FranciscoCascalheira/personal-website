@@ -4,7 +4,7 @@ import { LOCATOR, locatorXY } from "@/lib/atlas/locator";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { AtlasHandle, Readout } from "@/lib/atlas/scene";
-import { BARS } from "@/lib/atlas/signatures";
+import { BARS } from "@/lib/atlas/stations";
 
 /** The stage the atlas stands on: the right half of the screen, fixed while
  *  the hero and the places scroll past on the left. The server renders fig. 0's
