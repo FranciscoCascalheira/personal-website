@@ -67,29 +67,29 @@ export function Journey() {
         {/* on lg the section rule stops at the text column, so it never runs under the atlas */}
         <div className="lg:w-1/2 lg:border-t lg:border-border lg:pr-16">
           <Reveal>
-            <p className="mono-label pt-16">Where the work happened</p>
-            <h2 id="places-title" className="display mt-4 text-[clamp(2rem,3.4vw,3.25rem)] leading-[1.02]">
+            <p className="mono-label pt-16 sm:pt-20">Where the work happened</p>
+            <h2 id="places-title" className="t-title mt-5">
               Four places, one year.
             </h2>
           </Reveal>
-          <ol className="mt-8 lg:mt-0">
+          <ol className="mt-10 lg:mt-0">
             {panels().map((p, i) => (
               <li
                 key={p.place}
                 data-atlas-station={i}
-                className="border-t border-border py-10 lg:flex lg:min-h-[88vh] lg:flex-col lg:justify-center lg:border-t-0 lg:py-0"
+                className="border-t border-border py-12 lg:flex lg:min-h-[92vh] lg:flex-col lg:justify-center lg:border-t-0 lg:py-0"
               >
                 <Reveal>
-                  <p className="mono-label">
-                    {/* no numeral: the coordinates already say where in the run this is,
-                        and Work's "01" follows straight after */}
-                    <span className="text-accent-text">{p.place}</span>
-                    <span className="ml-3 text-text-faint">{p.coords}</span>
+                  {/* the place is the headline; the work done there follows it */}
+                  <p className="mono-label">{p.coords}</p>
+                  <p className="t-section mt-3 text-accent-text" aria-hidden>
+                    {p.place}
                   </p>
-                  <div className="mt-5 space-y-5">
+                  <div className="mt-8 space-y-6">
                     {p.work.map((w) => (
                       <div key={w.name}>
-                        <h3 className="font-serif text-[clamp(1.8rem,2.6vw,2.6rem)] leading-[1.05] text-text">
+                        <h3 className="font-serif text-[clamp(1.75rem,2.4vw,2.5rem)] leading-[1.05] text-text">
+                          <span className="sr-only">{p.place}: </span>
                           {w.href ? (
                             <Link href={w.href} className="link-quiet">
                               <ViewTransition name={`case-${w.href.split("/").pop()}`}>
@@ -100,16 +100,16 @@ export function Journey() {
                             w.name
                           )}
                         </h3>
-                        <p className="mt-2 max-w-md text-base leading-relaxed text-text-muted">{w.line}</p>
+                        <p className="t-body mt-2 max-w-[30rem] text-text-muted">{w.line}</p>
                       </div>
                     ))}
                   </div>
                   {p.figure.length > 0 && (
-                    <dl className="mt-6 grid grid-cols-3 gap-x-6 gap-y-4 border-t border-border pt-4 sm:flex sm:flex-wrap sm:gap-x-10">
+                    <dl className="mt-8 grid grid-cols-3 gap-x-6 border-t border-border-strong pt-5 sm:flex sm:flex-wrap sm:gap-x-12">
                       {p.figure.map((m) => (
                         <div key={m.label}>
-                          <dt className="font-serif text-3xl leading-none text-text">{m.value}</dt>
-                          <dd className="mono-label mt-2">{m.label}</dd>
+                          <dt className="t-num text-[clamp(2.5rem,4vw,4.25rem)]">{m.value}</dt>
+                          <dd className="mono-label mt-3">{m.label}</dd>
                         </div>
                       ))}
                     </dl>

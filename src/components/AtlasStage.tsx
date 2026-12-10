@@ -25,6 +25,8 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
   const [live, setLive] = useState(false);
   const [readout, setReadout] = useState<Readout | null>(null);
   const [band, setBand] = useState<HTMLElement | null>(null);
+  // over the cover the ledger owns the bottom of the screen; the readout waits
+  const [onCover, setOnCover] = useState(true);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -74,6 +76,7 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
+        setOnCover(progressNow() < 0.5);
         // reduced motion: no flight, the atlas cuts to the station in view
         atlas?.setProgress(reduced.matches ? Math.round(progressNow()) : progressNow());
       });
@@ -160,7 +163,7 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
             // one oval fade for relief and line work alike, so no stroke is cut by the canvas edge
             style={{ maskImage: "radial-gradient(closest-side, #000 72%, transparent)" }}
           />
-          {live && readout && <AtlasReadout r={readout} />}
+          {live && readout && !onCover && <AtlasReadout r={readout} />}
         </div>
       </div>
       {children}
