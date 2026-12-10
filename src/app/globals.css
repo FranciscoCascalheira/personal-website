@@ -67,6 +67,7 @@
   --atlas-building: #d9cfbb;
   --atlas-road: #9c8b6c;
   --atlas-ambient: #7a6650;
+  --atlas-window: #ffc46b; /* lit windows at night, warmer than the accent */
   /* the cave wall in the appendix, lit by the scene's fire */
   --cave-wall: #3a2d1f;
   /* the scene's lights: the fire, the cave's sky fill, Plato's stone and the

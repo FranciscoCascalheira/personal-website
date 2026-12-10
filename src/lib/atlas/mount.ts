@@ -24,6 +24,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
       road: tok("--atlas-road"),
       rail: tok("--accent"),
       tram: tok("--accent"),
+      window: tok("--atlas-window"),
     },
   });
   const newCanvas = () => {

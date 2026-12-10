@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { flight, type View } from "./flight.ts";
 import { stationTimeline } from "./timeline.ts";
 import { sunPosition } from "./sun.ts";
+import { isNight } from "./night.ts";
 import { unproject, scaleAt } from "./project.ts";
 import { parseRelief, reliefGeometry, heightAt, type Relief } from "./terrain.ts";
 import { sunVector } from "./engrave.ts";
@@ -317,6 +318,8 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
               fade: true,
             });
             builtLayers.set(f.file, built);
+            built.setNight(isNight(sun.altitude));
+            if (process.env.NODE_ENV !== "production") console.info(`[atlas] ${f.file}: ${built.windowCount} window points`);
             scene.add(built.group);
             invalidate();
           })
@@ -458,6 +461,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     const half = st.w * 0.75;
     Object.assign(sunLight.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 1, far: 60 });
     sunLight.shadow.camera.updateProjectionMatrix();
+    for (const b of builtLayers.values()) if (b !== "loading") b.setNight(isNight(sun.altitude));
   };
   const sunTimer = opts.now ? undefined : setInterval(() => {
     updateSun(current);

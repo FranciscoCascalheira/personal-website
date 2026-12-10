@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { windowsFor, mulberry32 } from "./night.ts";
 
 /** One station's layers, as written by scripts/atlas-data.py (`--layers`): water,
  *  buildings with their heights, landmarks, bridges, streets by rank and rail,
@@ -91,6 +92,7 @@ export type LayerColors = {
   road: string;
   rail: string;
   tram: string;
+  window: string;
   edge: string;
 };
 
@@ -234,11 +236,45 @@ function drapedLines(layer: Layer, o: BuildOpts, lift: number) {
   return g;
 }
 
+const WINDOW_BUDGET = 60_000;
+
+/** Lit windows for a building layer: points in scene units, on the same
+ *  footprint, ground and height the walls use. Over budget, every other building goes dark. */
+function windowPoints(layer: Layer, o: BuildOpts, fade?: Fade): Float32Array {
+  const per: number[][] = [];
+  let total = 0;
+  layer.rings.forEach((ring, i) => {
+    const k = fade ? fadeAt(fade, ring[0], ring[1]) : 1;
+    const h = (layer.attr?.[i] ?? 10) * k;
+    if (k < 0.08 || h < 3) return;
+    const m: [number, number][] = [];
+    for (let j = 0; j < ring.length; j += 2) {
+      const p = o.at(ring[j], ring[j + 1]);
+      m.push([p.x * 1000, p.y * 1000]); // scene km to metres
+    }
+    const zb = o.groundZ(ring[0], ring[1]);
+    const w = windowsFor(m, h, mulberry32(i + 1));
+    for (let j = 0; j < w.length; j += 3) {
+      w[j] /= 1000;
+      w[j + 1] /= 1000;
+      w[j + 2] = zb + w[j + 2] * o.zScale;
+    }
+    per.push(w);
+    total += w.length / 3;
+  });
+  const keep = total > WINDOW_BUDGET ? per.filter((_, i) => i % 2 === 0) : per;
+  return Float32Array.from(keep.flat());
+}
+
 export type BuiltLayers = {
   group: THREE.Group;
   /** the Câmara and its tower, for a callout */
   landmark?: THREE.Mesh;
   setColors(c: LayerColors): void;
+  /** light or darken the windows (the real sun is down); false when the file has none */
+  setNight(on: boolean): void;
+  /** lit window points, for the record */
+  windowCount: number;
   dispose(): void;
 };
 
@@ -254,7 +290,8 @@ export function buildLayers(l: Layers, o: BuildOpts): BuiltLayers {
   const roadMats = { road1: road(0.35), road2: road(0.6), road3: road(0.9), bridge: road(1) };
   const railMat = new THREE.LineBasicMaterial({ color: c.rail });
   const tramMat = new THREE.LineBasicMaterial({ color: c.tram });
-  const mats: THREE.Material[] = [waterMat, shoreMat, bldMat, lmMat, edgeMat, railMat, tramMat, ...Object.values(roadMats)];
+  const winMat = new THREE.PointsMaterial({ color: c.window, size: 2, sizeAttenuation: false, transparent: true, opacity: 0.9 });
+  const mats: THREE.Material[] = [winMat, waterMat, shoreMat, bldMat, lmMat, edgeMat, railMat, tramMat, ...Object.values(roadMats)];
 
   if (l.layers.water) {
     const w = new THREE.Mesh(waterMesh(l.layers.water, o), waterMat);
@@ -287,11 +324,17 @@ export function buildLayers(l: Layers, o: BuildOpts): BuiltLayers {
     const layer = l.layers[k];
     if (layer) group.add(new THREE.LineSegments(drapedLines(layer, o, LIFT * 2), k === "rail" ? railMat : tramMat));
   }
+  let windows: THREE.Points | undefined;
   if (l.layers.building) {
     const { g, e } = buildingGeometry(l.layers.building, o, o.fade ? fadeOf(l, l.layers.building) : undefined);
     const m = new THREE.Mesh(g, bldMat);
     m.castShadow = m.receiveShadow = !!o.shadows;
     group.add(m, new THREE.LineSegments(e, edgeMat));
+    const wp = windowPoints(l.layers.building, o, o.fade ? fadeOf(l, l.layers.building) : undefined);
+    windows = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(wp, 3)), winMat);
+    windows.visible = false;
+    windows.frustumCulled = false;
+    group.add(windows);
   }
   let landmark: THREE.Mesh | undefined;
   if (l.layers.landmark) {
@@ -305,7 +348,12 @@ export function buildLayers(l: Layers, o: BuildOpts): BuiltLayers {
   return {
     group,
     landmark,
+    windowCount: windows ? windows.geometry.getAttribute("position").count : 0,
+    setNight(on) {
+      if (windows) windows.visible = on;
+    },
     setColors(n) {
+      winMat.color.set(n.window);
       waterMat.color.set(n.water);
       shoreMat.color.set(n.shore);
       lmMat.color.set(n.landmark);
