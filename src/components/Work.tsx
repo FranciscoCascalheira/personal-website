@@ -258,7 +258,10 @@ export function Work() {
     >
       <div className="space-y-10">
         <CaseStudyTeaser project={flagship} />
-        <Fig0Figure />
+        {/* on wide screens fig. 0 stands on the atlas stage beside the places */}
+        <div className="lg:hidden">
+          <Fig0Figure />
+        </div>
         {secondary.map((p) => (
           <SecondaryCase key={p.slug} project={p} blurb={blurbs[p.slug] ?? p.tagline} />
         ))}

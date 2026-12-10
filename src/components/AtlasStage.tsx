@@ -1,0 +1,157 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { AtlasHandle, Readout } from "@/lib/atlas/scene";
+
+/** The stage the atlas stands on: the right half of the screen, fixed while
+ *  the hero and the places scroll past on the left. The server renders fig. 0's
+ *  SVG engraving here, so the first paint is already a finished plate and no
+ *  loader ever shows. On capable clients (≥1024px, fine pointer, WebGL) the
+ *  three.js atlas loads after the page is idle, draws over the plate, and the
+ *  plate steps back once the first frame is on screen. Reduced motion keeps the
+ *  atlas still on Porto. Anything else keeps the SVG, which is the record.
+ *
+ *  Progress comes from the scroll: each [data-atlas-station] panel on the left
+ *  is one station, and the screen's middle line between two panels' middles is
+ *  the flight between them. Hooks: ?atlas=on forces the atlas, ?sun=<ISO> fixes the
+ *  sun, ?atlas=off keeps the SVG. */
+export function AtlasStage({ plate, children }: { plate: ReactNode; children: ReactNode }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const [live, setLive] = useState(false);
+  const [readout, setReadout] = useState<Readout | null>(null);
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const forced = q.get("atlas") === "on";
+    if (q.get("atlas") === "off") return;
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const fine = window.matchMedia("(pointer: fine)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!forced && (!wide.matches || !fine.matches)) return;
+    const probe = document.createElement("canvas");
+    if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return;
+
+    let atlas: AtlasHandle | undefined;
+    let cancelled = false;
+    let frame = 0;
+    let idle: number | undefined;
+    const sun = q.get("sun");
+
+    const progressNow = () => {
+      const panels = wrap.current?.querySelectorAll<HTMLElement>("[data-atlas-station]");
+      if (!panels || panels.length === 0) return 0;
+      const mid = window.innerHeight / 2;
+      const c = Array.from(panels, (el) => {
+        const r = el.getBoundingClientRect();
+        return r.top + r.height / 2;
+      });
+      if (mid <= c[0]) return 0;
+      for (let i = 0; i < c.length - 1; i++) {
+        if (mid < c[i + 1]) return i + (mid - c[i]) / (c[i + 1] - c[i]);
+      }
+      return c.length - 1;
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        atlas?.setProgress(reduced.matches ? 0 : progressNow());
+      });
+    };
+    const onPointer = (e: PointerEvent) =>
+      atlas?.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+
+    const start = async () => {
+      try {
+        const mod = await import("@/lib/atlas/scene");
+        if (cancelled || !host.current) return;
+        atlas = await mod.mountAtlas(host.current, {
+          progress: reduced.matches ? 0 : progressNow(),
+          now: sun ? new Date(sun) : undefined,
+          still: reduced.matches,
+          onReadout: setReadout,
+          onFirstFrame: () => setLive(true),
+        });
+        if (cancelled) atlas?.dispose();
+      } catch (err) {
+        if (process.env.NODE_ENV !== "production") console.warn("atlas failed to mount:", err);
+      }
+    };
+    if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(start, { timeout: 1500 });
+    else idle = setTimeout(start, 400) as unknown as number;
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    // turning reduced motion on mid-visit stands the atlas down to the plate
+    const onMotion = () => {
+      if (reduced.matches && !forced) {
+        atlas?.dispose();
+        atlas = undefined;
+        setLive(false);
+      }
+    };
+    reduced.addEventListener("change", onMotion);
+    return () => {
+      cancelled = true;
+      if (idle !== undefined) {
+        if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
+        clearTimeout(idle);
+      }
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onPointer);
+      reduced.removeEventListener("change", onMotion);
+      atlas?.dispose();
+    };
+  }, []);
+
+  return (
+    <div ref={wrap} className="relative">
+      <div aria-hidden={live} className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/2 lg:block">
+        <div className="sticky top-0 h-screen">
+          <div
+            className="atlas-plate absolute inset-x-8 top-1/2 -translate-y-1/2"
+            data-live={live || undefined}
+            style={{ opacity: live ? 0 : 1, transition: "opacity 0.45s var(--ease-press)" }}
+          >
+            {plate}
+          </div>
+          <div
+            ref={host}
+            className="absolute inset-x-0 top-0 bottom-32"
+            // one oval fade for relief and line work alike, so no stroke is cut by the canvas edge
+            style={{ maskImage: "radial-gradient(closest-side, #000 72%, transparent)" }}
+          />
+          {live && readout && <AtlasReadout r={readout} />}
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+const deg = (v: number, pos: string, neg: string) => `${Math.abs(v).toFixed(4)}° ${v >= 0 ? pos : neg}`;
+
+/** The instrument strip: what produced the image on screen, live. */
+function AtlasReadout({ r }: { r: Readout }) {
+  const time = r.at.toISOString().slice(11, 16);
+  const sun =
+    r.sun.altitude > 0
+      ? `sun ${r.sun.altitude.toFixed(0)}° high, bearing ${r.sun.azimuth.toFixed(0)}°, at ${time} UTC`
+      : `sun below the horizon at ${time} UTC; lit from the north-west`;
+  return (
+    <div className="absolute inset-x-8 bottom-6 border-t border-border pt-3">
+      <p className="mono-label flex flex-wrap gap-x-4 gap-y-1">
+        <span className="text-text">{r.station.place}</span>
+        <span>{deg(r.lat, "N", "S")}</span>
+        <span>{deg(r.lon, "E", "W")}</span>
+        <span>{r.widthKm < 10 ? r.widthKm.toFixed(1) : r.widthKm.toFixed(0)} km wide</span>
+        <span>{sun}</span>
+      </p>
+      <p className="mt-1 text-xs text-text-faint">
+        Relief: Copernicus DEM GLO-30. Boundaries: CAOP 2025, Natural Earth. Buildings: OpenStreetMap.
+      </p>
+    </div>
+  );
+}

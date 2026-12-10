@@ -48,11 +48,11 @@ export function Hero({ proof }: { proof: Proof }) {
         {/* the claim — monumental, owning the first screen */}
         {/* At xl the receipts stand beside the claim, so the proof is on the
             first screen instead of just under the fold. Below xl they follow it. */}
-        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_26rem] xl:items-end xl:gap-16">
+        <div className="lg:w-1/2 lg:pr-12">
         <div className="pb-14 pt-10 sm:pb-16 sm:pt-12">
           <Reveal immediate>
             <h1 className="line-mask">
-              <span className="line-inner display max-w-[17ch] text-[clamp(2.7rem,6.6vw,6.25rem)] leading-[0.92]">
+              <span className="line-inner display max-w-[17ch] text-[clamp(2.7rem,6.6vw,6.25rem)] leading-[0.92] lg:text-[clamp(2.8rem,4.2vw,4.75rem)]">
                 The City of Porto runs its youth-internship programme on
                 software{" "}
                 <em className="focus-in not-italic">

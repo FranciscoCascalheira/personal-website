@@ -37,7 +37,7 @@ export function Footer() {
                 4&apos;s database load only on demand.
               </li>
               <li className="font-mono text-[0.68rem] text-text-faint">
-                First load ≈ 326 kB compressed · measured at build, 8 Dec 2026
+                First load ≈ 348 kB compressed · measured at build, 10 Dec 2026
                 · the marble, the map and the database arrive on demand
               </li>
             </ul>

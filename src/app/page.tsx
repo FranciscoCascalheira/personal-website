@@ -1,6 +1,10 @@
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
 import { Work } from "@/components/Work";
+import { Journey } from "@/components/Journey";
+import { AtlasStage } from "@/components/AtlasStage";
+import { Fig0Plate } from "@/components/Fig0Plate";
+import { Reveal } from "@/components/Reveal";
 import { About } from "@/components/About";
 import { Stack } from "@/components/Stack";
 import { Path } from "@/components/Path";
@@ -26,7 +30,16 @@ export default async function Home() {
     <>
       <Nav />
       <main>
-        <Hero proof={proof} />
+        <AtlasStage
+          plate={
+            <Reveal>
+              <Fig0Plate />
+            </Reveal>
+          }
+        >
+          <Hero proof={proof} />
+          <Journey />
+        </AtlasStage>
         <Work />
         <Path />
         <About />
