@@ -36,6 +36,15 @@ export function Footer() {
                 Next.js, statically rendered; Three.js, the marble and fig.
                 4&apos;s database load only on demand.
               </li>
+              <li>
+                The atlas behind the hero is drawn from public data: relief
+                produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and ©
+                Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS
+                by the European Union and ESA; all rights reserved. Parishes from
+                CAOP 2025 (Direção-Geral do Território), coast and borders from
+                Natural Earth, FEUP&apos;s buildings © OpenStreetMap contributors
+                (ODbL). The sun is where it is now, from the NOAA solar equations.
+              </li>
               <li className="font-mono text-[0.68rem] text-text-faint">
                 First load ≈ 348 kB compressed · measured at build, 10 Dec 2026
                 · the marble, the map and the database arrive on demand

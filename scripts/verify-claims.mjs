@@ -42,6 +42,7 @@
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -1194,6 +1195,27 @@ if (!existsSync(join(RN, "src"))) {
     dataTs.includes(`${rnTests} test files`),
     dataTs.includes(`${rnTests} test files`) ? rnTests : `find says ${rnTests}; the ledger says otherwise`,
   );
+}
+
+// ── the atlas: every station stands on relief that covers it ─────────────────
+// The readout prints a place and its coordinates over the relief. If a station
+// moved or a relief was re-cut, the camera would hover over a blank edge while
+// the strip still named the place. Header: <ii4dff (cols, rows, w, s, e, n, …).
+{
+  const stationsTs = readFileSync("src/lib/atlas/stations.ts", "utf8");
+  const rows = [...stationsTs.matchAll(/id: "(\w+)", relief: "(\w+)", lon: (-?[\d.]+), lat: (-?[\d.]+)/g)];
+  record("atlas · stations found", rows.length === 4, `${rows.length} of 4 in stations.ts`);
+  for (const [, id, relief, lon, lat] of rows) {
+    const file = `public/atlas/${relief}.bin`;
+    if (!existsSync(file)) {
+      record(`atlas · ${id} relief`, false, `${file} is missing`);
+      continue;
+    }
+    const buf = gunzipSync(readFileSync(file));
+    const [w, s, e, n] = [8, 16, 24, 32].map((o) => buf.readDoubleLE(o));
+    const inside = +lon > w && +lon < e && +lat > s && +lat < n;
+    record(`atlas · ${id} on its relief`, inside, `${lat}, ${lon} in ${relief} [${s}–${n} N, ${w}–${e} E]`);
+  }
 }
 
 // ── report ───────────────────────────────────────────────────────────────────

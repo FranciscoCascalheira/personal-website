@@ -156,7 +156,7 @@ function AtlasReadout({ r }: { r: Readout }) {
         <span>{sun}</span>
       </p>
       <p className="mt-1 text-xs text-text-faint">
-        Relief: Copernicus DEM GLO-30. Boundaries: CAOP 2025, Natural Earth. Buildings: OpenStreetMap.
+        Relief: Copernicus DEM GLO-30. Boundaries: CAOP 2025, Natural Earth. Buildings: © OpenStreetMap contributors.
       </p>
     </div>
   );
