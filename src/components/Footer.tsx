@@ -39,7 +39,7 @@ export function Footer() {
               </li>
               <li>
                 The atlas behind the hero is drawn from public data: relief
-                produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and ©
+                produced using Copernicus WorldDEM-30 and WorldDEM-90 © DLR e.V. 2010-2014 and ©
                 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS
                 by the European Union and ESA; all rights reserved. Parishes from
                 CAOP 2025 (Direção-Geral do Território), coast and borders from
