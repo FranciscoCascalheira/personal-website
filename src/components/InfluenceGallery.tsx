@@ -1,0 +1,183 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { influences } from "@/lib/influences";
+import { lifespan } from "@/lib/influence-dates";
+import type { InfluencesHandle } from "@/lib/influences-scene";
+
+const born = [...influences].sort((a, b) => lifespan(a.dates).from - lifespan(b.dates).from);
+
+const ACTS = [
+  { at: 0, n: "I", title: "The cave", line: "Only shadows on a wall, passing in the order the figures were born." },
+  { at: 0.42, n: "II", title: "The fire", line: "Turn around: the figures themselves, in the light that cast them." },
+  { at: 0.74, n: "III", title: "The machine", line: "A tape of symbols, read one cell at a time." },
+];
+
+/** The appendix's figures as Plato's cave and Turing's machine, on wide screens
+ *  with motion and WebGL. Everywhere else (a phone, reduced motion, no WebGL,
+ *  print) the static map below stands, and it is what the server renders: the
+ *  scene replaces it only once it is ready, before the reader reaches it. */
+export function InfluenceGallery({ children }: { children: ReactNode }) {
+  const track = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const api = useRef<InfluencesHandle | null>(null);
+  const [on, setOn] = useState(false);
+  const [act, setAct] = useState(0);
+  const [reading, setReading] = useState<string | null>(null);
+  const [open, setOpenState] = useState<string | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const setOpen = (id: string | null) => {
+    if (id) opener.current = document.activeElement as HTMLElement | null;
+    setOpenState(id);
+  };
+
+  // decide, then wait until the section is near
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 1024px)").matches;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const gl = !!document.createElement("canvas").getContext("webgl2");
+    const anchor = document.getElementById("appendix");
+    if (!wide || still || !gl || !anchor) return;
+    const io = new IntersectionObserver(
+      (e) => {
+        if (!e[0].isIntersecting) return;
+        io.disconnect();
+        setOn(true);
+      },
+      { rootMargin: "1600px 0px" },
+    );
+    io.observe(anchor);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!on) return;
+    let disposed = false;
+    const zone = track.current!;
+    const css = getComputedStyle(zone);
+    const tok = (n: string) => css.getPropertyValue(n).trim();
+    const pal = { bg: tok("--bg"), ink: tok("--text"), accent: tok("--accent"), paper: tok("--text"), wall: tok("--cave-wall") };
+    const fontOf = (sel: string) => getComputedStyle(document.querySelector(sel) ?? document.body).fontFamily;
+    const fonts = { serif: fontOf(".font-serif"), mono: fontOf(".font-mono") };
+    const progress = () => {
+      const r = zone.getBoundingClientRect();
+      return Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight)));
+    };
+    const onScroll = () => {
+      const p = progress();
+      api.current?.setProgress(p);
+      setAct(ACTS.reduce((k, a, i) => (p >= a.at ? i : k), 0));
+    };
+    const onResize = () => api.current?.setSize(window.innerWidth, window.innerHeight);
+    import("@/lib/influences-scene").then(async ({ createInfluences }) => {
+      await document.fonts.ready;
+      if (disposed || !canvas.current) return;
+      const a = await createInfluences(canvas.current, pal, fonts, setReading);
+      if (disposed) return a.dispose();
+      api.current = a;
+      onResize();
+      onScroll();
+    });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    return () => {
+      disposed = true;
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      api.current?.dispose();
+      api.current = null;
+    };
+  }, [on]);
+
+  // Escape closes the figure; focus goes back to whatever opened it
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    window.addEventListener("keydown", k);
+    return () => {
+      window.removeEventListener("keydown", k);
+      opener.current?.focus({ preventScroll: true });
+    };
+  }, [open]);
+
+  const fig = influences.find((f) => f.id === open);
+  const now = influences.find((f) => f.id === reading);
+  const a = ACTS[act];
+
+  return (
+    <>
+      <div className={on ? "hidden print:block" : ""}>{children}</div>
+      {on && (
+        <div ref={track} className="no-print relative -mx-5 sm:-mx-10" style={{ height: "640vh" }}>
+          <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+            <canvas
+              ref={canvas}
+              aria-hidden
+              className="block size-full cursor-pointer"
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                const id = api.current?.pick(e.clientX - r.left, e.clientY - r.top);
+                if (id) setOpen(id);
+              }}
+            />
+            {/* the act, read like a plate's caption */}
+            <div className="pointer-events-none absolute left-10 top-24 max-w-md">
+              <p className="mono-label">
+                <span className="text-accent-text">{a.n}</span> · {a.title}
+              </p>
+              <p className="t-body mt-3 text-text">{a.line}</p>
+            </div>
+            {now && (
+              <button
+                onClick={() => setOpen(now.id)}
+                className="absolute bottom-24 left-1/2 -translate-x-1/2 bg-bg/85 px-4 py-2 text-left"
+              >
+                <span className="mono-label block">Reading</span>
+                <span className="font-serif text-3xl text-text">{now.name}</span>
+                <span className="mono-label ml-3">{now.dates}</span>
+              </button>
+            )}
+            <nav aria-label="Every figure, in the order they were born" className="absolute inset-x-10 bottom-6 flex gap-1 overflow-x-auto pb-1">
+              {born.map((f) => (
+                <button
+                  key={f.id}
+                  onClick={() => setOpen(f.id)}
+                  className="mono-label inline-flex min-h-8 shrink-0 items-center bg-bg-elevated/90 px-2 hover:text-text"
+                >
+                  {f.name.split(" ").slice(-1)[0]}
+                </button>
+              ))}
+            </nav>
+            {fig && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={fig.name}
+                className="absolute top-20 bottom-6 right-6 w-[min(30rem,calc(100%-3rem))] overflow-y-auto bg-bg-elevated p-8 shadow-2xl"
+              >
+                <button onClick={() => setOpen(null)} className="mono-label float-right min-h-11 hover:text-text" autoFocus>
+                  Close
+                </button>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/portraits/web/${fig.id}.webp`} alt={`Engraving of ${fig.name}`} className="mt-10 w-full" />
+                <p className="t-title mt-6">{fig.name}</p>
+                <p className="mono-label mt-3">{fig.dates}</p>
+                <p className="t-body mt-5 text-text-muted">{fig.note}</p>
+                {fig.read && (
+                  <>
+                    <p className="mono-label mt-7">Read</p>
+                    <ul className="mt-2 list-disc space-y-1 pl-5 text-text-muted">
+                      {fig.read.map((r) => (
+                        <li key={r}>{r}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

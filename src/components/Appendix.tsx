@@ -1,6 +1,7 @@
 import { Section } from "./Section";
 import { Reveal } from "./Reveal";
 import { InfluenceMap } from "./InfluenceMap";
+import { InfluenceGallery } from "./InfluenceGallery";
 
 /** Appendix — the supporting material a real dossier files at the back.
  *  A: the influence map (fig. A), the intellectual system behind the work.
@@ -27,9 +28,11 @@ export function Appendix() {
         }
       >
         <div className="space-y-16">
-          <Reveal>
-            <InfluenceMap />
-          </Reveal>
+          <InfluenceGallery>
+            <Reveal>
+              <InfluenceMap />
+            </Reveal>
+          </InfluenceGallery>
 
           {/* Appendix B — provenance */}
           <Reveal>

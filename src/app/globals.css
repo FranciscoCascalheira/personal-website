@@ -67,6 +67,8 @@
   --atlas-building: #d9cfbb;
   --atlas-road: #9c8b6c;
   --atlas-ambient: #7a6650;
+  /* the cave wall in the appendix, lit by the scene's fire */
+  --cave-wall: #3a2d1f;
 }
 
 /* Map the semantic variables onto Tailwind's color/font system. `inline`
