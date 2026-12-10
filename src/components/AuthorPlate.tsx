@@ -24,11 +24,11 @@ export function AuthorPlate() {
         />
         {!showPhoto && (
           <>
-            {/* the ivory variant loads eagerly — it is what prints */}
+            {/* the ivory variant is what prints; browsers fetch lazy images before printing */}
             <img
               src="/portraits/author-l1.png"
               alt="Francisco Cascalheira — engraved plate"
-              loading="eager"
+              loading="lazy"
               decoding="async"
               className="plate-img-light absolute inset-0 h-full w-full object-cover"
             />
