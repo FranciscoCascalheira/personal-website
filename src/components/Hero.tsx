@@ -45,6 +45,21 @@ export function Hero({ proof }: { proof: Proof }) {
           </p>
         </Reveal>
 
+        {/* Below lg the atlas has no right half to stand in, so station 0
+            stands here, above the claim. The band is reserved from the first
+            paint (no layout shift when the atlas arrives) and AtlasStage
+            removes it where the atlas cannot run. */}
+        <div data-atlas-band className="no-print relative h-[34svh] min-h-56 lg:hidden" aria-hidden>
+          <div
+            data-atlas-slot
+            className="absolute inset-0"
+            style={{ maskImage: "radial-gradient(closest-side, #000 72%, transparent)" }}
+          />
+        </div>
+        <noscript>
+          <style>{"[data-atlas-band]{display:none}"}</style>
+        </noscript>
+
         {/* the claim — monumental, owning the first screen */}
         {/* At xl the receipts stand beside the claim, so the proof is on the
             first screen instead of just under the fold. Below xl they follow it. */}

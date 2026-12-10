@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { AtlasHandle, Readout } from "@/lib/atlas/scene";
 
 /** The stage the atlas stands on: the right half of the screen, fixed while
@@ -11,6 +12,10 @@ import type { AtlasHandle, Readout } from "@/lib/atlas/scene";
  *  plate steps back once the first frame is on screen. Reduced motion keeps the
  *  atlas still on Porto. Anything else keeps the SVG, which is the record.
  *
+ *  Below 1024px, or with a coarse pointer, there are no flights: the atlas
+ *  stands on Porto only, and on small screens it stands in the hero's band
+ *  ([data-atlas-slot]) above the claim.
+ *
  *  Progress comes from the scroll: each [data-atlas-station] panel on the left
  *  is one station, and the screen's middle line between two panels' middles is
  *  the flight between them. Hooks: ?atlas=on forces the atlas, ?sun=<ISO> fixes the
@@ -20,17 +25,29 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
   const host = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
   const [readout, setReadout] = useState<Readout | null>(null);
+  const [band, setBand] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const forced = q.get("atlas") === "on";
-    if (q.get("atlas") === "off") return;
+    if (q.get("atlas") === "off") {
+      const b = wrap.current?.querySelector<HTMLElement>("[data-atlas-band]");
+      if (b) b.style.display = "none";
+      return;
+    }
     const wide = window.matchMedia("(min-width: 1024px)");
     const fine = window.matchMedia("(pointer: fine)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!forced && (!wide.matches || !fine.matches)) return;
+    const slot = wide.matches ? null : wrap.current?.querySelector<HTMLElement>("[data-atlas-slot]") ?? null;
+    const bandEl = slot?.parentElement ?? null;
+    const target = wide.matches ? host.current : slot;
+    const flights = wide.matches && (fine.matches || forced);
+    const standDown = () => {
+      if (bandEl) bandEl.style.display = "none";
+    };
     const probe = document.createElement("canvas");
-    if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return;
+    if (!target || !(probe.getContext("webgl2") || probe.getContext("webgl"))) return standDown();
+    setBand(bandEl);
 
     let atlas: AtlasHandle | undefined;
     let cancelled = false;
@@ -39,6 +56,7 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
     const sun = q.get("sun");
 
     const progressNow = () => {
+      if (!flights) return 0;
       const panels = wrap.current?.querySelectorAll<HTMLElement>("[data-atlas-station]");
       if (!panels || panels.length === 0) return 0;
       const mid = window.innerHeight / 2;
@@ -65,8 +83,8 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
     const start = async () => {
       try {
         const mod = await import("@/lib/atlas/scene");
-        if (cancelled || !host.current) return;
-        atlas = await mod.mountAtlas(host.current, {
+        if (cancelled || !target.isConnected) return;
+        atlas = await mod.mountAtlas(target, {
           progress: reduced.matches ? 0 : progressNow(),
           now: sun ? new Date(sun) : undefined,
           still: reduced.matches,
@@ -77,8 +95,10 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
             atlas?.dispose();
             atlas = undefined;
             setLive(false);
+            standDown();
           },
         });
+        if (!atlas) standDown();
         if (cancelled) atlas?.dispose();
       } catch (err) {
         if (process.env.NODE_ENV !== "production") console.warn("atlas failed to mount:", err);
@@ -88,13 +108,14 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
     else idle = setTimeout(start, 400) as unknown as number;
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("pointermove", onPointer, { passive: true });
+    if (flights) window.addEventListener("pointermove", onPointer, { passive: true });
     // turning reduced motion on mid-visit stands the atlas down to the plate
     const onMotion = () => {
       if (reduced.matches && !forced) {
         atlas?.dispose();
         atlas = undefined;
         setLive(false);
+        standDown();
       }
     };
     reduced.addEventListener("change", onMotion);
@@ -133,6 +154,7 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
         </div>
       </div>
       {children}
+      {live && readout && band && createPortal(<AtlasReadout r={readout} compact />, band)}
     </div>
   );
 }
@@ -140,12 +162,21 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
 const deg = (v: number, pos: string, neg: string) => `${Math.abs(v).toFixed(4)}° ${v >= 0 ? pos : neg}`;
 
 /** The instrument strip: what produced the image on screen, live. */
-function AtlasReadout({ r }: { r: Readout }) {
+function AtlasReadout({ r, compact = false }: { r: Readout; compact?: boolean }) {
   const time = r.at.toISOString().slice(11, 16);
   const sun =
     r.sun.altitude > 0
       ? `sun ${r.sun.altitude.toFixed(0)}° high, bearing ${r.sun.azimuth.toFixed(0)}°, at ${time} UTC`
       : `sun below the horizon at ${time} UTC; lit from the north-west`;
+  if (compact)
+    return (
+      <p className="mono-label absolute inset-x-0 bottom-0 flex flex-wrap gap-x-3 gap-y-1">
+        <span className="text-text">{r.station.place}</span>
+        <span>{deg(r.lat, "N", "S")}</span>
+        <span>{deg(r.lon, "E", "W")}</span>
+        <span>{sun}</span>
+      </p>
+    );
   return (
     <div className="absolute inset-x-8 bottom-6 border-t border-border pt-3">
       <p className="mono-label flex flex-wrap gap-x-4 gap-y-1">
