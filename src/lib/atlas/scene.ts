@@ -32,7 +32,8 @@ export type Readout = {
 };
 
 export type AtlasHandle = {
-  setProgress(p: number): void;
+  /** cut: go there at once, no tween (a reload deep in the page, an arrival) */
+  setProgress(p: number, cut?: boolean): void;
   /** fly to a station (a case page's fixed place), whatever the scroll says */
   goto(p: number): void;
   setPointer(nx: number, ny: number): void;
@@ -764,9 +765,10 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       size.height = Math.max(1, height);
       resize();
     },
-    setProgress(p: number) {
+    setProgress(p: number, cut = false) {
       if (opts.solo) return; // the band stands still
-      if (opts.still) {
+      if (opts.still || cut) {
+        tween = null;
         progress = p;
       } else if (p !== (tween ? tween.to : progress)) {
         tween = { from: progress, to: p, start: performance.now() };

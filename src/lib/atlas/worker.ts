@@ -25,7 +25,7 @@ self.onmessage = async (e: MessageEvent) => {
       post({ type: core ? "ready" : "failed" });
       break;
     case "progress":
-      core?.setProgress(m.p);
+      core?.setProgress(m.p, m.cut);
       break;
     case "pointer":
       core?.setPointer(m.x, m.y);

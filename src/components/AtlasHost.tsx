@@ -62,6 +62,9 @@ export function AtlasHost({ children }: { children: ReactNode }) {
   const tick = useRef(0);
   // bumped on every new mount and on teardown: a mount that outlived its turn drops itself
   const gen = useRef({ n: 0 });
+  // the next progress sync cuts instead of flying: set on arrival and on the
+  // first frame, so a reload deep in the page does not fly there from Porto
+  const cutNext = useRef(false);
 
   const follow = useCallback(() => {
     const c = current.current;
@@ -79,12 +82,15 @@ export function AtlasHost({ children }: { children: ReactNode }) {
 
   /** Read the claim's progress now and hand it to the atlas. */
   const sync = useCallback(() => {
-    follow();
     const c = current.current;
-    if (!c?.progress || !atlas.current || !env.current) return;
-    const p = c.progress();
+    // read the layout before writing the frame's rect
+    const p = c?.progress?.();
+    follow();
+    if (p == null || !atlas.current || !env.current) return;
+    const cut = cutNext.current;
+    cutNext.current = false;
     // reduced motion: no flight, the atlas cuts to the station in view
-    atlas.current.setProgress(env.current.reduced.matches ? Math.round(p) : p);
+    atlas.current.setProgress(env.current.reduced.matches ? Math.round(p) : p, cut);
   }, [follow]);
 
   const onScroll = useCallback(() => {
@@ -104,7 +110,10 @@ export function AtlasHost({ children }: { children: ReactNode }) {
     if (c.station != null) {
       if (env.current.reduced.matches) a.setProgress(c.station);
       else a.goto(c.station);
-    } else sync();
+    } else {
+      cutNext.current = true;
+      sync();
+    }
   }, [follow, sync]);
 
   const show = useCallback((on: boolean) => {
@@ -161,6 +170,7 @@ export function AtlasHost({ children }: { children: ReactNode }) {
           onFirstFrame: () => {
             if (gen.current.n !== mine) return;
             liveRef.current = true;
+            cutNext.current = true;
             setLive(true);
             f.style.opacity = "1";
             current.current?.onLive?.(true);
@@ -214,6 +224,8 @@ export function AtlasHost({ children }: { children: ReactNode }) {
       return () => {
         if (current.current !== c) return;
         current.current = null;
+        // the next page must not see this one's last readout
+        lastReadout.current = null;
         // the slot is leaving with its page: the frame hides at once, so no stale
         // canvas stands over the next page; a claim within a second finds the
         // atlas still drawing, otherwise it stops, but stays for a quick return

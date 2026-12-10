@@ -89,7 +89,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     });
     if (ok) {
       core = {
-        setProgress: (p) => worker.postMessage({ type: "progress", p }),
+        setProgress: (p, cut) => worker.postMessage({ type: "progress", p, cut }),
         goto: (p) => worker.postMessage({ type: "goto", p }),
         setPointer: (x, y) => worker.postMessage({ type: "pointer", x, y }),
         setSize: (w, h) => worker.postMessage({ type: "size", w, h }),
