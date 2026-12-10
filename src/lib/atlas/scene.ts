@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { flight, type View } from "./flight.ts";
+import { stationTimeline } from "./timeline.ts";
 import { sunPosition } from "./sun.ts";
 import { unproject, scaleAt } from "./project.ts";
 import { parseRelief, reliefGeometry, heightAt, type Relief } from "./terrain.ts";
@@ -71,6 +72,7 @@ const VFOV = 30;
 const INTRO_MS = 1100;
 const SETTLE_MS = 450;
 const MIN_FPS = 45;
+const ORBIT_DEG = 3;
 
 // the house curve, cubic-bezier(0.22, 1, 0.36, 1), solved for x
 function easePress(x: number): number {
@@ -408,7 +410,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
         v.copy(l.at).project(camera);
         const on = l.station.includes(here) && v.z < 1 && Math.hypot(v.x, v.y) < 0.7;
         // the page puts the name right of its point in the left half, left of it in the right half
-        return { text: l.text, opacity: on ? near : 0, x: ((v.x + 1) / 2) * size.width, y: ((1 - v.y) / 2) * size.height, flip: v.x > 0, accent: l.accent };
+        return { text: l.text, opacity: on ? (l.accent ? Math.max(0, (near - 0.4) / 0.6) : near) : 0, x: ((v.x + 1) / 2) * size.width, y: ((1 - v.y) / 2) * size.height, flip: v.x > 0, accent: l.accent };
       }),
     );
   };
@@ -462,18 +464,21 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 
   const place = () => {
-    const n = stations.length;
-    const p = Math.min(n - 1, Math.max(0, progress));
-    const i = Math.min(n - 2, Math.floor(p));
-    const tRaw = p - i;
-    const t = tRaw; // the scroll is the clock; the path itself eases (van Wijk–Nuij)
-    const A = opts.solo ? band : stations[i];
-    const B = opts.solo ? band : stations[i + 1];
-    const view = opts.solo ? { ...local(band.lon, band.lat), w: band.w } : flight(views[i], views[i + 1]).at(t);
-    current = tRaw < 0.5 ? A : B;
-    const lift = Math.min(1, (2.5 * Math.max(A.w, B.w)) / view.w);
+    const leg = opts.solo ? { from: 0, to: 0, t: 0, dwell: true, orbit: 0 } : stationTimeline(progress, stations.length);
+    const A = opts.solo ? band : stations[leg.from];
+    const B = opts.solo ? band : stations[leg.to];
+    const view = opts.solo
+      ? { ...local(band.lon, band.lat), w: band.w }
+      : leg.dwell
+        ? views[leg.from]
+        : flight(views[leg.from], views[leg.to]).at(leg.t);
+    const t = leg.t;
+    current = t < 0.5 ? A : B;
+    const lift = leg.dwell ? 1 : Math.min(1, (2.5 * Math.max(A.w, B.w)) / view.w);
+    // the stop is never frozen: a slow drift of a few degrees with the scroll
+    const drift = opts.still ? 0 : leg.orbit * ORBIT_DEG;
     const tilt = (A.tilt + (B.tilt - A.tilt) * t) * lift + pointer.y * 2.5;
-    const bearing = A.bearing + (B.bearing - A.bearing) * t + pointer.x * 3;
+    const bearing = A.bearing + (B.bearing - A.bearing) * t + drift + pointer.x * 3;
     const aspect = Math.max(0.3, size.width / size.height);
     camera.aspect = aspect;
     const hfov = 2 * Math.atan(Math.tan((VFOV * Math.PI) / 360) * aspect);
@@ -507,18 +512,23 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     contextLine.opacity = 0.4 * wide;
     contextLine.visible = wide > 0;
     // the network belongs to Porto: it stands only near the Porto stations
-    network.visible = view.w < 60 && (tRaw < 0.5 ? A : B).relief === "porto";
+    network.visible = view.w < 60 && current.relief === "porto";
     // names only once the camera is down near a station
-    const st = tRaw < 0.5 ? A : B;
-    placeLabels(st.id, Math.max(0, Math.min(1, (2 * st.w - view.w) / st.w)) * (introStart >= 0 ? 0 : 1));
+    const settle = leg.dwell ? Math.min(1, (1 - Math.abs(leg.orbit)) / 0.3) : 0;
+    placeLabels(current.id, (introStart >= 0 ? 0 : 1) * settle);
     // the plan belongs to Algés: it is only legible from near the ground
     sheet.visible = view.w < 12 && current.id === "alges";
     syncLayers();
     // the city layers and the Tagus plane read only at street scale; pulled
     // out between stations they were stray lines over an empty plate
-    const close = view.w < 15;
-    for (const b of builtLayers.values()) if (b !== "loading") b.group.visible = close;
-    seaMat.visible = close;
+    // the city stands only while the camera rests: it comes in after the stop
+    // and leaves before the lift-off, so a flight never drags stray lines
+    for (const [file, b] of builtLayers) {
+      if (b === "loading") continue;
+      const f = layerFiles.find((x) => x.file === file)!;
+      b.group.visible = leg.dwell && (f.near as readonly number[]).includes(leg.from);
+    }
+    seaMat.visible = leg.dwell && current.id === "alges";
     if (sheet.userData.stems) sheet.userData.stems.visible = sheet.visible;
   };
 
