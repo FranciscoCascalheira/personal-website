@@ -9,6 +9,8 @@ import * as THREE from "three";
 import type { Station } from "./stations.ts";
 
 export const BARS = 18;
+/** one pass of the festival clock over the recorded hours */
+export const FESTIVAL_LOOP_MS = 24_000;
 
 export function pulseAt(ms: number, count: number, periodMs: number) {
   const n = Math.floor(ms / periodMs);
@@ -73,7 +75,12 @@ export function buildSignatures(ctx: SignatureCtx) {
   const bars = new THREE.Points(barGeo, barMat);
   bars.renderOrder = 3; // over the plan's paper, which is drawn after the opaque pass
   // Luxembourg: a few lights running along the lines
-  const runners = new THREE.Points(new THREE.BufferGeometry(), dot(ctx.colors.window, 4));
+  const RUNNERS = 24;
+  const runners = new THREE.Points(
+    new THREE.BufferGeometry().setFromPoints(Array.from({ length: RUNNERS }, () => new THREE.Vector3())),
+    dot(ctx.colors.window, 4),
+  );
+  const runPos = runners.geometry.getAttribute("position") as THREE.BufferAttribute;
   runners.frustumCulled = false;
   group.add(head, bars, runners);
   const on = new THREE.Color(ctx.colors.accent); // amber, as the plan's nodes always were
@@ -95,7 +102,7 @@ export function buildSignatures(ctx: SignatureCtx) {
         return true;
       }
       if (id === "alges") {
-        const hour = festivalHour(ms, ctx.hours, 24_000);
+        const hour = festivalHour(ms, ctx.hours, FESTIVAL_LOOP_MS);
         const lit = barsLit(hour, ctx.opened);
         for (let i = 0; i < ctx.bars.length; i++) (i < lit ? on : off).toArray(barCol, i * 3);
         barGeo.getAttribute("color").needsUpdate = true;
@@ -105,10 +112,9 @@ export function buildSignatures(ctx: SignatureCtx) {
       if (id === "luxembourg") {
         const lines = ctx.luxLines();
         if (!lines.length) return false;
-        const pts: THREE.Vector3[] = [];
-        for (let r = 0; r < 24; r++) {
+        for (let r = 0; r < RUNNERS; r++) {
           const line = lines[(r * 7919) % lines.length];
-          const s = (ms / 9000 + r / 24) % 1;
+          const s = (ms / 9000 + r / RUNNERS) % 1;
           // ponytail: maps each line to 2D and scans it for the nearest vertex's height every frame
           // (24 lines, a few hundred vertices); precompute per line if a profile ever shows it
           const [x, y] = along(line.map((v) => [v.x, v.y] as [number, number]), s);
@@ -118,10 +124,9 @@ export function buildSignatures(ctx: SignatureCtx) {
             const d = (v.x - x) ** 2 + (v.y - y) ** 2;
             if (d < best) [best, z] = [d, v.z];
           }
-          pts.push(new THREE.Vector3(x, y, z + 0.01));
+          runPos.setXYZ(r, x, y, z + 0.01);
         }
-        runners.geometry.dispose();
-        runners.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+        runPos.needsUpdate = true;
         ctx.onClock(null);
         return true;
       }

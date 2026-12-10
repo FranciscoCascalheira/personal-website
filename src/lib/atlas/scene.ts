@@ -9,7 +9,7 @@ import { sunVector } from "./engrave.ts";
 import { parseLayers, buildLayers, type BuiltLayers, type LayerColors } from "./layers.ts";
 import { stations, band, reliefStyle, local, ORIGIN, type Station } from "./stations.ts";
 import { portoParishes, coast, borders, luxembourg, plateToLonLat, algesVenue, feupBuildings, type Ring } from "./geo.ts";
-import { buildSignatures } from "./signatures.ts";
+import { buildSignatures, FESTIVAL_LOOP_MS } from "./signatures.ts";
 import algesHours from "./alges-hours.json";
 import { companies, candidates, edges, sampleEdge } from "../plate-network";
 import { PLATE_W, PLATE_H, nodes as bars, stages, opsContainer, perimeter } from "../nosalive-plate";
@@ -662,6 +662,13 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   let lastLeg: ReturnType<typeof stationTimeline> | undefined;
   let hidden = false;
   let sigOn = false;
+  // the signature's own clock starts when the camera comes to rest at a station,
+  // so a reader arriving at Algés sees the bars open from the first hour
+  let sigKey: Station["id"] | null = null;
+  let t0 = 0;
+  // Algés changes only once per recorded hour: a timer wakes the next frame then
+  const HOUR_MS = FESTIVAL_LOOP_MS / algesHours.hours.length;
+  let tick: ReturnType<typeof setTimeout> | undefined;
   // reduced motion: one fixed moment, the end of the festival loop (every bar open)
   const STILL_MS = 24_000 - 1;
   function invalidate() {
@@ -703,7 +710,12 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     let moving = false;
     if (dirty || animating || sigLive) {
       if (dirty || animating) place();
-      sigOn = !!lastLeg?.dwell && sigs.update(opts.still ? STILL_MS : now, current.id);
+      const key = lastLeg?.dwell ? current.id : null;
+      if (key !== sigKey) {
+        sigKey = key;
+        t0 = now;
+      }
+      sigOn = !!lastLeg?.dwell && sigs.update(opts.still ? STILL_MS : now - t0, current.id);
       moving = sigOn && !opts.still && !hidden;
       renderer.render(scene, camera);
       dirty = false;
@@ -717,7 +729,14 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
           }, 4000);
       }
     }
-    if (animating || moving) raf = nextFrame(frame);
+    if (animating) raf = nextFrame(frame);
+    else if (moving && current.id === "alges") {
+      clearTimeout(tick);
+      tick = setTimeout(() => {
+        tick = undefined;
+        if (!raf) raf = nextFrame(frame);
+      }, Math.ceil(HOUR_MS - ((now - t0) % HOUR_MS)) + 1);
+    } else if (moving) raf = nextFrame(frame);
   }
 
   const resize = () => {
@@ -764,6 +783,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     },
     dispose() {
       cancelFrame(raf);
+      clearTimeout(tick);
       if (sunTimer) clearInterval(sunTimer);
       scene.traverse((o) => {
         const g = (o as THREE.Mesh).geometry;

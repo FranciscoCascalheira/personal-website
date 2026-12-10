@@ -4,6 +4,7 @@ import { LOCATOR, locatorXY } from "@/lib/atlas/locator";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { AtlasHandle, Readout } from "@/lib/atlas/scene";
+import { BARS } from "@/lib/atlas/signatures";
 
 /** The stage the atlas stands on: the right half of the screen, fixed while
  *  the hero and the places scroll past on the left. The server renders fig. 0's
@@ -306,7 +307,7 @@ function AtlasReadout({
             wide
           </span>
           <span>{sun}</span>
-          {r.station.id === "alges" ? <span>18 bars · lit by count, order schematic</span> : null}
+          {r.station.id === "alges" ? <span>{BARS} bars · lit by count, order schematic</span> : null}
           {/* a fixed width: the hour changes twice a second and must not reflow the line */}
           {r.clock ? <span className="min-w-[32ch] text-text tabular-nums">NOS Alive · {festivalClock(r.clock)}</span> : null}
         </p>
