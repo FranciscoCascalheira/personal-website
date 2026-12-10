@@ -1,3 +1,5 @@
+import * as THREE from "three";
+
 /** One station's layers, as written by scripts/atlas-data.py (`--layers`): water,
  *  buildings with their heights, landmarks, bridges, streets by rank and rail,
  *  from OpenStreetMap (ODbL) extracts. Format: uint32 n, n bytes of JSON header,
@@ -75,4 +77,210 @@ export function parseLayers(buf: ArrayBuffer): Layers {
     out.layers[L.kind] = layer;
   }
   return out;
+}
+
+// ───────────────────────── building the meshes ─────────────────────────
+
+
+export type LayerColors = {
+  water: string;
+  shore: string;
+  building: string;
+  roof: string;
+  landmark: string;
+  road: string;
+  rail: string;
+  edge: string;
+};
+
+export type BuildOpts = {
+  /** scene position of a longitude/latitude, in atlas km */
+  at: (lon: number, lat: number) => { x: number; y: number };
+  /** ground height at a longitude/latitude, in scene units */
+  groundZ: (lon: number, lat: number) => number;
+  /** metres to scene units, vertically */
+  zScale: number;
+  colors: LayerColors;
+  /** cast and receive shadows (the sun's) */
+  shadows?: boolean;
+};
+
+const LIFT = 0.0015; // km: just clear of the ground, so lines and water never z-fight it
+
+function ringPoints(ring: Float64Array, o: BuildOpts) {
+  const pts: THREE.Vector2[] = [];
+  for (let i = 0; i < ring.length; i += 2) {
+    const p = o.at(ring[i], ring[i + 1]);
+    pts.push(new THREE.Vector2(p.x, p.y));
+  }
+  // closed rings repeat their first point; earcut wants it once
+  if (pts.length > 2 && pts[0].distanceTo(pts[pts.length - 1]) < 1e-9) pts.pop();
+  return pts;
+}
+
+/** Water: the sea and the rivers as filled polygons, holes honoured. */
+function waterMesh(layer: Layer, o: BuildOpts) {
+  const pos: number[] = [];
+  const { rings, attr } = layer;
+  for (let i = 0; i < rings.length; i++) {
+    if (attr?.[i] === 1) continue;
+    const outer = ringPoints(rings[i], o);
+    const holes: THREE.Vector2[][] = [];
+    for (let j = i + 1; j < rings.length && attr?.[j] === 1; j++) holes.push(ringPoints(rings[j], o));
+    if (THREE.ShapeUtils.isClockWise(outer)) outer.reverse();
+    for (const h of holes) if (!THREE.ShapeUtils.isClockWise(h)) h.reverse();
+    const tris = THREE.ShapeUtils.triangulateShape(outer, holes);
+    const all = outer.concat(...holes);
+    for (const t of tris) for (const k of t) pos.push(all[k].x, all[k].y, LIFT * 0.5);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Buildings: walls and a flat roof per outline, standing on the ground at
+ *  their first vertex, `attr` metres tall. */
+function buildingGeometry(layer: Layer, o: BuildOpts) {
+  const pos: number[] = [];
+  const col: number[] = [];
+  const wall = new THREE.Color(o.colors.building);
+  const roof = new THREE.Color(o.colors.roof);
+  const edges: number[] = [];
+  layer.rings.forEach((ring, i) => {
+    const pts = ringPoints(ring, o);
+    if (pts.length < 3) return;
+    if (THREE.ShapeUtils.isClockWise(pts)) pts.reverse();
+    const zb = o.groundZ(ring[0], ring[1]) - 0.002; // sunk a little, so slopes leave no gap
+    const zt = zb + 0.002 + (layer.attr?.[i] ?? 10) * o.zScale;
+    for (let k = 0; k < pts.length; k++) {
+      const p = pts[k];
+      const q = pts[(k + 1) % pts.length];
+      pos.push(p.x, p.y, zb, q.x, q.y, zb, q.x, q.y, zt, p.x, p.y, zb, q.x, q.y, zt, p.x, p.y, zt);
+      for (let n = 0; n < 6; n++) col.push(wall.r, wall.g, wall.b);
+      edges.push(p.x, p.y, zt, q.x, q.y, zt);
+    }
+    for (const t of THREE.ShapeUtils.triangulateShape(pts, [])) {
+      for (const k of t) {
+        pos.push(pts[k].x, pts[k].y, zt);
+        col.push(roof.r, roof.g, roof.b);
+      }
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  const e = new THREE.BufferGeometry();
+  e.setAttribute("position", new THREE.Float32BufferAttribute(edges, 3));
+  return { g, e };
+}
+
+/** Lines laid on the ground: streets, bridges, rail. Long segments are cut so
+ *  they follow the relief instead of cutting through it. */
+function drapedLines(layer: Layer, o: BuildOpts, lift: number) {
+  const pos: number[] = [];
+  const STEP = 0.00025; // degrees, ~25 m
+  for (const ring of layer.rings) {
+    let plon = ring[0];
+    let plat = ring[1];
+    let pz = o.groundZ(plon, plat);
+    for (let i = 2; i < ring.length; i += 2) {
+      const lon = ring[i];
+      const lat = ring[i + 1];
+      const n = Math.max(1, Math.ceil(Math.hypot(lon - plon, lat - plat) / STEP));
+      const lon0 = plon;
+      const lat0 = plat;
+      for (let k = 1; k <= n; k++) {
+        const a: number = lon0 + ((lon - lon0) * k) / n;
+        const b: number = lat0 + ((lat - lat0) * k) / n;
+        const z = o.groundZ(a, b);
+        const p0 = o.at(plon, plat);
+        const p1 = o.at(a, b);
+        pos.push(p0.x, p0.y, pz + lift, p1.x, p1.y, z + lift);
+        plon = a;
+        plat = b;
+        pz = z;
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  return g;
+}
+
+export type BuiltLayers = {
+  group: THREE.Group;
+  /** the Câmara and its tower, for a callout */
+  landmark?: THREE.Mesh;
+  setColors(c: LayerColors): void;
+  dispose(): void;
+};
+
+export function buildLayers(l: Layers, o: BuildOpts): BuiltLayers {
+  const group = new THREE.Group();
+  const c = o.colors;
+  const waterMat = new THREE.MeshLambertMaterial({ color: c.water, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const shoreMat = new THREE.LineBasicMaterial({ color: c.shore });
+  const bldMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const lmMat = new THREE.MeshLambertMaterial({ color: c.landmark });
+  const edgeMat = new THREE.LineBasicMaterial({ color: c.edge, transparent: true, opacity: 0.55 });
+  const road = (op: number) => new THREE.LineBasicMaterial({ color: c.road, transparent: true, opacity: op });
+  const roadMats = { road1: road(0.35), road2: road(0.6), road3: road(0.9), bridge: road(1) };
+  const railMat = new THREE.LineBasicMaterial({ color: c.rail });
+  const mats: THREE.Material[] = [waterMat, shoreMat, bldMat, lmMat, edgeMat, railMat, ...Object.values(roadMats)];
+
+  if (l.layers.water) {
+    const w = new THREE.Mesh(waterMesh(l.layers.water, o), waterMat);
+    w.receiveShadow = !!o.shadows;
+    w.renderOrder = 1;
+    group.add(w);
+    const shore: number[] = [];
+    for (const ring of l.layers.water.rings) {
+      const pts = ringPoints(ring, o);
+      for (let k = 0; k + 1 < pts.length; k++) shore.push(pts[k].x, pts[k].y, LIFT, pts[k + 1].x, pts[k + 1].y, LIFT);
+    }
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute("position", new THREE.Float32BufferAttribute(shore, 3));
+    group.add(new THREE.LineSegments(sg, shoreMat));
+  }
+  for (const k of ["road1", "road2", "road3", "bridge"] as const) {
+    const layer = l.layers[k];
+    if (layer) group.add(new THREE.LineSegments(drapedLines(layer, o, k === "bridge" ? 0.012 : LIFT), roadMats[k]));
+  }
+  for (const k of ["rail", "light_rail", "tram"] as const) {
+    const layer = l.layers[k];
+    if (layer) group.add(new THREE.LineSegments(drapedLines(layer, o, LIFT * 2), railMat));
+  }
+  if (l.layers.building) {
+    const { g, e } = buildingGeometry(l.layers.building, o);
+    const m = new THREE.Mesh(g, bldMat);
+    m.castShadow = m.receiveShadow = !!o.shadows;
+    group.add(m, new THREE.LineSegments(e, edgeMat));
+  }
+  let landmark: THREE.Mesh | undefined;
+  if (l.layers.landmark) {
+    const { g } = buildingGeometry(l.layers.landmark, o);
+    g.deleteAttribute("color");
+    landmark = new THREE.Mesh(g, lmMat);
+    landmark.castShadow = landmark.receiveShadow = !!o.shadows;
+    landmark.position.z = 0.0008; // over its own outline in the building layer
+    group.add(landmark);
+  }
+  return {
+    group,
+    landmark,
+    setColors(n) {
+      waterMat.color.set(n.water);
+      shoreMat.color.set(n.shore);
+      lmMat.color.set(n.landmark);
+      edgeMat.color.set(n.edge);
+      railMat.color.set(n.rail);
+      for (const m of Object.values(roadMats)) m.color.set(n.road);
+    },
+    dispose() {
+      group.traverse((x) => (x as THREE.Mesh).geometry?.dispose());
+      for (const m of mats) m.dispose();
+    },
+  };
 }

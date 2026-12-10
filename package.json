@@ -13,7 +13,7 @@
     "verify:bundle": "node scripts/verify-bundle.mjs",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/atlas/*.test.ts"
+    "test": "node --test src/lib/atlas/*.test.ts src/lib/*.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.4",
