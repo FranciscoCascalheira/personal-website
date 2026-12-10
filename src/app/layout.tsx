@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/site";
 import { Visit } from "@/components/Visit";
+import { AtlasHost } from "@/components/AtlasHost";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -75,7 +76,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-screen antialiased">
-        {children}
+        <AtlasHost>{children}</AtlasHost>
         <Visit />
       </body>
     </html>

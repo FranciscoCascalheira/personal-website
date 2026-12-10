@@ -3,7 +3,8 @@
 import { LOCATOR, locatorXY } from "@/lib/atlas/locator";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { AtlasHandle, Readout } from "@/lib/atlas/scene";
+import type { Readout } from "@/lib/atlas/scene";
+import { useAtlas } from "@/components/AtlasHost";
 import { BARS } from "@/lib/atlas/stations";
 
 /** The stage the atlas stands on: the right half of the screen, fixed while
@@ -38,40 +39,29 @@ export function AtlasStage({
   // the canvas width, for the scale bar (ponytail: read once at the first frame, not on resize)
   const [hostW, setHostW] = useState(0);
 
+  const claim = useAtlas()?.claim;
+
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    const forced = q.get("atlas") === "on";
     if (q.get("atlas") === "off") {
       const b = wrap.current?.querySelector<HTMLElement>("[data-atlas-band]");
       if (b) b.style.display = "none";
       return;
     }
-    const wide = window.matchMedia("(min-width: 1024px)");
-    const fine = window.matchMedia("(pointer: fine)");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const slot = wide.matches
+    const wide = window.matchMedia("(min-width: 1024px)").matches;
+    const slot = wide
       ? null
       : (wrap.current?.querySelector<HTMLElement>("[data-atlas-slot]") ?? null);
     const bandEl = slot?.parentElement ?? null;
-    const target = wide.matches ? host.current : slot;
-    // any wide screen flies (a tablet in landscape too); only a fine pointer tilts
-    const flights = wide.matches;
+    const target = wide ? host.current : slot;
     const standDown = () => {
       if (bandEl) bandEl.style.display = "none";
     };
-    const probe = document.createElement("canvas");
-    if (!target || !(probe.getContext("webgl2") || probe.getContext("webgl")))
-      return standDown();
+    if (!target || !claim) return standDown();
     setBand(bandEl);
 
-    let atlas: AtlasHandle | undefined;
-    let cancelled = false;
-    let frame = 0;
-    let idle: number | undefined;
-    const sun = q.get("sun");
-
     const progressNow = () => {
-      if (!flights) return 0;
+      if (!wide) return 0;
       const panels = wrap.current?.querySelectorAll<HTMLElement>(
         "[data-atlas-station]",
       );
@@ -87,92 +77,20 @@ export function AtlasStage({
       }
       return c.length - 1;
     };
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        setOnCover(progressNow() < 0.5);
-        // reduced motion: no flight, the atlas cuts to the station in view
-        atlas?.setProgress(
-          reduced.matches ? Math.round(progressNow()) : progressNow(),
-        );
-      });
-    };
-    const onPointer = (e: PointerEvent) =>
-      atlas?.setPointer(
-        (e.clientX / window.innerWidth) * 2 - 1,
-        (e.clientY / window.innerHeight) * 2 - 1,
-      );
-
-    const start = async () => {
-      try {
-        const mod = await import("@/lib/atlas/mount");
-        if (cancelled || !target.isConnected) return;
-        atlas = await mod.mountAtlas(target, {
-          progress: reduced.matches ? Math.round(progressNow()) : progressNow(),
-          now: sun ? new Date(sun) : undefined,
-          // with no flights nothing moves after the first frame, so draw just that one
-          still: reduced.matches || !flights,
-          solo: !flights,
-          onReadout: setReadout,
-          onFirstFrame: () => {
-            setLive(true);
-            setHostW(target.clientWidth);
-            if (slot) slot.style.opacity = "1";
-          },
-          onSlow: () => {
-            if (forced || !flights) return;
-            atlas?.dispose();
-            atlas = undefined;
-            setLive(false);
-            standDown();
-          },
-        });
-        if (!atlas) standDown();
-        if (cancelled) atlas?.dispose();
-        else onScroll();
-      } catch (err) {
-        if (process.env.NODE_ENV !== "production")
-          console.warn("atlas failed to mount:", err);
-      }
-    };
-    if (typeof window.requestIdleCallback === "function")
-      idle = window.requestIdleCallback(start, { timeout: 1500 });
-    else idle = setTimeout(start, 400) as unknown as number;
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    // progress is read from the layout, and the layout moves without a scroll:
-    // the live atlas turns the plate's grid into tall panels, so a reload deep
-    // in the page would keep the progress read from the old layout
-    const relayout = new ResizeObserver(onScroll);
-    if (wrap.current) relayout.observe(wrap.current);
-    if (flights && fine.matches)
-      window.addEventListener("pointermove", onPointer, { passive: true });
-    // turning reduced motion on mid-visit stands the atlas down to the plate
-    const onMotion = () => {
-      if (reduced.matches && !forced) {
-        atlas?.dispose();
-        atlas = undefined;
-        setLive(false);
-        standDown();
-      }
-    };
-    reduced.addEventListener("change", onMotion);
-    return () => {
-      cancelled = true;
-      if (idle !== undefined) {
-        if (typeof window.cancelIdleCallback === "function")
-          window.cancelIdleCallback(idle);
-        clearTimeout(idle);
-      }
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      relayout.disconnect();
-      window.removeEventListener("pointermove", onPointer);
-      reduced.removeEventListener("change", onMotion);
-      atlas?.dispose();
-    };
-  }, []);
+    return claim(target, {
+      progress: () => {
+        const p = progressNow();
+        setOnCover(p < 0.5);
+        return p;
+      },
+      onReadout: setReadout,
+      onLive: (on) => {
+        setLive(on);
+        if (on) setHostW(target.clientWidth);
+        else standDown();
+      },
+    });
+  }, [claim]);
 
   return (
     <div
@@ -198,7 +116,9 @@ export function AtlasStage({
             {plate}
           </div>
         </div>
-        <div className="sticky top-0 h-screen">
+        {/* z-[2]: the readout stands over the atlas frame (AtlasHost, z-[1]) */}
+        <div className="sticky top-0 z-[2] h-screen">
+          {/* the slot the atlas is claimed into: the frame copies its rect and mask */}
           <div
             ref={host}
             className="absolute left-0 right-10 top-16 bottom-36"

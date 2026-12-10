@@ -70,7 +70,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
   const env = { ...opts, width: rect.width, height: rect.height, dpr: Math.min(window.devicePixelRatio || 1, 2), colors: colors() };
   const { onReadout, onFirstFrame, onSlow, ...data } = env;
 
-  let core: Pick<AtlasCore, "setProgress" | "setPointer" | "setSize" | "setVisible" | "dispose"> | undefined;
+  let core: Pick<AtlasCore, "setProgress" | "goto" | "setPointer" | "setSize" | "setVisible" | "dispose"> | undefined;
   let canvas = newCanvas();
   if (typeof canvas.transferControlToOffscreen === "function" && typeof Worker === "function") {
     const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
@@ -90,6 +90,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     if (ok) {
       core = {
         setProgress: (p) => worker.postMessage({ type: "progress", p }),
+        goto: (p) => worker.postMessage({ type: "goto", p }),
         setPointer: (x, y) => worker.postMessage({ type: "pointer", x, y }),
         setSize: (w, h) => worker.postMessage({ type: "size", w, h }),
         setVisible: (visible) => worker.postMessage({ type: "visibility", visible }),
@@ -117,13 +118,20 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     c.setSize(r.width, r.height);
   });
   ro.observe(host);
-  // a hidden tab draws nothing: the signatures' loop stops until it shows again
-  const onVisibility = () => c.setVisible(document.visibilityState === "visible");
+  // a hidden tab, or a page that does not want the atlas, draws nothing:
+  // the signatures' loop stops until it shows again
+  let wanted = true;
+  const onVisibility = () => c.setVisible(wanted && document.visibilityState === "visible");
   document.addEventListener("visibilitychange", onVisibility);
   onVisibility();
   return {
     setProgress: c.setProgress,
+    goto: c.goto,
     setPointer: c.setPointer,
+    setVisible(visible) {
+      wanted = visible;
+      onVisibility();
+    },
     dispose() {
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
@@ -132,6 +140,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
       for (const n of names) {
         n.el.remove();
         n.dot.remove();
+        n.leader.remove();
       }
     },
   };

@@ -33,7 +33,11 @@ export type Readout = {
 
 export type AtlasHandle = {
   setProgress(p: number): void;
+  /** fly to a station (a case page's fixed place), whatever the scroll says */
+  goto(p: number): void;
   setPointer(nx: number, ny: number): void;
+  /** no page wants the atlas, or the tab is hidden: no frames until it shows again */
+  setVisible(visible: boolean): void;
   dispose(): void;
 };
 
@@ -47,8 +51,6 @@ export type LabelState = { text: string; opacity: number; x: number; y: number; 
 /** The scene itself, with no DOM: it runs in a worker where the browser allows. */
 export type AtlasCore = AtlasHandle & {
   setSize(width: number, height: number): void;
-  /** the page is hidden: no frames until it shows again */
-  setVisible(visible: boolean): void;
 };
 
 export type Opts = {
@@ -769,6 +771,11 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       } else if (p !== (tween ? tween.to : progress)) {
         tween = { from: progress, to: p, start: performance.now() };
       } else return;
+      invalidate();
+    },
+    goto(p: number) {
+      if (opts.solo) return;
+      tween = { from: progress, to: p, start: performance.now() };
       invalidate();
     },
     setVisible(visible: boolean) {

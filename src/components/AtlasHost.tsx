@@ -1,0 +1,289 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import type { AtlasHandle, Readout } from "@/lib/atlas/scene";
+
+type ClaimOpts = {
+  /** the page's scroll progress, re-read on every scroll and relayout */
+  progress?: () => number;
+  /** a fixed station: the atlas flies there once */
+  station?: number;
+  onReadout?: (r: Readout) => void;
+  /** true once the atlas is on screen for this claim; false if it stood down */
+  onLive?: (live: boolean) => void;
+};
+type Claim = ClaimOpts & { slot: HTMLElement; pinned: boolean };
+type Ctx = { claim(slot: HTMLElement, o: ClaimOpts): () => void; live: boolean };
+
+const AtlasCtx = createContext<Ctx | null>(null);
+export const useAtlas = () => useContext(AtlasCtx);
+
+const HIDE_MS = 1000;
+const DISPOSE_MS = 30_000;
+
+/** Inside a fixed or sticky box the slot stands still on screen, so the frame
+ *  is fixed too; anywhere else it scrolls with the page, so the frame does. */
+const isPinned = (el: HTMLElement) => {
+  for (let e: HTMLElement | null = el; e; e = e.parentElement) {
+    const p = getComputedStyle(e).position;
+    if (p === "fixed" || p === "sticky") return true;
+  }
+  return false;
+};
+
+/** One atlas for the whole site, kept across client navigations. A page that
+ *  wants it claims it with a slot (an empty box in its layout); the canvas
+ *  lives in a single frame here that follows the slot's rect. The home claims
+ *  it with its scroll progress, a case page with a fixed station. The first
+ *  claim mounts it, after the page is idle and only where it can run (≥1024px
+ *  flies, smaller screens get the still Porto band, WebGL required). With no
+ *  claim for a second the frame hides and stops drawing; after 30 s it goes.
+ *  Hooks: ?atlas=on forces it past the slow-frame probe, ?sun=<ISO> fixes the
+ *  sun. Three.js and the scene are only ever imported dynamically from here. */
+export function AtlasHost({ children }: { children: ReactNode }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const atlas = useRef<AtlasHandle | undefined>(undefined);
+  const state = useRef<"idle" | "pending" | "ready" | "failed">("idle");
+  const current = useRef<Claim | null>(null);
+  const lastReadout = useRef<Readout | null>(null);
+  const timers = useRef<{ hide?: number; dispose?: number }>({});
+  const [live, setLive] = useState(false);
+  const liveRef = useRef(false);
+  const env = useRef<{ reduced: MediaQueryList; flights: boolean; forced: boolean } | null>(null);
+  const tick = useRef(0);
+  // bumped on every new mount and on teardown: a mount that outlived its turn drops itself
+  const gen = useRef({ n: 0 });
+
+  const follow = useCallback(() => {
+    const c = current.current;
+    const f = frame.current;
+    if (!c || !f) return;
+    const r = c.slot.getBoundingClientRect();
+    const dy = c.pinned ? 0 : window.scrollY;
+    const dx = c.pinned ? 0 : window.scrollX;
+    f.style.position = c.pinned ? "fixed" : "absolute";
+    f.style.left = `${r.left + dx}px`;
+    f.style.top = `${r.top + dy}px`;
+    f.style.width = `${r.width}px`;
+    f.style.height = `${r.height}px`;
+  }, []);
+
+  /** Read the claim's progress now and hand it to the atlas. */
+  const sync = useCallback(() => {
+    follow();
+    const c = current.current;
+    if (!c?.progress || !atlas.current || !env.current) return;
+    const p = c.progress();
+    // reduced motion: no flight, the atlas cuts to the station in view
+    atlas.current.setProgress(env.current.reduced.matches ? Math.round(p) : p);
+  }, [follow]);
+
+  const onScroll = useCallback(() => {
+    if (tick.current) return;
+    tick.current = requestAnimationFrame(() => {
+      tick.current = 0;
+      sync();
+    });
+  }, [sync]);
+
+  /** Arrive: a station claim flies there once; a progress claim reads the scroll. */
+  const arrive = useCallback(() => {
+    const c = current.current;
+    const a = atlas.current;
+    if (!c || !a || !env.current) return;
+    follow();
+    if (c.station != null) {
+      if (env.current.reduced.matches) a.setProgress(c.station);
+      else a.goto(c.station);
+    } else sync();
+  }, [follow, sync]);
+
+  const show = useCallback((on: boolean) => {
+    const f = frame.current;
+    if (f) f.style.visibility = on ? "visible" : "hidden";
+    atlas.current?.setVisible(on);
+  }, []);
+
+  const standDown = useCallback(() => {
+    atlas.current?.dispose();
+    atlas.current = undefined;
+    state.current = "failed";
+    liveRef.current = false;
+    setLive(false);
+    show(false);
+    current.current?.onLive?.(false);
+  }, [show]);
+
+  const mount = useCallback(() => {
+    if (state.current !== "idle") return;
+    const f = frame.current;
+    const c = current.current;
+    if (!f || !c) return;
+    const q = new URLSearchParams(window.location.search);
+    const forced = q.get("atlas") === "on";
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // any wide screen flies (a tablet in landscape too)
+    const flights = window.matchMedia("(min-width: 1024px)").matches;
+    env.current = { reduced, flights, forced };
+    const probe = document.createElement("canvas");
+    if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return standDown();
+    state.current = "pending";
+    const mine = ++gen.current.n;
+    const stale = () => state.current !== "pending" || gen.current.n !== mine;
+    const sun = q.get("sun");
+
+    const start = async () => {
+      try {
+        const mod = await import("@/lib/atlas/mount");
+        if (stale()) return;
+        follow();
+        const first = current.current?.progress?.() ?? current.current?.station ?? 0;
+        const a = await mod.mountAtlas(f, {
+          progress: reduced.matches ? Math.round(first) : first,
+          now: sun ? new Date(sun) : undefined,
+          // with no flights nothing moves after the first frame, so draw just that one
+          still: reduced.matches || !flights,
+          solo: !flights,
+          onReadout: (r) => {
+            if (gen.current.n !== mine) return;
+            lastReadout.current = r;
+            current.current?.onReadout?.(r);
+          },
+          onFirstFrame: () => {
+            if (gen.current.n !== mine) return;
+            liveRef.current = true;
+            setLive(true);
+            f.style.opacity = "1";
+            current.current?.onLive?.(true);
+          },
+          onSlow: () => {
+            if (forced || !flights || gen.current.n !== mine) return;
+            standDown();
+          },
+        });
+        if (stale()) return a?.dispose();
+        if (!a) return standDown();
+        atlas.current = a;
+        state.current = "ready";
+        // the layout may have moved while the atlas loaded, with no scroll to say so
+        if (current.current) arrive();
+        else show(false);
+      } catch (err) {
+        state.current = "failed";
+        if (process.env.NODE_ENV !== "production") console.warn("atlas failed to mount:", err);
+      }
+    };
+    if (typeof window.requestIdleCallback === "function")
+      window.requestIdleCallback(start, { timeout: 1500 });
+    else setTimeout(start, 400);
+  }, [arrive, follow, show, standDown]);
+
+  const claim = useCallback(
+    (slot: HTMLElement, o: ClaimOpts) => {
+      const c: Claim = { slot, pinned: isPinned(slot), ...o };
+      current.current = c;
+      clearTimeout(timers.current.hide);
+      clearTimeout(timers.current.dispose);
+      const f = frame.current;
+      if (f) {
+        // the slot says how the canvas is cut and how it fades in
+        const cs = getComputedStyle(slot);
+        f.style.maskImage = cs.maskImage;
+        f.style.transition = cs.transition;
+      }
+      follow();
+      if (state.current === "failed") o.onLive?.(false);
+      else {
+        show(true);
+        if (state.current === "idle") mount();
+        else if (state.current === "ready") arrive();
+      }
+      if (liveRef.current) {
+        o.onLive?.(true);
+        if (lastReadout.current) o.onReadout?.(lastReadout.current);
+      }
+      return () => {
+        if (current.current !== c) return;
+        current.current = null;
+        // the slot is leaving with its page: the frame hides at once, so no stale
+        // canvas stands over the next page; a claim within a second finds the
+        // atlas still drawing, otherwise it stops, but stays for a quick return
+        if (frame.current) frame.current.style.visibility = "hidden";
+        timers.current.hide = window.setTimeout(() => show(false), HIDE_MS);
+        timers.current.dispose = window.setTimeout(() => {
+          atlas.current?.dispose();
+          atlas.current = undefined;
+          if (state.current !== "failed") state.current = "idle";
+          liveRef.current = false;
+          setLive(false);
+          if (frame.current) frame.current.style.opacity = "0";
+        }, DISPOSE_MS);
+      };
+    },
+    [arrive, follow, mount, show],
+  );
+
+  useEffect(() => {
+    const fine = window.matchMedia("(pointer: fine)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onPointer = (e: PointerEvent) => {
+      if (!current.current || !env.current?.flights || !fine.matches) return;
+      atlas.current?.setPointer(
+        (e.clientX / window.innerWidth) * 2 - 1,
+        (e.clientY / window.innerHeight) * 2 - 1,
+      );
+    };
+    // turning reduced motion on mid-visit stands the atlas down to the plate
+    const onMotion = () => {
+      if (reduced.matches && !env.current?.forced && state.current !== "idle") standDown();
+    };
+    // progress is read from the layout, and the layout moves without a scroll
+    // (the live atlas turns the plate's grid into tall panels)
+    const relayout = new ResizeObserver(onScroll);
+    relayout.observe(document.documentElement);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    reduced.addEventListener("change", onMotion);
+    const t = timers.current;
+    const g = gen.current;
+    return () => {
+      relayout.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("pointermove", onPointer);
+      reduced.removeEventListener("change", onMotion);
+      cancelAnimationFrame(tick.current);
+      clearTimeout(t.hide);
+      clearTimeout(t.dispose);
+      atlas.current?.dispose();
+      atlas.current = undefined;
+      state.current = "idle";
+      g.n++;
+    };
+  }, [onScroll, standDown]);
+
+  const value = useMemo(() => ({ claim, live }), [claim, live]);
+  return (
+    <AtlasCtx.Provider value={value}>
+      {children}
+      {/* above the stage's night, below its readout (z-[2] there); the zone
+          gives the canvas its tokens, without the zone's background */}
+      <div
+        ref={frame}
+        aria-hidden
+        className="zone-night no-print pointer-events-none fixed left-0 top-0 z-[1]"
+        style={{ visibility: "hidden", opacity: 0, background: "transparent" }}
+      />
+    </AtlasCtx.Provider>
+  );
+}

@@ -30,6 +30,9 @@ self.onmessage = async (e: MessageEvent) => {
     case "pointer":
       core?.setPointer(m.x, m.y);
       break;
+    case "goto":
+      core?.goto(m.p);
+      break;
     case "visibility":
       core?.setVisible(m.visible);
       break;

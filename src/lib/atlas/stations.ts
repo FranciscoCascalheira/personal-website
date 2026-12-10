@@ -51,3 +51,6 @@ export const reliefStyle = {
 
 /** NOS Alive: the bars FR Eventos ran, all on the platform (the site cites 18). */
 export const BARS = 18;
+
+/** The station each case study stands at: its page claims the atlas there. */
+export const caseStation = { opportonities: 1, unispot: 2, "network-planner": 3, engineher: 4, keyblitz: 4 } as const;
