@@ -36,11 +36,11 @@ export function AuthorPlate() {
         )}
       </div>
       <figcaption className="mono-label mt-3 flex items-center justify-between gap-4 border-b border-border pb-3">
-        <span>Plate I · the author</span>
+        <span className="whitespace-nowrap">Plate I · the author</span>
         <button
           type="button"
           onClick={() => setShowPhoto((p) => !p)}
-          className="no-print accent-underline text-accent-text"
+          className="no-print accent-underline whitespace-nowrap text-accent-text"
         >
           {showPhoto ? "view engraving" : "view photograph"}
         </button>

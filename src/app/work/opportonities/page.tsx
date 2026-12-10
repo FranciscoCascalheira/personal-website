@@ -181,7 +181,7 @@ export default async function CaseStudyPage() {
                                 ↗
                               </span>
                             </a>
-                            <span className="mt-0.5 block font-mono text-[0.68rem] leading-relaxed text-text-faint">
+                            <span className="mt-0.5 block text-sm leading-relaxed text-text-muted">
                               {r.attests}
                             </span>
                           </li>

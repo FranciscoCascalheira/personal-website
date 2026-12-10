@@ -9,7 +9,7 @@ const born = [...influences].sort((a, b) => lifespan(a.dates).from - lifespan(b.
 
 const ACTS = [
   { at: 0, n: "I", title: "The cave", line: "Only shadows on a wall, passing in the order the figures were born." },
-  { at: 0.42, n: "II", title: "The fire", line: "Turn around: the figures themselves, in the light that cast them." },
+  { at: 0.38, n: "II", title: "The fire", line: "Turn around: the figures themselves, in the light that cast them." },
   { at: 0.74, n: "III", title: "The machine", line: "A tape of symbols, read one cell at a time." },
 ];
 
@@ -24,6 +24,13 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
   const [on, setOn] = useState(false);
   const [act, setAct] = useState(0);
   const [reading, setReading] = useState<string | null>(null);
+  const strip = useRef<HTMLElement>(null);
+  // the strip follows the tape head: the figure being read stays in view
+  useEffect(() => {
+    const nav = strip.current;
+    const el = reading ? nav?.querySelector<HTMLElement>(`[data-id="${reading}"]`) : null;
+    if (nav && el) nav.scrollTo({ left: el.offsetLeft - nav.clientWidth / 2 + el.offsetWidth / 2, behavior: "smooth" });
+  }, [reading]);
   const [open, setOpenState] = useState<string | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const setOpen = (id: string | null) => {
@@ -106,7 +113,6 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className={on ? "hidden print:block" : ""}>{children}</div>
       {on && (
         <div ref={track} className="no-print relative -mx-5 sm:-mx-10" style={{ height: "640vh" }}>
           <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
@@ -137,12 +143,16 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
                 <span className="mono-label ml-3">{now.dates}</span>
               </button>
             )}
-            <nav aria-label="Every figure, in the order they were born" className="absolute inset-x-10 bottom-6 flex gap-1 overflow-x-auto pb-1">
+            <nav ref={strip} aria-label="Every figure, in the order they were born" className="absolute inset-x-10 bottom-6 flex gap-1 overflow-x-auto pb-1">
               {born.map((f) => (
                 <button
                   key={f.id}
                   onClick={() => setOpen(f.id)}
-                  className="mono-label inline-flex min-h-8 shrink-0 items-center bg-bg-elevated/90 px-2 hover:text-text"
+                  data-id={f.id}
+                  aria-current={f.id === reading ? "true" : undefined}
+                  className={`mono-label inline-flex min-h-8 shrink-0 items-center px-2 hover:text-text ${
+                    f.id === reading ? "bg-accent text-bg" : "bg-bg-elevated/90"
+                  }`}
                 >
                   {f.name.split(" ").slice(-1)[0]}
                 </button>
@@ -178,6 +188,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
+      {children}
     </>
   );
 }

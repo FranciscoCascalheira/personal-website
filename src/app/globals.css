@@ -332,6 +332,9 @@ html.js .reveal[data-revealed="true"] {
 .line-mask {
   display: block;
   overflow: hidden;
+  /* room for descenders (the p of opPORTOnities) inside the clip */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
 }
 .line-inner {
   display: block;

@@ -161,7 +161,12 @@ export async function createInfluences(
   scene.add(head);
 
   // Plato's marble, plain lit stone, by the fire he wrote about
-  const stone = new THREE.MeshStandardMaterial({ color: "#7d776d", emissive: "#3a3732", roughness: 0.9, metalness: 0 });
+  const stone = new THREE.MeshStandardMaterial({ color: "#a39d92", roughness: 0.8, metalness: 0 });
+  // a cool museum light on the marble once the view has turned; cards are
+  // unlit (MeshBasic), so it touches only the stone and the cave wall
+  const museum = new THREE.DirectionalLight("#e8eef2", 0);
+  museum.position.set(-6, 9, -10);
+  scene.add(museum);
   const bust = new THREE.Group();
   new GLTFLoader()
     .loadAsync("/busts/plato-r1.glb")
@@ -182,9 +187,10 @@ export async function createInfluences(
     })
     .catch(() => {}); // the cards stand without it
   // beside the wall of figures, on the reader's left once the view has turned
-  bust.position.set(9.4, 1.6, 13);
+  bust.position.set(8.2, 1.6, 13);
   bust.rotation.y = Math.PI;
   scene.add(bust);
+  museum.target = bust;
 
   // ---- staging by progress ----
   let progress = 0;
@@ -202,7 +208,7 @@ export async function createInfluences(
     const col = i % COLS;
     const row = Math.floor(i / COLS);
     const c = col - (COLS - 1) / 2;
-    return new THREE.Vector3(-c * 1.85, 5.6 - row * 2.05, 13 + Math.abs(c) * 0.22);
+    return new THREE.Vector3(-c * 1.85 - 1.2, 5.6 - row * 2.05, 13 + Math.abs(c) * 0.22);
   };
   const homes = figs.map((_, i) => formation(i));
 
@@ -237,6 +243,7 @@ export async function createInfluences(
     head.position.set((n / 2 - hi) * CELL, -2.2, 6.15);
     head.visible = tape > 0.6;
     bust.visible = turn > 0.3 && tape < 0.5;
+    museum.intensity = 2.6 * turn * (1 - tape);
     cells.visible = tape > 0.9;
     // camera: facing the wall, turned to the fire, then along the tape with its head
     // the view swings round on the spot (yaw), so mid-turn it sweeps across the procession

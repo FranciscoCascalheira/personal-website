@@ -157,7 +157,7 @@ function ExhibitIndex({ items }: { items: Project[] }) {
               </p>
             ) : null}
           </div>
-          <span className="mono-label sm:text-right">
+          <span className="mono-label whitespace-nowrap sm:text-right">
             {p.year} · {p.status}
           </span>
         </Reveal>
@@ -201,7 +201,8 @@ function Fig0Figure() {
                 </div>
                 <figcaption className="mt-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-t border-border pt-3">
                   <span className="measure text-sm leading-relaxed text-text-muted">
-                    fig. 0. The matching network over the seven freguesias (civil
+                    <span className="mono-label mr-3">fig. 0</span>
+                    The matching network over the seven freguesias (civil
                     parishes) of Porto, engraved from the official administrative charts.
                     The amber line is an accepted application, the door the
                     platform exists to open.

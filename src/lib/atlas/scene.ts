@@ -514,6 +514,11 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     // the plan belongs to Algés: it is only legible from near the ground
     sheet.visible = view.w < 12 && current.id === "alges";
     syncLayers();
+    // the city layers and the Tagus plane read only at street scale; pulled
+    // out between stations they were stray lines over an empty plate
+    const close = view.w < 15;
+    for (const b of builtLayers.values()) if (b !== "loading") b.group.visible = close;
+    seaMat.visible = close;
     if (sheet.userData.stems) sheet.userData.stems.visible = sheet.visible;
   };
 

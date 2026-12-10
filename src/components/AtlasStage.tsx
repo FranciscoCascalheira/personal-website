@@ -269,7 +269,7 @@ function AtlasReadout({
   const sun =
     r.sun.altitude > 0
       ? `sun ${r.sun.altitude.toFixed(0)}° high, bearing ${r.sun.azimuth.toFixed(0)}°, at ${time} UTC`
-      : `sun below the horizon at ${time} UTC; lit from the north-west`;
+      : `sun below the horizon at ${time} UTC; lit from the north‑west`;
   if (compact)
     return (
       <p className="mono-label absolute inset-x-0 -bottom-1 flex translate-y-full flex-wrap gap-x-3 gap-y-1">
