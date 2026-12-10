@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // a project's name in "Where the work happened" becomes its case study's title
+  experimental: { viewTransition: true },
   async headers() {
     return [
       {

@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { projects } from "@/lib/data";
 import { Container } from "./Section";
@@ -89,7 +90,9 @@ export function Journey() {
                         <h3 className="font-serif text-[clamp(1.8rem,2.6vw,2.6rem)] leading-[1.05] text-text">
                           {w.href ? (
                             <Link href={w.href} className="link-quiet">
-                              {w.name}
+                              <ViewTransition name={`case-${w.href.split("/").pop()}`}>
+                                <span className="inline-block">{w.name}</span>
+                              </ViewTransition>
                             </Link>
                           ) : (
                             w.name

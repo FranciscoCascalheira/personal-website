@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -93,9 +94,11 @@ export default function KeyBlitzCaseStudyPage() {
                 <p className="stamp">{caseMeta.status}</p>
               </div>
               <h1 className="line-mask mt-10">
-                <span className="line-inner display text-[clamp(3rem,9vw,8.5rem)]">
-                  {caseMeta.title}
-                </span>
+                <ViewTransition name="case-keyblitz">
+                  <span className="line-inner display text-[clamp(3rem,9vw,8.5rem)]">
+                    {caseMeta.title}
+                  </span>
+                </ViewTransition>
               </h1>
               <p className="mt-6 max-w-2xl font-serif text-2xl italic leading-snug text-text sm:text-3xl">
                 {abstract.claim}

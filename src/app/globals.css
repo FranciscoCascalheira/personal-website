@@ -637,3 +637,17 @@ html.js .reveal[data-revealed="true"] .plate-fade {
 .link-quiet:hover {
   color: var(--text);
 }
+
+/* a project's name travels from the places list to its case study's title,
+   on the house curve; reduced motion gets a plain navigation */
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: var(--ease-press);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
