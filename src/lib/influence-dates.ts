@@ -17,3 +17,7 @@ export function lifespan(dates: string): { from: number; to: number | null } {
   const to = Number(m[3]) * (bothBC ? -1 : 1);
   return { from, to };
 }
+
+/** Any list of dated figures, oldest first. */
+export const byBirth = <T extends { dates: string }>(list: readonly T[]): T[] =>
+  [...list].sort((a, b) => lifespan(a.dates).from - lifespan(b.dates).from);

@@ -2,14 +2,14 @@
 
 import { useMemo, useRef, useState } from "react";
 import { influences, clusters } from "@/lib/influences";
-import { lifespan } from "@/lib/influence-dates";
+import { byBirth as oldestFirst, lifespan } from "@/lib/influence-dates";
 import { PortraitPlate } from "./PortraitPlate";
 
 const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
 const century = (from: number) => (from < 0 ? `${ord(Math.ceil(-from / 100))} c. BC` : `${ord(Math.ceil(from / 100))} c.`);
 
 /** Every figure in the order they were born, one row per century. */
-const byBirth = [...influences].sort((a, b) => lifespan(a.dates).from - lifespan(b.dates).from);
+const byBirth = oldestFirst(influences);
 const rows = byBirth.reduce<{ label: string; ids: string[] }[]>((acc, f) => {
   const label = century(lifespan(f.dates).from);
   const last = acc.at(-1);

@@ -69,6 +69,12 @@
   --atlas-ambient: #7a6650;
   /* the cave wall in the appendix, lit by the scene's fire */
   --cave-wall: #3a2d1f;
+  /* the scene's lights: the fire, the cave's sky fill, Plato's stone and the
+     cool light the stone gets once the view has turned */
+  --cave-fire: #ffb35c;
+  --cave-sky: #fff4de;
+  --cave-stone: #a39d92;
+  --cave-museum: #e8eef2;
 }
 
 /* Map the semantic variables onto Tailwind's color/font system. `inline`

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { influences, type Influence } from "./influences.ts";
-import { lifespan } from "./influence-dates.ts";
+import { byBirth } from "./influence-dates.ts";
 
 /** The influences as Plato's cave and Turing's machine, driven by one number.
  *
@@ -15,7 +15,7 @@ import { lifespan } from "./influence-dates.ts";
  *  Every card is a real engraving from /portraits, every position a real year.
  *  Main thread, mounted only near the section, drawn only when something moved. */
 
-export type Pal = { bg: string; ink: string; accent: string; paper: string; wall: string };
+export type Pal = { bg: string; ink: string; accent: string; paper: string; wall: string; fire: string; sky: string; stone: string; museum: string };
 
 export type InfluencesHandle = {
   setSize(w: number, h: number): void;
@@ -43,7 +43,7 @@ export function readingAt(p: number, n: number): number | null {
 
 /** The figures in the order they were born. */
 export const inOrder = () =>
-  [...influences].map((f) => ({ f, from: lifespan(f.dates).from })).sort((a, b) => a.from - b.from);
+  byBirth(influences).map((f) => ({ f }));
 
 function cardTexture(f: Influence, img: HTMLImageElement | null, pal: Pal, serif: string, mono: string) {
   const W = 512;
@@ -107,7 +107,7 @@ export async function createInfluences(
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(pal.bg, 18, 60);
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
-  scene.add(new THREE.HemisphereLight("#fff4de", pal.bg, 0.6));
+  scene.add(new THREE.HemisphereLight(pal.sky, pal.bg, 0.6));
 
   const loadImg = (id: string) =>
     new Promise<HTMLImageElement | null>((res) => {
@@ -131,7 +131,7 @@ export async function createInfluences(
   });
 
   // the cave: the wall, the fire, and each card's shadow on the wall
-  const fire = new THREE.PointLight("#ffb35c", 260, 40, 1.2);
+  const fire = new THREE.PointLight(pal.fire, 260, 40, 1.2);
   scene.add(fire);
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(80, 30), new THREE.MeshLambertMaterial({ color: pal.wall }));
   wall.position.set(0, 6, -14);
@@ -161,10 +161,10 @@ export async function createInfluences(
   scene.add(head);
 
   // Plato's marble, plain lit stone, by the fire he wrote about
-  const stone = new THREE.MeshStandardMaterial({ color: "#a39d92", roughness: 0.8, metalness: 0 });
+  const stone = new THREE.MeshStandardMaterial({ color: pal.stone, roughness: 0.8, metalness: 0 });
   // a cool museum light on the marble once the view has turned; cards are
   // unlit (MeshBasic), so it touches only the stone and the cave wall
-  const museum = new THREE.DirectionalLight("#e8eef2", 0);
+  const museum = new THREE.DirectionalLight(pal.museum, 0);
   museum.position.set(-6, 9, -10);
   scene.add(museum);
   const bust = new THREE.Group();
@@ -172,6 +172,7 @@ export async function createInfluences(
     .loadAsync("/busts/plato-r1.glb")
     .then((gltf) => {
       const obj = gltf.scene;
+      if (disposed) return void obj.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
       obj.traverse((o) => {
         if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = stone;
       });
@@ -265,8 +266,9 @@ export async function createInfluences(
   };
 
   let raf = 0;
+  let disposed = false;
   function render() {
-    if (raf) return;
+    if (raf || disposed) return;
     raf = requestAnimationFrame(() => {
       raf = 0;
       stage();
@@ -294,6 +296,7 @@ export async function createInfluences(
       return hit?.object.userData.id;
     },
     dispose() {
+      disposed = true;
       cancelAnimationFrame(raf);
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
@@ -303,6 +306,7 @@ export async function createInfluences(
         mat?.dispose?.();
       });
       renderer.dispose();
+      renderer.forceContextLoss(); // the observer can mount it again; free the context now
     },
   };
 }

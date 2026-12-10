@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { influences } from "@/lib/influences";
-import { lifespan } from "@/lib/influence-dates";
+import { byBirth } from "@/lib/influence-dates";
 import type { InfluencesHandle } from "@/lib/influences-scene";
 
-const born = [...influences].sort((a, b) => lifespan(a.dates).from - lifespan(b.dates).from);
+const born = byBirth(influences);
 
 const ACTS = [
   { at: 0, n: "I", title: "The cave", line: "Only shadows on a wall, passing in the order the figures were born." },
@@ -63,7 +63,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
     const zone = track.current!;
     const css = getComputedStyle(zone);
     const tok = (n: string) => css.getPropertyValue(n).trim();
-    const pal = { bg: tok("--bg"), ink: tok("--text"), accent: tok("--accent"), paper: tok("--text"), wall: tok("--cave-wall") };
+    const pal = { bg: tok("--bg"), ink: tok("--text"), accent: tok("--accent"), paper: tok("--text"), wall: tok("--cave-wall"), fire: tok("--cave-fire"), sky: tok("--cave-sky"), stone: tok("--cave-stone"), museum: tok("--cave-museum") };
     const fontOf = (sel: string) => getComputedStyle(document.querySelector(sel) ?? document.body).fontFamily;
     const fonts = { serif: fontOf(".font-serif"), mono: fontOf(".font-mono") };
     const progress = () => {
@@ -84,7 +84,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
       api.current = a;
       onResize();
       onScroll();
-    });
+    }).catch(() => setOn(false)); // chunk or WebGL failure: the static map stands alone
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     return () => {
@@ -118,6 +118,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
           <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
             <canvas
               ref={canvas}
+              inert={!!open}
               aria-hidden
               className="block size-full cursor-pointer"
               onClick={(e) => {
@@ -135,6 +136,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
             </div>
             {now && (
               <button
+                inert={!!open}
                 onClick={() => setOpen(now.id)}
                 className="absolute bottom-24 left-1/2 -translate-x-1/2 bg-bg/85 px-4 py-2 text-left"
               >
@@ -143,7 +145,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
                 <span className="mono-label ml-3">{now.dates}</span>
               </button>
             )}
-            <nav ref={strip} aria-label="Every figure, in the order they were born" className="absolute inset-x-10 bottom-6 flex gap-1 overflow-x-auto pb-1">
+            <nav ref={strip} inert={!!open} aria-label="Every figure, in the order they were born" className="absolute inset-x-10 bottom-6 flex gap-1 overflow-x-auto pb-1">
               {born.map((f) => (
                 <button
                   key={f.id}
