@@ -149,7 +149,7 @@ export function Fig0Plate() {
           style={{ "--plate-delay": "450ms" } as React.CSSProperties}
         >
           <text
-            fontSize="12"
+            fontSize="13"
             letterSpacing="0.3em"
             fill={inkFaint}
             fontStyle="italic"
@@ -161,18 +161,18 @@ export function Fig0Plate() {
           >
             OCEANO ATLÂNTICO
           </text>
-          <text dy="-6" fontSize="11" letterSpacing="0.28em" fill={inkFaint} fontStyle="italic" className="font-serif">
+          <text dy="-6" fontSize="13" letterSpacing="0.28em" fill={inkFaint} fontStyle="italic" className="font-serif">
             <textPath href="#plate-river" startOffset="31%">
               RIO DOURO
             </textPath>
           </text>
-          <text x="128" y="46" fontSize="7.5" letterSpacing="0.22em" fill={inkFaint} opacity="0.75" className="font-mono">
+          <text x="128" y="46" fontSize="13" letterSpacing="0.22em" fill={inkFaint} opacity="0.75" className="font-mono">
             MATOSINHOS
           </text>
-          <text x="912" y="120" fontSize="7.5" letterSpacing="0.22em" fill={inkFaint} opacity="0.75" className="font-mono" textAnchor="end">
+          <text x="912" y="120" fontSize="13" letterSpacing="0.22em" fill={inkFaint} opacity="0.75" className="font-mono" textAnchor="end">
             GONDOMAR
           </text>
-          <text x="620" y="520" fontSize="7.5" letterSpacing="0.22em" fill={inkFaint} opacity="0.75" className="font-mono">
+          <text x="620" y="520" fontSize="13" letterSpacing="0.22em" fill={inkFaint} opacity="0.75" className="font-mono">
             VILA NOVA DE GAIA
           </text>
         </g>
@@ -181,7 +181,7 @@ export function Fig0Plate() {
         <g
           className="plate-fade plate-micro"
           style={{ "--plate-delay": "450ms" } as React.CSSProperties}
-          fontSize="8.5"
+          fontSize="13"
           letterSpacing="0.16em"
           fill={inkFaint}
         >
@@ -256,10 +256,10 @@ export function Fig0Plate() {
             strokeDasharray="3 4"
           />
           <circle cx={feup.x} cy={feup.y} r="2.8" fill="none" stroke="var(--text)" strokeWidth="0.9" />
-          <text x={feup.x + 8} y={feup.y + 3} fontSize="7" letterSpacing="0.18em" fill={inkFaint} className="font-mono plate-micro">
+          <text x={feup.x + 8} y={feup.y + 3} fontSize="13" letterSpacing="0.18em" fill={inkFaint} className="font-mono plate-micro">
             FEUP
           </text>
-          <text dy="-4.5" fontSize="6.8" letterSpacing="0.2em" fill={inkFaint} className="plate-micro font-mono">
+          <text dy="-4.5" fontSize="13" letterSpacing="0.2em" fill={inkFaint} className="plate-micro font-mono">
             <textPath href="#plate-trace" startOffset="16%">
               PROENÇA-A-NOVA → PORTO · 2024
             </textPath>
@@ -292,17 +292,17 @@ export function Fig0Plate() {
             op<tspan fontStyle="italic" fill="var(--accent-text)">PORTO</tspan>nities
           </text>
           <g className="plate-micro">
-            <text x="42" y="426" fontSize="7" letterSpacing="0.2em" fill={inkFaint} className="font-mono">
+            <text x="42" y="426" fontSize="13" letterSpacing="0.2em" fill={inkFaint} className="font-mono">
               PUBLIC RECORD — FIG. 0
             </text>
-            <text x="42" y="472" fontSize="7" letterSpacing="0.18em" fill={inkFaint} className="font-mono">
+            <text x="42" y="472" fontSize="13" letterSpacing="0.18em" fill={inkFaint} className="font-mono">
               THE SYSTEM OVER THE CITY IT SERVES
             </text>
             <line x1="42" y1="482" x2="248" y2="482" stroke="var(--border-strong)" strokeWidth="0.6" />
-            <text x="42" y="496" fontSize="6.6" letterSpacing="0.14em" fill={inkFaint} className="font-mono">
+            <text x="42" y="496" fontSize="13" letterSpacing="0.14em" fill={inkFaint} className="font-mono">
               CÂMARA MUNICIPAL DO PORTO · 5.ª EDIÇÃO
             </text>
-            <text x="42" y="507" fontSize="6.6" letterSpacing="0.14em" fill={inkFaint} className="font-mono">
+            <text x="42" y="507" fontSize="13" letterSpacing="0.14em" fill={inkFaint} className="font-mono">
               12 MODELS · 294 COMMITS · AGES 18–21
             </text>
             {/* scale bar — true to the projection */}
@@ -312,7 +312,7 @@ export function Fig0Plate() {
               <line x1={42 + KM} y1="515.5" x2={42 + KM} y2="520.5" />
               <line x1={42 + 2 * KM} y1="514.5" x2={42 + 2 * KM} y2="521.5" />
             </g>
-            <text x={44 + 2 * KM} y="521" fontSize="6.4" letterSpacing="0.12em" fill={inkFaint} className="font-mono">
+            <text x={44 + 2 * KM} y="521" fontSize="13" letterSpacing="0.12em" fill={inkFaint} className="font-mono">
               0 — 1 — 2 KM
             </text>
           </g>
@@ -327,7 +327,7 @@ export function Fig0Plate() {
         >
           <line x1="36" y1="66" x2="36" y2="40" strokeWidth="0.8" />
           <path d="M36 36l-3.2 7 3.2-2.2 3.2 2.2z" fill="var(--text)" stroke="none" />
-          <text x="43" y="45" fontSize="7.5" letterSpacing="0.1em" fill={inkFaint} className="font-mono plate-micro" stroke="none">
+          <text x="43" y="45" fontSize="13" letterSpacing="0.1em" fill={inkFaint} className="font-mono plate-micro" stroke="none">
             N
           </text>
         </g>
@@ -342,7 +342,7 @@ export function Fig0Plate() {
             paintOrder: "stroke",
           } as React.CSSProperties
         }
-        fontSize="6.8"
+        fontSize="13"
         letterSpacing="0.18em"
         fill={inkFaint}
         stroke="var(--bg)"

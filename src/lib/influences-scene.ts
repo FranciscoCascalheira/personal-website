@@ -243,7 +243,10 @@ export async function createInfluences(
     }
     const idx = readingAt(p, n);
     const hi = idx ?? Math.min(n - 1, Math.max(0, Math.floor(smooth(0.82, 1, p) * n)));
-    head.position.set((n / 2 - hi) * CELL, -2.2, 6.15);
+    // the frame glides cell to cell and rests centred on the cell it reads
+    const c = idx === null ? hi : Math.min(n - 1, smooth(ACT_TAPE[1], 1, p) * n);
+    const slide = Math.floor(c) + smooth(0.6, 1, c - Math.floor(c));
+    head.position.set((n / 2 - Math.min(n - 1, slide)) * CELL, -2.2, 6.15);
     head.visible = tape > 0.6;
     if (tape > 0.6 && !sharp) {
       sharp = true;

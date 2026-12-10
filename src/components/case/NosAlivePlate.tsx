@@ -78,7 +78,7 @@ export function NosAlivePlate({ n = 0 }: { n?: number }) {
             <text
               x={330}
               y={104}
-              className="plate-micro plate-fade fill-text-faint font-mono text-[9px] uppercase tracking-[0.14em]"
+              className="plate-micro plate-fade fill-text-faint font-mono text-[15px] uppercase tracking-[0.03em]"
             >
               av. dr. alfredo magalhães ramalho
             </text>
@@ -100,7 +100,7 @@ export function NosAlivePlate({ n = 0 }: { n?: number }) {
             <text
               x={620}
               y={598}
-              className="plate-micro plate-fade fill-text-faint font-mono text-[9px] uppercase tracking-[0.18em]"
+              className="plate-micro plate-fade fill-text-faint font-mono text-[15px] uppercase tracking-[0.03em]"
             >
               passeio marítimo de algés · rio tejo
             </text>
@@ -125,7 +125,7 @@ export function NosAlivePlate({ n = 0 }: { n?: number }) {
                   x={s.x + s.w / 2}
                   y={s.y + s.h / 2 + 3}
                   textAnchor="middle"
-                  className="plate-micro fill-text font-mono text-[9px] uppercase tracking-[0.1em]"
+                  className="plate-micro fill-text font-mono text-[15px] uppercase tracking-[0.03em]"
                 >
                   {s.label}
                 </text>
@@ -149,7 +149,7 @@ export function NosAlivePlate({ n = 0 }: { n?: number }) {
                 x={opsContainer.x + opsContainer.w / 2}
                 y={opsContainer.y - 5}
                 textAnchor="middle"
-                className="plate-micro fill-accent-text font-mono text-[8px] uppercase tracking-[0.14em]"
+                className="plate-micro fill-accent-text font-mono text-[15px] uppercase tracking-[0.03em]"
               >
                 ops
               </text>
@@ -179,7 +179,7 @@ export function NosAlivePlate({ n = 0 }: { n?: number }) {
                       x={n.x}
                       y={n.y - 12}
                       textAnchor="middle"
-                      className="plate-micro fill-text-faint font-mono text-[10px]"
+                      className="plate-micro fill-text-faint font-mono text-[15px]"
                     >
                       {n.label}
                     </text>
@@ -224,7 +224,7 @@ export function NosAlivePlate({ n = 0 }: { n?: number }) {
                     x={n.x}
                     y={n.y - 12}
                     textAnchor="middle"
-                    className={`plate-fade plate-micro font-mono text-[10px] ${
+                    className={`plate-fade plate-micro font-mono text-[15px] ${
                       n.kind === "stand" ? "fill-accent-text" : "fill-text"
                     }`}
                     style={{ "--plate-delay": "440ms" } as React.CSSProperties}
@@ -245,14 +245,14 @@ export function NosAlivePlate({ n = 0 }: { n?: number }) {
               <text
                 x={56}
                 y={566}
-                className="plate-micro fill-text-faint font-mono text-[9px] uppercase tracking-[0.14em]"
+                className="plate-micro fill-text-faint font-mono text-[15px] uppercase tracking-[0.03em]"
               >
                 38.70° N · 9.23° W · algés · 9–11 jul
               </text>
               <text
                 x={56}
                 y={580}
-                className="plate-micro fill-text-muted font-mono text-[9px] uppercase tracking-[0.14em]"
+                className="plate-micro fill-text-muted font-mono text-[15px] uppercase tracking-[0.03em]"
               >
                 18 bars · 209 staff · FR eventos
               </text>
@@ -264,7 +264,7 @@ export function NosAlivePlate({ n = 0 }: { n?: number }) {
               style={{ "--plate-delay": "620ms" } as React.CSSProperties}
             >
               <circle cx={628} cy={540} r={5} className="fill-bg stroke-accent" strokeWidth={1.5} />
-              <text x={640} y={543} className="fill-text-muted font-mono text-[9px]">
+              <text x={640} y={543} className="fill-text-muted font-mono text-[15px]">
                 in the platform
               </text>
               <circle
@@ -275,7 +275,7 @@ export function NosAlivePlate({ n = 0 }: { n?: number }) {
                 strokeWidth={1}
                 strokeDasharray="2 2"
               />
-              <text x={640} y={561} className="fill-text-faint font-mono text-[9px]">
+              <text x={640} y={561} className="fill-text-faint font-mono text-[15px]">
                 other operators
               </text>
             </g>

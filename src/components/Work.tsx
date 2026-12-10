@@ -79,7 +79,7 @@ function SecondaryCase({
 }) {
   return (
     <Reveal>
-      <article className="grid grid-cols-[minmax(0,1fr)] gap-y-10 border-t-2 border-border-strong pt-8 lg:grid-cols-12 lg:gap-x-12">
+      <article className="grid grid-cols-[minmax(0,1fr)] gap-y-10 [&_figure]:border-t-0 border-t-2 border-border-strong pt-8 lg:grid-cols-12 lg:gap-x-12">
         <Link
           href={project.caseStudyHref ?? "#"}
           className={`group block lg:col-span-5 ${flip ? "lg:order-2" : ""}`}

@@ -1,4 +1,5 @@
 import { ViewTransition } from "react";
+import { CaseBar } from "@/components/case/CaseBar";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -71,7 +72,7 @@ const contents = [
 export default function KeyBlitzCaseStudyPage() {
   return (
     <>
-      <header className="zone-night no-print fixed inset-x-0 top-0 z-40 border-b border-border bg-bg">
+      <CaseBar>
         <Container className="flex h-14 items-center justify-between">
           <Link href="/" className="link-quiet font-mono text-xs">
             ← Francisco Cascalheira
@@ -80,7 +81,7 @@ export default function KeyBlitzCaseStudyPage() {
             <span className="mono-label hidden sm:block">{caseMeta.docId}</span>
           </div>
         </Container>
-      </header>
+      </CaseBar>
 
       <main className="pt-14">
         {/* document title block */}

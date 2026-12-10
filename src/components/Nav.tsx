@@ -3,19 +3,18 @@
 import { useEffect, useState } from "react";
 import { nav, site } from "@/lib/site";
 import { CommandPalette } from "./CommandPalette";
+import { useZoneUnder } from "./useZoneUnder";
 
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   // the bar takes the ground it sits on: night over the cover and the appendix
-  const [night, setNight] = useState(true);
+  const night = useZoneUnder(72);
   const [isMac, setIsMac] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
-      const under = document.elementFromPoint(8, 72);
-      setNight(!!under?.closest(".zone-night"));
     };
     const kick = setTimeout(() => {
       onScroll();
