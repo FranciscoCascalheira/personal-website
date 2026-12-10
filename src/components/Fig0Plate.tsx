@@ -277,8 +277,8 @@ export function Fig0Plate() {
               so the full box read two-thirds empty — the tight frame hugs the
               wordmark (baseline y=454) instead. */}
           <g className="cartouche-frame-wide">
-            <rect x="26" y="402" width="238" height="128" fill="var(--bg)" stroke="var(--border-strong)" strokeWidth="1" />
-            <rect x="30" y="406" width="230" height="120" fill="none" stroke="var(--border)" strokeWidth="0.5" />
+            <rect x="26" y="402" width="338" height="134" fill="var(--bg)" stroke="var(--border-strong)" strokeWidth="1" />
+            <rect x="30" y="406" width="330" height="126" fill="none" stroke="var(--border)" strokeWidth="0.5" />
           </g>
           <g className="cartouche-frame-tight">
             <rect x="26" y="430" width="238" height="48" fill="var(--bg)" stroke="var(--border-strong)" strokeWidth="1" />
@@ -292,27 +292,27 @@ export function Fig0Plate() {
             op<tspan fontStyle="italic" fill="var(--accent-text)">PORTO</tspan>nities
           </text>
           <g className="plate-micro">
-            <text x="42" y="426" fontSize="13" letterSpacing="0.2em" fill={inkFaint} className="font-mono">
+            <text x="42" y="426" fontSize="13" letterSpacing="0.06em" fill={inkFaint} className="font-mono">
               PUBLIC RECORD — FIG. 0
             </text>
-            <text x="42" y="472" fontSize="13" letterSpacing="0.18em" fill={inkFaint} className="font-mono">
+            <text x="42" y="472" fontSize="13" letterSpacing="0.02em" fill={inkFaint} className="font-mono">
               THE SYSTEM OVER THE CITY IT SERVES
             </text>
-            <line x1="42" y1="482" x2="248" y2="482" stroke="var(--border-strong)" strokeWidth="0.6" />
-            <text x="42" y="496" fontSize="13" letterSpacing="0.14em" fill={inkFaint} className="font-mono">
+            <line x1="42" y1="482" x2="348" y2="482" stroke="var(--border-strong)" strokeWidth="0.6" />
+            <text x="42" y="498" fontSize="13" letterSpacing="0.02em" fill={inkFaint} className="font-mono">
               CÂMARA MUNICIPAL DO PORTO · 5.ª EDIÇÃO
             </text>
-            <text x="42" y="507" fontSize="13" letterSpacing="0.14em" fill={inkFaint} className="font-mono">
+            <text x="42" y="513" fontSize="13" letterSpacing="0.02em" fill={inkFaint} className="font-mono">
               12 MODELS · 294 COMMITS · AGES 18–21
             </text>
             {/* scale bar — true to the projection */}
             <g stroke="var(--text)" strokeWidth="0.8" strokeOpacity="0.8">
-              <line x1="42" y1="518" x2={42 + 2 * KM} y2="518" />
-              <line x1="42" y1="514.5" x2="42" y2="521.5" />
-              <line x1={42 + KM} y1="515.5" x2={42 + KM} y2="520.5" />
-              <line x1={42 + 2 * KM} y1="514.5" x2={42 + 2 * KM} y2="521.5" />
+              <line x1="42" y1="524" x2={42 + 2 * KM} y2="524" />
+              <line x1="42" y1="520.5" x2="42" y2="527.5" />
+              <line x1={42 + KM} y1="521.5" x2={42 + KM} y2="526.5" />
+              <line x1={42 + 2 * KM} y1="520.5" x2={42 + 2 * KM} y2="527.5" />
             </g>
-            <text x={44 + 2 * KM} y="521" fontSize="13" letterSpacing="0.12em" fill={inkFaint} className="font-mono">
+            <text x={44 + 2 * KM} y="528" fontSize="13" letterSpacing="0.06em" fill={inkFaint} className="font-mono">
               0 — 1 — 2 KM
             </text>
           </g>
