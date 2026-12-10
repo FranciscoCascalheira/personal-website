@@ -318,7 +318,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
   type Label = { el: HTMLSpanElement; dot: HTMLSpanElement; at: THREE.Vector3; station: Station["id"][] };
   const labels: Label[] = [];
   const addLabel = (text: string, lon: number, lat: number, rel: keyof typeof reliefStyle, only: Station["id"][], lift = 0.05) => {
-    if (opts.solo && !only.includes("porto")) return;
+    if (opts.solo) return; // the phone band is too small for names; its readout says Porto
     const el = document.createElement("span");
     el.className = "mono-label pointer-events-none absolute left-0 top-0 whitespace-nowrap bg-bg/85 px-1.5 py-0.5 text-text";
     el.textContent = text;
