@@ -87,11 +87,16 @@ export function AtlasStage({ plate, children }: { plate: ReactNode; children: Re
         atlas = await mod.mountAtlas(target, {
           progress: reduced.matches ? 0 : progressNow(),
           now: sun ? new Date(sun) : undefined,
-          still: reduced.matches,
+          // with no flights nothing moves after the first frame, so draw just that one
+          still: reduced.matches || !flights,
+          solo: !flights,
           onReadout: setReadout,
-          onFirstFrame: () => setLive(true),
+          onFirstFrame: () => {
+            setLive(true);
+            if (slot) slot.style.opacity = "1";
+          },
           onSlow: () => {
-            if (forced) return;
+            if (forced || !flights) return;
             atlas?.dispose();
             atlas = undefined;
             setLive(false);

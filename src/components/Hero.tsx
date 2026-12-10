@@ -52,7 +52,7 @@ export function Hero({ proof }: { proof: Proof }) {
         <div data-atlas-band className="no-print relative h-[34svh] min-h-56 lg:hidden" aria-hidden>
           <div
             data-atlas-slot
-            className="absolute inset-0"
+            className="absolute inset-0 opacity-0 transition-opacity duration-700 ease-[var(--ease-press)]"
             style={{ maskImage: "radial-gradient(closest-side, #000 72%, transparent)" }}
           />
         </div>

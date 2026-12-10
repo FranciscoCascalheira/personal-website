@@ -39,6 +39,9 @@ type Opts = {
   onReadout?: (r: Readout) => void;
   /** called once the first frame with the relief is on screen */
   onFirstFrame?: () => void;
+  /** station 0 only: Porto's relief and network, nothing else loaded or built.
+   *  For screens with no flights, where the rest would never be seen. */
+  solo?: boolean;
   /** called if the intro ran below MIN_FPS: this machine should get the plate */
   onSlow?: () => void;
 };
@@ -90,7 +93,8 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
   const camera = new THREE.PerspectiveCamera(VFOV, 1, 0.01, 10000);
 
   // ---- relief ----
-  const reliefNames = ["porto", "alges", "luxembourg"] as const;
+  const allReliefs = ["porto", "alges", "luxembourg"] as const;
+  const reliefNames = opts.solo ? allReliefs.slice(0, 1) : allReliefs;
   const loaded = await Promise.all(
     reliefNames.map(async (n) => {
       const res = await fetch(`/atlas/${n}.bin`);
@@ -103,7 +107,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     canvas.remove();
     return undefined;
   }
-  const reliefs = Object.fromEntries(loaded) as Record<(typeof reliefNames)[number], Relief>;
+  const reliefs = Object.fromEntries(loaded) as Record<(typeof allReliefs)[number], Relief>;
 
   const materials: THREE.ShaderMaterial[] = [];
   const zScaleOf = (n: keyof typeof reliefStyle) => {
@@ -134,19 +138,21 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat));
   };
   for (const p of portoParishes) addRing(p.ring, inkLine, "porto");
-  for (const r of luxembourg) addRing(r, inkLine, "luxembourg", 0.02);
+  if (!opts.solo) for (const r of luxembourg) addRing(r, inkLine, "luxembourg", 0.02);
   // the outlines are simplified to ~3 km: right from a flight's height, wrong
   // over a city, so they only appear once the view is wide
   const contextLine = new THREE.LineBasicMaterial({ transparent: true, opacity: 0 });
-  // the graticule: whole degrees from Portugal to Luxembourg, the flight's ruler
-  for (let lon = -10; lon <= 8; lon++) addRing([[lon, 36.5], [lon, 51]], contextLine);
-  for (let lat = 37; lat <= 51; lat++) {
-    const ring: Ring = [];
-    for (let lon = -10.5; lon <= 8.5; lon += 0.5) ring.push([lon, lat]);
-    addRing(ring, contextLine);
+  if (!opts.solo) {
+    // the graticule: whole degrees from Portugal to Luxembourg, the flight's ruler
+    for (let lon = -10; lon <= 8; lon++) addRing([[lon, 36.5], [lon, 51]], contextLine);
+    for (let lat = 37; lat <= 51; lat++) {
+      const ring: Ring = [];
+      for (let lon = -10.5; lon <= 8.5; lon += 0.5) ring.push([lon, lat]);
+      addRing(ring, contextLine);
+    }
+    for (const r of coast) addRing(r, contextLine);
+    for (const r of borders) addRing(r, contextLine);
   }
-  for (const r of coast) addRing(r, contextLine);
-  for (const r of borders) addRing(r, contextLine);
 
   // ---- the platform's network over Porto, from fig. 0's geometry ----
   const [a, b, c, d, e, f] = plateToLonLat;
@@ -202,7 +208,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
   const buildingMat = createEngraveMaterial({ relief: 0.05, contour: 1e6 });
   buildingMat.uniforms.uDpr.value = dpr;
   materials.push(buildingMat);
-  {
+  if (!opts.solo) {
     const pos: number[] = [];
     const hs: number[] = [];
     const edgesPts: THREE.Vector3[] = [];
@@ -255,7 +261,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
   ghostMat.opacity = 0.4;
   ghostMat.alphaTest = 0.1;
   const sheet = new THREE.Group();
-  {
+  if (!opts.solo) {
     addRing(algesVenue, inkLine, "alges");
     const SHEET_KM = 1.5;
     const LIFT = 0.2;
@@ -398,7 +404,8 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     // the network belongs to Porto: it stands only near the first station
     network.visible = view.w < 60 && i === 0 ? true : i === 2 && tRaw > 0.5;
     // the plan belongs to Algés: it is only legible from near the ground
-    sheet.visible = sheet.userData.stems.visible = view.w < 12 && current.id === "alges";
+    sheet.visible = view.w < 12 && current.id === "alges";
+    if (sheet.userData.stems) sheet.userData.stems.visible = sheet.visible;
   };
 
   // ---- drawing on demand ----
@@ -455,6 +462,16 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     renderer.setSize(Math.max(1, width), Math.max(1, height), false);
     invalidate();
   };
+  // Compile every shader before the first frame, off the main thread where the
+  // driver allows (KHR_parallel_shader_compile); done inside the first render it
+  // blocked a phone for over a second.
+  {
+    const { width, height } = host.getBoundingClientRect();
+    renderer.setSize(Math.max(1, width), Math.max(1, height), false);
+    place();
+    await renderer.compileAsync(scene, camera);
+    if (introStart >= 0) introStart = performance.now();
+  }
   const ro = new ResizeObserver(resize);
   ro.observe(host);
   applyTheme();
