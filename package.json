@@ -12,7 +12,8 @@
     "verify:tokens": "node scripts/verify-tokens.mjs",
     "verify:bundle": "node scripts/verify-bundle.mjs",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test src/lib/atlas/*.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.4",
