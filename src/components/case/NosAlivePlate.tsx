@@ -21,10 +21,11 @@ import { NosAliveDepth } from "./NosAliveDepth";
  *  reduced-motion show it settled. On phones it rides the wide-figure rail.
  */
 /** n: the figure's number where it stands (0 on its case page). */
-export function NosAlivePlate({ n = 0 }: { n?: number }) {
+/** topRule: false where a rule already sits directly above (the home exhibit). */
+export function NosAlivePlate({ n = 0, topRule = true }: { n?: number; topRule?: boolean }) {
   return (
     <figure
-      className="border-y border-border-strong"
+      className={`${topRule ? "border-t " : ""}border-b border-border-strong`}
       aria-labelledby="fig0-caption"
     >
       <div className="overflow-x-auto overscroll-x-contain py-7 sm:overflow-visible print:overflow-visible">
@@ -234,24 +235,24 @@ export function NosAlivePlate({ n = 0 }: { n?: number }) {
                 ))}
             </g>
 
-            {/* cartouche — over the water, bottom-left, like the Porto plate */}
+            {/* cartouche — above the recinto, top-left (the bottom edge has no room for 15 px lines) */}
             <g
               className="plate-fade"
               style={{ "--plate-delay": "560ms" } as React.CSSProperties}
             >
-              <text x={54} y={548} className="fill-text font-serif text-[22px] italic">
+              <text x={54} y={30} className="fill-text font-serif text-[22px] italic">
                 NOS Alive 2026
               </text>
               <text
                 x={56}
-                y={566}
+                y={52}
                 className="plate-micro fill-text-faint font-mono text-[15px] uppercase tracking-[0.03em]"
               >
                 38.70° N · 9.23° W · algés · 9–11 jul
               </text>
               <text
                 x={56}
-                y={580}
+                y={72}
                 className="plate-micro fill-text-muted font-mono text-[15px] uppercase tracking-[0.03em]"
               >
                 18 bars · 209 staff · FR eventos
