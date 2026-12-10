@@ -91,7 +91,7 @@ export function buildSignatures(ctx: SignatureCtx) {
     update(ms: number, id: Station["id"]): boolean {
       head.visible = id === "porto";
       bars.visible = id === "alges";
-      runners.visible = id === "luxembourg";
+      runners.visible = id === "luxembourg" && ctx.luxLines().length > 0;
       if (id === "porto" && ctx.arcs.length) {
         const { index, k } = pulseAt(ms, ctx.arcs.length, 1400);
         const a = ctx.arcs[index];
