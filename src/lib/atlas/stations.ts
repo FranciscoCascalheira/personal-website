@@ -46,4 +46,5 @@ export const reliefStyle = {
   porto: { exaggeration: 2.6, contour: 20, bend: 0.22 },
   alges: { exaggeration: 2.6, contour: 20, bend: 0.3 },
   luxembourg: { exaggeration: 3.5, contour: 100, bend: 0.03 },
+  base: { exaggeration: 6, contour: 400, bend: 0 },
 } as const;

@@ -111,7 +111,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   const camera = new THREE.PerspectiveCamera(VFOV, 1, 0.01, 10000);
 
   // ---- relief ----
-  const allReliefs = ["porto", "alges", "luxembourg"] as const;
+  const allReliefs = ["porto", "alges", "luxembourg", "base"] as const;
   const reliefNames = opts.solo ? allReliefs.slice(0, 1) : allReliefs;
   const loaded = await Promise.all(
     reliefNames.map(async (n) => {
@@ -165,6 +165,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       const h = hs.getX(i);
       if (h <= 0.5) tint.copy(sea);
       else tint.copy(lo).lerp(hi, Math.min(1, h / Math.max(1, r.maxM)));
+      if (n === "base") tint.lerp(lo, 0.6).multiplyScalar(0.7); // quieter than any station
       if (n === "luxembourg" && !inCountry(pos.getX(i), pos.getY(i))) tint.lerp(lo, 0.75).multiplyScalar(0.55);
       col.set([tint.r, tint.g, tint.b], i * 3);
     }
@@ -173,6 +174,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     groundMats.push(m);
     const mesh = new THREE.Mesh(g, m);
     mesh.receiveShadow = true;
+    if (n === "base") mesh.position.z = -0.05; // km: the station reliefs win where they overlap
     scene.add(mesh);
   }
 

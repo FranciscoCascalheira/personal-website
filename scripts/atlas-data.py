@@ -38,14 +38,16 @@ STATIONS = {
     "alges": ((-9.262, 38.688, -9.206, 38.716), (192, 122), 30),
     "luxembourg": ((5.700, 49.430, 6.550, 50.200), (184, 256), 45),
 }
+# the plate under the flights: the Peninsula to Benelux at about 4 km a cell
+BASE = ((-10.0, 36.0, 8.5, 52.0), (370, 320), 60)
 
 
 def run(*args):
     subprocess.run(args, check=True, stdout=subprocess.DEVNULL)
 
 
-def relief(name, bbox, size, max_kb):
-    tiles = [os.path.join(SRC, f) for f in sorted(os.listdir(SRC)) if f.endswith("_DEM.tif")]
+def relief(name, bbox, size, max_kb, tiles_dir=SRC):
+    tiles = [os.path.join(tiles_dir, f) for f in sorted(os.listdir(tiles_dir)) if f.endswith("_DEM.tif")]
     with tempfile.TemporaryDirectory() as tmp:
         vrt = os.path.join(tmp, "all.vrt")
         raw = os.path.join(tmp, "cut.bin")
@@ -498,6 +500,7 @@ def layers_main(only=None):
 
 def main():
     results = {k: relief(k, *v) for k, v in STATIONS.items()}
+    relief("base", *BASE, tiles_dir=os.path.join(SRC, "glo90"))
     porto_lo, porto_hi = results["porto"]
     assert 100 <= porto_hi <= 200, f"Porto's highest point {porto_hi:.0f} m is implausible"
 
