@@ -80,8 +80,9 @@ export function Journey() {
               >
                 <Reveal>
                   <p className="mono-label">
-                    <span className="text-accent-text">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="ml-3">{p.place}</span>
+                    {/* no numeral: the coordinates already say where in the run this is,
+                        and Work's "01" follows straight after */}
+                    <span className="text-accent-text">{p.place}</span>
                     <span className="ml-3 text-text-faint">{p.coords}</span>
                   </p>
                   <div className="mt-5 space-y-5">
@@ -103,7 +104,7 @@ export function Journey() {
                     ))}
                   </div>
                   {p.figure.length > 0 && (
-                    <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4 border-t border-border pt-4">
+                    <dl className="mt-6 grid grid-cols-3 gap-x-6 gap-y-4 border-t border-border pt-4 sm:flex sm:flex-wrap sm:gap-x-10">
                       {p.figure.map((m) => (
                         <div key={m.label}>
                           <dt className="font-serif text-3xl leading-none text-text">{m.value}</dt>
