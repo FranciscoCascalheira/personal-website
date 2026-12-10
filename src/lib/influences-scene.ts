@@ -45,13 +45,14 @@ export function readingAt(p: number, n: number): number | null {
 export const inOrder = () =>
   byBirth(influences).map((f) => ({ f }));
 
-function cardTexture(f: Influence, img: HTMLImageElement | null, pal: Pal, serif: string, mono: string) {
+function cardTexture(f: Influence, img: HTMLImageElement | null, pal: Pal, serif: string, mono: string, k = 1) {
   const W = 512;
   const H = 560;
   const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
+  c.width = W * k;
+  c.height = H * k;
   const g = c.getContext("2d")!;
+  g.scale(k, k);
   g.fillStyle = pal.paper;
   g.fillRect(0, 0, W, H);
   if (img) {
@@ -101,7 +102,7 @@ export async function createInfluences(
   onRead?: (id: string | null) => void,
 ): Promise<InfluencesHandle> {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(pal.bg, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
@@ -121,6 +122,7 @@ export async function createInfluences(
   const n = sorted.length;
 
   const figs: Fig[] = [];
+  let sharp = false; // the 800 px engravings are fetched once, when the tape is in view
   const cardGeo = new THREE.PlaneGeometry(2.2, 2.4);
   sorted.forEach((s, i) => {
     const mat = new THREE.MeshBasicMaterial({ map: cardTexture(s.f, imgs[i], pal, fonts.serif, fonts.mono), fog: true });
@@ -243,6 +245,21 @@ export async function createInfluences(
     const hi = idx ?? Math.min(n - 1, Math.max(0, Math.floor(smooth(0.82, 1, p) * n)));
     head.position.set((n / 2 - hi) * CELL, -2.2, 6.15);
     head.visible = tape > 0.6;
+    if (tape > 0.6 && !sharp) {
+      sharp = true;
+      sorted.forEach((s, i) => {
+        const im = new Image();
+        im.onload = () => {
+          if (disposed) return;
+          const mat = figs[i].card.material as THREE.MeshBasicMaterial;
+          mat.map?.dispose();
+          mat.map = cardTexture(s.f, im, pal, fonts.serif, fonts.mono, 1.5);
+          mat.needsUpdate = true;
+          render();
+        };
+        im.src = `/portraits/web800/${s.f.id}.webp`;
+      });
+    }
     bust.visible = turn > 0.3 && tape < 0.5;
     museum.intensity = 2.6 * turn * (1 - tape);
     cells.visible = tape > 0.9;

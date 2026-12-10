@@ -171,7 +171,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
                   Close
                 </button>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/portraits/web/${fig.id}.webp`} alt={`Engraving of ${fig.name}`} className="mt-10 w-full" />
+                <img src={`/portraits/web800/${fig.id}.webp`} srcSet={`/portraits/web/${fig.id}.webp 400w, /portraits/web800/${fig.id}.webp 800w`} sizes="(min-width: 1024px) 28rem, 100vw" alt={`Engraving of ${fig.name}`} className="mt-10 w-full" />
                 <p className="t-title mt-6">{fig.name}</p>
                 <p className="mono-label mt-3">{fig.dates}</p>
                 <p className="t-body mt-5 text-text-muted">{fig.note}</p>
