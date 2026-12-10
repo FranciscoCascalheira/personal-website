@@ -1204,7 +1204,7 @@ if (!existsSync(join(RN, "src"))) {
 {
   const stationsTs = readFileSync("src/lib/atlas/stations.ts", "utf8");
   const rows = [...stationsTs.matchAll(/id: "(\w+)", relief: "(\w+)", lon: (-?[\d.]+), lat: (-?[\d.]+)/g)];
-  record("atlas · stations found", rows.length === 4, `${rows.length} of 4 in stations.ts`);
+  record("atlas · stations found", rows.length === 5, `${rows.length} of 5 in stations.ts (the hero, then four places)`);
   for (const [, id, relief, lon, lat] of rows) {
     const file = `public/atlas/${relief}.bin`;
     if (!existsSync(file)) {

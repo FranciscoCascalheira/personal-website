@@ -32,7 +32,7 @@ function panels(): Panel[] {
   return [
     {
       place: "Porto",
-      coords: "41.16° N · 8.62° W",
+      coords: "41.15° N · 8.61° W",
       work: [{ name: porto.name, href: porto.caseStudyHref, line: `${porto.tagline}, built alone and in production.` }],
       figure: porto.metrics.slice(0, 2),
     },

@@ -63,7 +63,7 @@ export function Hero({ proof }: { proof: Proof }) {
         {/* the claim — monumental, owning the first screen */}
         {/* At xl the receipts stand beside the claim, so the proof is on the
             first screen instead of just under the fold. Below xl they follow it. */}
-        <div className="lg:w-1/2 lg:pr-12">
+        <div data-atlas-station className="lg:w-1/2 lg:pr-12">
         <div className="pb-14 pt-10 sm:pb-16 sm:pt-12">
           <Reveal immediate>
             <h1 className="line-mask">

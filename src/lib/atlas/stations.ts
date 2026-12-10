@@ -27,7 +27,10 @@ export type Station = {
 };
 
 export const stations: Station[] = [
+  // the hero: the whole city and fig. 0's network over it
   { id: "porto", relief: "porto", lon: -8.618, lat: 41.157, w: 15, tilt: 36, bearing: 0, place: "Porto" },
+  // the Porto panel: down to the city hall, so arriving there is a move
+  { id: "porto", relief: "porto", lon: -8.6107, lat: 41.1502, w: 5.5, tilt: 50, bearing: -12, place: "Porto" },
   { id: "alges", relief: "alges", lon: -9.2276, lat: 38.6958, w: 3.2, tilt: 52, bearing: 20, place: "Algés, Lisbon" },
   { id: "luxembourg", relief: "luxembourg", lon: 6.12, lat: 49.8, w: 78, tilt: 48, bearing: -10, place: "Luxembourg" },
   { id: "feup", relief: "porto", lon: -8.5963, lat: 41.1779, w: 2.4, tilt: 55, bearing: 25, place: "FEUP, Porto" },
