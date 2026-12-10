@@ -130,6 +130,7 @@ export function AtlasStage({
         });
         if (!atlas) standDown();
         if (cancelled) atlas?.dispose();
+        else onScroll();
       } catch (err) {
         if (process.env.NODE_ENV !== "production")
           console.warn("atlas failed to mount:", err);
@@ -140,6 +141,11 @@ export function AtlasStage({
     else idle = setTimeout(start, 400) as unknown as number;
 
     window.addEventListener("scroll", onScroll, { passive: true });
+    // progress is read from the layout, and the layout moves without a scroll:
+    // the live atlas turns the plate's grid into tall panels, so a reload deep
+    // in the page would keep the progress read from the old layout
+    const relayout = new ResizeObserver(onScroll);
+    if (wrap.current) relayout.observe(wrap.current);
     if (flights && fine.matches)
       window.addEventListener("pointermove", onPointer, { passive: true });
     // turning reduced motion on mid-visit stands the atlas down to the plate
@@ -161,6 +167,7 @@ export function AtlasStage({
       }
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
+      relayout.disconnect();
       window.removeEventListener("pointermove", onPointer);
       reduced.removeEventListener("change", onMotion);
       atlas?.dispose();
