@@ -123,18 +123,25 @@ export function PortraitPlate({ influence }: { influence: Influence }) {
   const showGl = glActive && !!bust;
 
   return (
-    <figure ref={figRef} className="mt-5">
+    <figure ref={figRef} className="mt-5 max-w-md">
       <div className="plate-paper relative aspect-[4/3] w-full overflow-hidden border border-border">
         {plate && (
           <>
             {/* the ivory variant loads eagerly: it is also what PRINTS,
                 and a hidden lazy image would never be fetched */}
+            {/* night on screen (the appendix is always night): white lines */}
+            <img
+              src={plate.dark}
+              alt={`Engraved plate — ${influence.name}`}
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover print:hidden"
+            />
             <img
               src={plate.light}
-              alt={`Engraved plate — ${influence.name}`}
+              alt=""
               loading="eager"
               decoding="async"
-              className="plate-img-light absolute inset-0 h-full w-full object-cover"
+              className="plate-img-light absolute inset-0 hidden h-full w-full object-cover"
             />
           </>
         )}

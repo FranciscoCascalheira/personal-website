@@ -484,6 +484,9 @@ html.js .reveal[data-revealed="true"] .plate-fade {
 .plate-paper {
   background: #f4efe3;
 }
+.zone-night .plate-paper {
+  background: transparent;
+}
 
 /* fig. 0 depth layer — when the WebGL overlay mounts it sets [data-plate-3d]
    on the stage and takes over the network: the SVG's flat twin yields.
