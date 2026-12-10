@@ -5,7 +5,7 @@ import { unproject, scaleAt } from "./project.ts";
 import { parseRelief, reliefGeometry, heightAt, type Relief } from "./terrain.ts";
 import { sunVector } from "./engrave.ts";
 import { parseLayers, buildLayers, type BuiltLayers, type LayerColors } from "./layers.ts";
-import { stations, reliefStyle, local, ORIGIN, type Station } from "./stations.ts";
+import { stations, band, reliefStyle, local, ORIGIN, type Station } from "./stations.ts";
 import { portoParishes, coast, borders, luxembourg, plateToLonLat, algesVenue, type Ring } from "./geo.ts";
 import { companies, candidates, edges, sampleEdge } from "../plate-network";
 import { PLATE_W, PLATE_H, nodes as bars, stages, opsContainer, perimeter } from "../nosalive-plate";
@@ -36,7 +36,7 @@ export type AtlasPalette = LayerColors & { low: string; high: string; ambient: s
 export type Colors = { ink: string; accent: string; bg: string; atlas: AtlasPalette };
 
 /** Where a name stands on the canvas this frame, in CSS pixels. */
-export type LabelState = { text: string; opacity: number; x: number; y: number; flip: boolean };
+export type LabelState = { text: string; opacity: number; x: number; y: number; flip: boolean; accent?: boolean };
 
 /** The scene itself, with no DOM: it runs in a worker where the browser allows. */
 export type AtlasCore = AtlasHandle & {
@@ -379,14 +379,15 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   // ---- names: a few mono labels in the page's own type, pinned to the ground ----
   // Positions: the city hall and FEUP from OpenStreetMap; the venue from its
   // polygon; Luxembourg at the station's own centre.
-  type Label = { text: string; at: THREE.Vector3; station: Station["id"][] };
+  type Label = { text: string; at: THREE.Vector3; station: Station["id"][]; accent?: boolean };
   const labels: Label[] = [];
-  const addLabel = (text: string, lon: number, lat: number, rel: keyof typeof reliefStyle, only: Station["id"][], lift = 0.05) => {
+  const addLabel = (text: string, lon: number, lat: number, rel: keyof typeof reliefStyle, only: Station["id"][], lift = 0.05, accent = false) => {
     if (opts.solo) return; // the phone band is too small for names; its readout says Porto
     const p = local(lon, lat);
-    labels.push({ text, at: new THREE.Vector3(p.x, p.y, groundZ(rel, lon, lat) + lift), station: only });
+    labels.push({ text, at: new THREE.Vector3(p.x, p.y, groundZ(rel, lon, lat) + lift), station: only, accent });
   };
-  addLabel("Câmara Municipal do Porto", -8.6107, 41.1502, "porto", ["porto"], 0.02);
+  // the city hall's tower top (70 m), where the amber landmark stands
+  addLabel("Câmara Municipal do Porto", -8.61066, 41.14988, "porto", ["porto"], 70 * zScaleOf("porto"), true);
   addLabel("FEUP", -8.5963, 41.1779, "porto", ["porto", "feup"], 0.14); // above the roofs
   if (!opts.solo) {
     const vLon = algesVenue.reduce((a, q) => a + q[0], 0) / algesVenue.length;
@@ -404,7 +405,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
         v.copy(l.at).project(camera);
         const on = l.station.includes(here) && v.z < 1 && Math.hypot(v.x, v.y) < 0.7;
         // the page puts the name right of its point in the left half, left of it in the right half
-        return { text: l.text, opacity: on ? near : 0, x: ((v.x + 1) / 2) * size.width, y: ((1 - v.y) / 2) * size.height, flip: v.x > 0 };
+        return { text: l.text, opacity: on ? near : 0, x: ((v.x + 1) / 2) * size.width, y: ((1 - v.y) / 2) * size.height, flip: v.x > 0, accent: l.accent };
       }),
     );
   };
@@ -451,7 +452,8 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
 
   // ---- camera ----
   const views: View[] = stations.map((s) => ({ ...local(s.lon, s.lat), w: s.w }));
-  let progress = opts.progress ?? 0;
+  // a phone's band never flies: it stands at the city hall, river and tower in view
+  let progress = opts.solo ? 1 : (opts.progress ?? 0);
   let tween: { from: number; to: number; start: number } | null = null;
   let current = stations[0];
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -462,9 +464,9 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     const i = Math.min(n - 2, Math.floor(p));
     const tRaw = p - i;
     const t = tRaw; // the scroll is the clock; the path itself eases (van Wijk–Nuij)
-    const A = stations[i];
-    const B = stations[i + 1];
-    const view = flight(views[i], views[i + 1]).at(t);
+    const A = opts.solo ? band : stations[i];
+    const B = opts.solo ? band : stations[i + 1];
+    const view = opts.solo ? { ...local(band.lon, band.lat), w: band.w } : flight(views[i], views[i + 1]).at(t);
     current = tRaw < 0.5 ? A : B;
     const lift = Math.min(1, (2.5 * Math.max(A.w, B.w)) / view.w);
     const tilt = (A.tilt + (B.tilt - A.tilt) * t) * lift + pointer.y * 2.5;
@@ -589,6 +591,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       resize();
     },
     setProgress(p: number) {
+      if (opts.solo) return; // the band stands still
       if (opts.still) {
         progress = p;
       } else if (p !== (tween ? tween.to : progress)) {

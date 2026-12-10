@@ -36,6 +36,10 @@ export const stations: Station[] = [
   { id: "feup", relief: "porto", lon: -8.5963, lat: 41.1779, w: 2.4, tilt: 55, bearing: 25, place: "FEUP, Porto" },
 ];
 
+/** The phone band's still: a wide, short strip, so it sits between the city
+ *  hall and the Douro to hold both, with the Ribeira and the bridges. */
+export const band: Station = { id: "porto", relief: "porto", lon: -8.6115, lat: 41.1418, w: 3.4, tilt: 34, bearing: 0, place: "Porto" };
+
 /** Per-relief rendering: vertical exaggeration, contour interval (m) and how
  *  far the engraving lines bend per metre of height (screen px). */
 export const reliefStyle = {

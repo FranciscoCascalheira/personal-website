@@ -34,28 +34,31 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
   };
 
   // the names: page type, so they stay in the DOM; the scene says where
-  const names: { el: HTMLSpanElement; dot: HTMLSpanElement }[] = [];
+  const names: { el: HTMLSpanElement; dot: HTMLSpanElement; leader: HTMLSpanElement }[] = [];
   const onLabels = (states: LabelState[]) =>
     states.forEach((s, i) => {
       let n = names[i];
       if (!n) {
         const el = document.createElement("span");
-        el.className = "mono-label pointer-events-none absolute left-0 top-0 whitespace-nowrap bg-bg/85 px-1.5 py-0.5 text-text";
+        el.className = `mono-label pointer-events-none absolute left-0 top-0 whitespace-nowrap bg-bg/85 px-1.5 py-0.5 ${s.accent ? "text-accent-text" : "text-text"}`;
         el.textContent = s.text;
-        // the point the name belongs to: a small ink dot on the ground
+        // the point the name belongs to: a small dot on the ground, and a leader up to the name
         const dot = document.createElement("span");
-        dot.className = "pointer-events-none absolute left-0 top-0 size-1.5 rounded-full bg-text";
-        for (const x of [el, dot]) {
+        dot.className = `pointer-events-none absolute left-0 top-0 size-1.5 rounded-full ${s.accent ? "bg-accent" : "bg-text"}`;
+        const leader = document.createElement("span");
+        leader.className = `pointer-events-none absolute left-0 top-0 h-6 w-px ${s.accent ? "bg-accent" : "bg-text"}`;
+        for (const x of [el, dot, leader]) {
           x.style.opacity = "0";
           x.style.transition = "opacity 0.45s var(--ease-press)";
           host.appendChild(x);
         }
-        n = names[i] = { el, dot };
+        n = names[i] = { el, dot, leader };
       }
-      n.el.style.opacity = n.dot.style.opacity = String(s.opacity);
+      n.el.style.opacity = n.dot.style.opacity = n.leader.style.opacity = String(s.opacity);
       if (s.opacity > 0) {
-        n.el.style.transform = `translate(${s.flip ? s.x - 8 : s.x + 8}px, ${s.y - 8}px) translate(${s.flip ? "-100%" : "0"}, -100%)`;
+        n.el.style.transform = `translate(${s.x}px, ${s.y - 24}px) translate(${s.flip ? "-100%" : "0"}, -100%)`;
         n.dot.style.transform = `translate(${s.x}px, ${s.y}px) translate(-50%, -50%)`;
+        n.leader.style.transform = `translate(${s.x}px, ${s.y - 24}px)`;
       }
     });
 
