@@ -144,10 +144,26 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     // the sea in the relief is height 0: water to the horizon, past the end of
     // the extracts' water polygons
     const sea = new THREE.Color(pal.water);
+    // Luxembourg's relief runs into its neighbours: the country stays lit, the
+    // rest of the sheet drops back, so the station reads as a place, not a texture
+    const pos = g.getAttribute("position");
+    const inCountry = (x: number, y: number) => {
+      const { lon, lat } = unproject(x + ORIGIN.x, y + ORIGIN.y);
+      return luxembourg.some((ring) => {
+        let inside = false;
+        for (let a = 0, b = ring.length - 1; a < ring.length; b = a++) {
+          const [xa, ya] = ring[a];
+          const [xb, yb] = ring[b];
+          if (ya > lat !== yb > lat && lon < ((xb - xa) * (lat - ya)) / (yb - ya) + xa) inside = !inside;
+        }
+        return inside;
+      });
+    };
     for (let i = 0; i < hs.count; i++) {
       const h = hs.getX(i);
       if (h <= 0.5) tint.copy(sea);
       else tint.copy(lo).lerp(hi, Math.min(1, h / Math.max(1, r.maxM)));
+      if (n === "luxembourg" && !inCountry(pos.getX(i), pos.getY(i))) tint.lerp(lo, 0.75).multiplyScalar(0.55);
       col.set([tint.r, tint.g, tint.b], i * 3);
     }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
