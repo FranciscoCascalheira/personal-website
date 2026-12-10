@@ -1,0 +1,42 @@
+import { project } from "./project.ts";
+
+/** The atlas's stations: one per place where the work happened. Every position
+ *  is in atlas km relative to ORIGIN (central Porto), so float32 stays exact at
+ *  every station and the camera can fly between them on one plane. */
+
+export const ORIGIN = project(-8.61, 41.15);
+
+export const local = (lon: number, lat: number) => {
+  const p = project(lon, lat);
+  return { x: p.x - ORIGIN.x, y: p.y - ORIGIN.y };
+};
+
+export type Station = {
+  id: "porto" | "alges" | "luxembourg" | "feup";
+  /** which relief file the station stands on */
+  relief: "porto" | "alges" | "luxembourg";
+  lon: number;
+  lat: number;
+  /** visible width at rest, km */
+  w: number;
+  /** degrees from straight down */
+  tilt: number;
+  /** degrees, camera heading clockwise from north */
+  bearing: number;
+  place: string;
+};
+
+export const stations: Station[] = [
+  { id: "porto", relief: "porto", lon: -8.618, lat: 41.157, w: 15, tilt: 36, bearing: 0, place: "Porto" },
+  { id: "alges", relief: "alges", lon: -9.233, lat: 38.701, w: 3.6, tilt: 55, bearing: 20, place: "Algés, Lisbon" },
+  { id: "luxembourg", relief: "luxembourg", lon: 6.12, lat: 49.8, w: 78, tilt: 48, bearing: -10, place: "Luxembourg" },
+  { id: "feup", relief: "porto", lon: -8.5963, lat: 41.1779, w: 2.4, tilt: 55, bearing: 25, place: "FEUP, Porto" },
+];
+
+/** Per-relief rendering: vertical exaggeration, contour interval (m) and how
+ *  far the engraving lines bend per metre of height (screen px). */
+export const reliefStyle = {
+  porto: { exaggeration: 2.6, contour: 20, bend: 0.22 },
+  alges: { exaggeration: 2.6, contour: 20, bend: 0.3 },
+  luxembourg: { exaggeration: 5, contour: 50, bend: 0.045 },
+} as const;
