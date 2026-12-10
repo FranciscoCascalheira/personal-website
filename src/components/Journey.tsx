@@ -62,9 +62,10 @@ function panels(): Panel[] {
 
 export function Journey() {
   return (
-    <section id="places" aria-labelledby="places-title" className="border-t border-border">
+    <section id="places" aria-labelledby="places-title" className="border-t border-border lg:border-t-0">
       <Container>
-        <div className="lg:w-1/2 lg:pr-16">
+        {/* on lg the section rule stops at the text column, so it never runs under the atlas */}
+        <div className="lg:w-1/2 lg:border-t lg:border-border lg:pr-16">
           <Reveal>
             <p className="mono-label pt-16">Where the work happened</p>
             <h2 id="places-title" className="display mt-4 text-[clamp(2rem,3.4vw,3.25rem)] leading-[1.02]">
