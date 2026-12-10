@@ -247,6 +247,7 @@ export async function createInfluences(
     const c = idx === null ? hi : Math.min(n - 1, smooth(ACT_TAPE[1], 1, p) * n);
     const slide = Math.floor(c) + smooth(0.6, 1, c - Math.floor(c));
     head.position.set((n / 2 - Math.min(n - 1, slide)) * CELL, -2.2, 6.15);
+    const shown = Math.min(n - 1, Math.round(slide)); // the label follows the frame
     head.visible = tape > 0.6;
     if (tape > 0.6 && !sharp) {
       sharp = true;
@@ -278,7 +279,7 @@ export async function createInfluences(
       look.lerp(new THREE.Vector3(head.position.x, -2.2, 6.1), k);
     }
     camera.lookAt(look);
-    const now = idx === null ? null : figs[idx].f.id;
+    const now = idx === null ? null : figs[shown].f.id;
     if (now !== reading) {
       reading = now;
       onRead?.(now);
