@@ -9,7 +9,7 @@ import { DOT_SHEET, Q_BOX, Q_PATH, inDot } from "@/lib/atlas/fifth";
  *  beside it, after a long empty run in which the camera climbs. Where it does
  *  not (a phone, no WebGL, no JavaScript) the still figure stands in. */
 export function FifthPanel() {
-  const { open, from, seeking } = site.availability;
+  const { open, from } = site.availability;
   if (!open) return null;
   return (
     <li
@@ -40,8 +40,7 @@ export function FifthPanel() {
           <FifthFigure className="fifth-figure w-24 shrink-0 lg:mt-10 lg:w-44" />
           <div>
             <p className="t-body max-w-[30rem] text-text-muted lg:mt-2">
-              I can start full-time on {from}. I&apos;m looking for {seeking}. So
-              far, the whole year fits in the dot.
+              I can start full-time on {from}; what I&apos;m looking for is under Contact.
             </p>
             <p className="mt-3 text-sm lg:mt-6">
               <a href="#contact" className="accent-underline inline-flex min-h-11 items-center font-serif text-2xl text-accent-text">

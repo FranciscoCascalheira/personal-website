@@ -45,7 +45,7 @@ export function Contact() {
       index="04"
       label="Contact"
       title="Write to me."
-      lede={`I graduate in July 2027 and can start full-time on ${site.availability.from}, as an EU citizen, for ${site.availability.seeking}. Write, or take one of the open times below.`}
+      lede={`I graduate in July 2027 and can start full-time on ${site.availability.from}, as an EU citizen${site.availability.open ? `, for ${site.availability.seeking}` : ""}. Write, or take one of the open times below.`}
     >
       <Reveal>
         {site.availability.open ? (
