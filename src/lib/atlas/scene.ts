@@ -138,6 +138,9 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     const b = reliefs[n].bbox;
     return (scaleAt((b.south + b.north) / 2) / 1000) * reliefStyle[n].exaggeration;
   };
+  // Porto's relief is lighter than the base under it: on the climb to the fifth place it
+  // hands over to the base, or its tile reads as a loose rectangle
+  let portoMat: THREE.MeshLambertMaterial | undefined;
   for (const n of reliefNames) {
     const r = reliefs[n];
     const g = reliefGeometry(r, reliefStyle[n].exaggeration, ORIGIN);
@@ -187,6 +190,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     g.setAttribute("color", new THREE.BufferAttribute(col, ch));
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: !opts.still, opacity: opts.still ? 1 : 0 });
     groundMats.push(m);
+    if (n === "porto") portoMat = m;
     const mesh = new THREE.Mesh(g, m);
     mesh.receiveShadow = true;
     if (n === "base") {
@@ -723,6 +727,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     // on the climb to the fifth place the coast comes in early: it frames the
     // city's relief, which alone reads as a loose rectangle
     const climb = !opts.solo && leg.from === 4 && !leg.dwell;
+    if (portoMat && introStart < 0) portoMat.opacity = climb ? 1 - Math.min(1, Math.max(0, (view.w - 15) / 40)) : 1;
     const wide = Math.min(1, Math.max(0, climb ? (view.w - 15) / 100 : (view.w - 40) / 160));
     const shrunk = L ? e : 0;
     // inside the dot the grid would be noise; the coast has to carry the sheet
