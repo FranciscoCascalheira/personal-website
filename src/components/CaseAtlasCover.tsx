@@ -5,7 +5,7 @@ import { Container } from "./Section";
 
 /** A case study's night cover standing on the place the work happened: the
  *  live atlas where it can run (≥1024px, motion allowed), the station's still
- *  where it cannot, and until the atlas's first frame. The claim is made in a
+ *  where it cannot (or with ?atlas=off), and until the atlas's first frame. The claim is made in a
  *  layout effect so the frame has moved to this slot before a client
  *  navigation's view transition takes its new picture (the frame carries
  *  `viewTransitionName: "atlas"` in AtlasHost), and the Câmara glides from the
@@ -32,7 +32,8 @@ export function CaseAtlasCover({
   useLayoutEffect(() => {
     const wide = matchMedia("(min-width: 1024px)").matches;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!claim || !slot.current || !wide || reduced) return;
+    const off = new URLSearchParams(location.search).get("atlas") === "off";
+    if (!claim || !slot.current || !wide || reduced || off) return;
     // arriving from deep in the home, the router's smooth scroll to the top lands
     // only after the view transition's new picture is taken: the cover would be
     // off screen in it and the frame would fly up and away. Take the top at once.
