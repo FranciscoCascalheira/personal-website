@@ -37,6 +37,8 @@ test("Porto's pulses land 60 times in every 99, spread through the pass", () => 
   let run = 0, worst = 0;
   for (const l of landings) { run = l ? 0 : run + 1; worst = Math.max(worst, run); }
   assert.ok(worst <= 2);
+  // the reduced-motion still frame (23999 ms, set in scene.ts) must be a landing, not a miss
+  assert.ok(placementPulse(23_999, 40, 600).lands);
   // the pass repeats
   assert.equal(placementPulse(99 * 600, 40, 600).lands, landings[0]);
   assert.equal(placementPulse(5 * 600, 40, 600).arc, 5);

@@ -55,11 +55,11 @@ export function Footer() {
                 closing. The agenda counts nothing.
               </li>
               <li>
-                Every number on this site is checked by a script against the
-                thing it describes: git for the commits, the database for the
-                positions, the council&rsquo;s published minutes for the
-                programme. A number it cannot locate fails the check, and so
-                does a dead citation.
+                Before I deploy, a script checks the hard numbers against their
+                source: git for the commits, the production database for the
+                positions (when it can reach it). Every citation must still
+                answer with the document it cites, and a claim the script
+                cannot find in the page fails the check.
               </li>
               <li className="font-mono text-xs text-text-faint">
                 First load ≈ 372 kB compressed · measured at build, 11 Dec 2026

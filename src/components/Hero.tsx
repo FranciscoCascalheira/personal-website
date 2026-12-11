@@ -155,7 +155,7 @@ export function Hero({ proof }: { proof: Proof }) {
                 minutes of the final allocation. They do not name me; they show the
                 programme runs on its own platform. */}
             <a href={allocation.url} target="_blank" rel="noreferrer" className="link-quiet inline-flex min-h-11 items-center text-text">
-              The council&rsquo;s minutes, 26 May 2026: &ldquo;matching realizado em plataforma digital própria do Programa&rdquo;
+              The council&rsquo;s minutes, 26 May 2026: <q lang="pt">matching realizado em plataforma digital própria do Programa</q>
               <span className="ml-1 text-text-faint" aria-hidden>
                 ↗
               </span>

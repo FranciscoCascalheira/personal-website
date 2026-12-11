@@ -91,6 +91,7 @@ function cardTexture(f: Influence, img: HTMLImageElement | null, pal: Pal, serif
   // in act III a card shows ~210 px wide on a 1440x900 screen (0.41 of the texture):
   // 32 px here reads at ~13 px there; the old 22 px came out near 9
   g.font = `500 32px ${mono}`;
+  // 0.85 keeps the dates a step quieter than the name; 502 sits them under it with the old gap
   g.globalAlpha = 0.85;
   g.fillText(f.dates.toUpperCase(), 26, 502);
   g.globalAlpha = 1;

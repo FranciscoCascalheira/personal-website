@@ -296,7 +296,14 @@ export function AtlasHost({ children }: { children: ReactNode }) {
       setLive(false);
       env.current = null;
       if (frame.current) frame.current.style.opacity = "0";
-      if (current.current) attach(current.current);
+      const c = current.current;
+      // a case cover only flies where it is wide: narrowed, it gives the page its still back
+      if (c && c.station != null && !wide.matches) {
+        show(false);
+        c.onLive?.(false);
+        return;
+      }
+      if (c) attach(c);
     };
     wide.addEventListener("change", onWide);
     // progress is read from the layout, and the layout moves without a scroll

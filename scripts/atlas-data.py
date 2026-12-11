@@ -26,7 +26,7 @@ import subprocess
 import sys
 import tempfile
 
-if "--selftest" not in sys.argv:  # the selftest needs no arrays, so it runs without numpy
+if sys.argv[1:2] != ["--selftest"]:  # the selftest needs no arrays, so it runs without numpy
     import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

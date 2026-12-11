@@ -252,7 +252,7 @@ export function Work() {
       index="01"
       label="The evidence"
       title="A year of software other people depend on."
-      lede="Eight pieces of work from 2026, most depended-on first. Five have a full case study."
+      lede="Eight pieces of work from 2026. Five have a full case study."
     >
       <div className="space-y-20 sm:space-y-28">
         <CaseStudyTeaser project={flagship} />
