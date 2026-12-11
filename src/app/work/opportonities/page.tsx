@@ -3,7 +3,6 @@ import { CaseBar } from "@/components/case/CaseBar";
 import { CaseAtlasCover } from "@/components/CaseAtlasCover";
 import { caseStation } from "@/lib/atlas/stations";
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { Container } from "@/components/Section";
 import { Reveal } from "@/components/Reveal";
@@ -24,6 +23,7 @@ import {
 } from "@/lib/case-study";
 import { getProductionStatus } from "@/lib/proof";
 import { site } from "@/lib/site";
+import { DocSection } from "@/components/case/DocSection";
 
 export const metadata: Metadata = {
   title: "opPORTOnities — an engineering case study",
@@ -36,49 +36,6 @@ const ptQuoted = (text: string) =>
   text.split(/(“[^”]*\brealizado\b[^”]*”)/).map((part, i) =>
     i % 2 ? <span key={i} lang="pt">{part}</span> : part,
   );
-
-/** A numbered section of the record: ghost folio numeral and mono label in
- *  the margin, serif title and content hanging off the vertical rule. */
-function DocSection({
-  id,
-  n,
-  label,
-  title,
-  children,
-}: {
-  id?: string;
-  n: string;
-  label: string;
-  title: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} className="scroll-mt-24 border-t border-border">
-      <Container>
-        <div className="grid gap-y-8 py-14 sm:py-20 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-y-0 xl:grid-cols-[260px_minmax(0,1fr)]">
-          <Reveal
-            as="aside"
-            className="flex items-baseline gap-4 lg:sticky lg:top-24 lg:block lg:self-start lg:pr-10"
-          >
-            <p className="folio" aria-hidden data-folio={n} />
-            <p className="mono-label lg:mt-5">{label}</p>
-          </Reveal>
-          {/* min-w-0: grid items default to min-width:auto, so a wide child
-              (fig. 4's timeline, its matches table) would stretch the track and
-              scroll the whole page sideways instead of scrolling itself */}
-          <div className="min-w-0 lg:border-l lg:border-border lg:pl-12 xl:pl-16">
-            <Reveal>
-              <h2 className="t-title">
-                {title}
-              </h2>
-            </Reveal>
-            <div className="mt-8">{children}</div>
-          </div>
-        </div>
-      </Container>
-    </section>
-  );
-}
 
 /** The document's contents. Front matter: it tells a reader deciding whether
  *  to spend twenty minutes that this is a finite, seven-part argument, and it
