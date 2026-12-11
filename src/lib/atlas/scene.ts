@@ -10,7 +10,7 @@ import { parseLayers, buildLayers, type BuiltLayers, type LayerColors } from "./
 import { stations, band, reliefStyle, local, ORIGIN, type Station } from "./stations.ts";
 import { portoParishes, coast, borders, luxembourg, plateToLonLat, algesVenue, feupBuildings, type Ring } from "./geo.ts";
 import { buildSignatures, FESTIVAL_LOOP_MS } from "./signatures.ts";
-import { fifthPhase, lens } from "./fifth.ts";
+import { fifthPhase, fifthStop, lens } from "./fifth.ts";
 import { easePress } from "../ease.ts";
 import algesHours from "./alges-hours.json";
 import { companies, candidates, edges, sampleEdge } from "../plate-network";
@@ -443,11 +443,14 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     scene.add(stemLines);
   }
 
-  // ---- the fifth place: the sheet turns into a solid amber dot (the page's mask
-  // cuts it round), with the coast and the year's places engraved on it in dark ----
+  // ---- the fifth place: the sheet turns into a solid amber dot, with the coast
+  // and the year's places engraved on it in dark. The dot is drawn here, not cut
+  // by the page's mask, so it and its engraving always reach the screen in the
+  // same frame (the mask arrives from another thread) ----
   const dotMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthTest: false, depthWrite: false });
-  const dotFill = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), dotMat);
-  dotFill.scale.setScalar(100_000); // km: past every edge of the view at any lens
+  const dotFill = new THREE.Mesh(new THREE.CircleGeometry(1, 96), dotMat);
+  const fifthAt = local(fifthStop.lon, fifthStop.lat);
+  dotFill.position.set(fifthAt.x, fifthAt.y, 0);
   dotFill.renderOrder = 2;
   dotFill.visible = false;
   if (!opts.solo) scene.add(dotFill);
@@ -717,6 +720,9 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     const filled = shrunk * shrunk;
     dotMat.opacity = filled;
     dotFill.visible = filled > 0;
+    // the circle inscribed in the slot at the stop's width: under the lens it
+    // lands exactly on the mask's dot (a hair inside, for a crisp edge)
+    dotFill.scale.setScalar((view.w / 2) * Math.min(1, size.height / size.width) * 0.985);
     contextLine.color.copy(ink).lerp(night, filled);
     yearMat.color.copy(amber).lerp(night, filled);
     yearMat.size = 5 + 2 * filled;
