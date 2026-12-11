@@ -1,13 +1,13 @@
 "use client";
 
 import { LOCATOR, locatorXY } from "@/lib/atlas/locator";
-import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { Readout } from "@/lib/atlas/scene";
 import { useAtlas } from "@/components/AtlasHost";
 import { BARS, stations } from "@/lib/atlas/stations";
 import { fifthMask, fifthPhase, vagueDeg, Q_BOX, Q_PATH, VAGUE_KM } from "@/lib/atlas/fifth";
-import { ATLAS_MASK, isWide } from "@/lib/screen";
+import { ATLAS_MASK, WIDE_QUERY, isWide } from "@/lib/screen";
 
 /** The stage the atlas stands on: the right half of the screen, fixed while
  *  the hero and the places scroll past on the left. The server renders fig. 0's
@@ -42,6 +42,15 @@ export function AtlasStage({
   const [hostW, setHostW] = useState(0);
 
   const claim = useAtlas()?.claim;
+  // the claim is made for one width: a window that crosses it claims again, so
+  // the stage follows the atlas AtlasHost remounts (flights and the still figure)
+  const [wideNow, setWideNow] = useState(() => typeof window !== "undefined" && isWide());
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE_QUERY);
+    const on = () => setWideNow(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
 
   // the question mark over the atlas, written straight to the DOM: it changes
   // every frame of the scroll, and follows the scene's (tweened) progress
@@ -127,7 +136,7 @@ export function AtlasStage({
         }
       },
     });
-  }, [claim, paintFifth]);
+  }, [claim, paintFifth, wideNow]);
 
   return (
     <div
