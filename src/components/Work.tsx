@@ -33,8 +33,8 @@ function CaseStudyTeaser({ project }: { project: Project }) {
           </h3>
           <p className="t-body mt-5 text-field-ink-muted">
             {project.tagline}, built alone from the requirements meetings to production. The case study has the
-            12-model schema as a map you can walk, the application state machine, and what broke and how it was fixed,
-            all taken from the real repository.
+            12-model schema as a map you can walk, the application state machine, and the race the database referees,
+            replayed on a real PostgreSQL running in your browser (not production), all taken from the real repository.
           </p>
 
           <dl className="mt-9 grid grid-cols-2 gap-x-6 gap-y-7 border-t border-field-rule pt-6">
@@ -252,7 +252,7 @@ export function Work() {
       index="01"
       label="The evidence"
       title="A year of software other people depend on."
-      lede="Eight pieces of work from 2026. The first three have a full case study; the rest get one line each."
+      lede="Eight pieces of work from 2026, most depended-on first. Five have a full case study."
     >
       <div className="space-y-20 sm:space-y-28">
         <CaseStudyTeaser project={flagship} />

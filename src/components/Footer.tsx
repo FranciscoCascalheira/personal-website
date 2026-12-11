@@ -54,6 +54,13 @@ export function Footer() {
                 carries a tag, so I know it was read; the tab forgets it on
                 closing. The agenda counts nothing.
               </li>
+              <li>
+                Every number on this site is checked by a script against the
+                thing it describes: git for the commits, the database for the
+                positions, the council&rsquo;s published minutes for the
+                programme. A number it cannot locate fails the check, and so
+                does a dead citation.
+              </li>
               <li className="font-mono text-xs text-text-faint">
                 First load ≈ 372 kB compressed · measured at build, 11 Dec 2026
                 · the marble, the map and the database arrive on demand
