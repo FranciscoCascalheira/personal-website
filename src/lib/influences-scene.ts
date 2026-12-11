@@ -89,9 +89,11 @@ function cardTexture(f: Influence, img: HTMLImageElement | null, pal: Pal, serif
   g.fillStyle = pal.bg;
   g.font = `54px ${serif}`;
   g.fillText(f.name.length > 18 ? f.name.split(" ").slice(-1)[0] : f.name, 24, 446);
-  g.font = `500 22px ${mono}`;
-  g.globalAlpha = 0.7;
-  g.fillText(f.dates.toUpperCase(), 26, 492);
+  // in act III the card is ~0.4 of its size at ~215 px wide on screen (1440x900):
+  // 32 px here reads at ~13 px there; the old 22 px came out near 9
+  g.font = `500 32px ${mono}`;
+  g.globalAlpha = 0.85;
+  g.fillText(f.dates.toUpperCase(), 26, 502);
   g.globalAlpha = 1;
   g.strokeStyle = pal.bg;
   g.lineWidth = 2;

@@ -21,6 +21,11 @@ const NAMES: Record<string, { text: string; x: number; y: number; w: number; fli
   feup: [{ text: "FEUP", x: 49.9, y: 38.7, w: 8, flip: true }],
 };
 
+/** The light's lift on a cover (the home stays at 0). Luxembourg's relief, lit
+ *  low and dimmed outside the border, was too dark to read as the picture it is
+ *  here; its still (public/atlas/stills/luxembourg.webp) is captured with the same lift. */
+const LIFT: Record<string, number> = { luxembourg: 1.2 };
+
 export function CaseAtlasCover({
   station,
   still,
@@ -52,8 +57,8 @@ export function CaseAtlasCover({
     // back has its scroll restored by the browser, and keeps it.
     if (hostLive.current && !location.hash && slot.current.getBoundingClientRect().bottom < 0)
       window.scrollTo({ top: 0, behavior: "instant" });
-    return claim(slot.current, { station, onLive: setLive });
-  }, [claim, station]);
+    return claim(slot.current, { station, lift: LIFT[still] ?? 0, onLive: setLive });
+  }, [claim, station, still]);
   return (
     <section className="zone-night border-b border-border bg-bg py-16 sm:py-24">
       <Container className="grid items-start gap-10 lg:grid-cols-2">

@@ -37,6 +37,8 @@ export type AtlasHandle = {
   /** fly to a station (a case page's fixed place), whatever the scroll says */
   goto(p: number): void;
   setPointer(nx: number, ny: number): void;
+  /** a case cover's lift of the light (0 = the home's); the home claims with 0 */
+  setLift(k: number): void;
   /** no page wants the atlas, or the tab is hidden: no frames until it shows again */
   setVisible(visible: boolean): void;
   dispose(): void;
@@ -254,13 +256,33 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   // the outlines are simplified to ~3 km: right from a flight's height, wrong
   // over a city, so they only appear once the view is wide
   const contextLine = new THREE.LineBasicMaterial({ transparent: true, opacity: 0 });
+  // the graticule's own material: the same line, with a per-vertex alpha for its faded ends
+  const gridLine = new THREE.LineBasicMaterial({ transparent: true, opacity: 0, vertexColors: true });
   if (!opts.solo) {
     // the graticule: whole degrees from Portugal to Luxembourg, the flight's ruler
-    for (let lon = -10; lon <= 8; lon++) addRing([[lon, 36.5], [lon, 51]], contextLine);
+    // each line fades out over its last 1.5°, like the base relief's edge: no straight ends in flight
+    const addGrid = (ring: Ring) => {
+      const pts: THREE.Vector3[] = [];
+      const alpha: number[] = [];
+      ring.forEach(([lon, lat], i) => {
+        const p = local(lon, lat);
+        pts.push(new THREE.Vector3(p.x, p.y, 0.004));
+        const t = Math.min(1, Math.min(i, ring.length - 1 - i) * 0.5 / 1.5);
+        alpha.push(t * t * (3 - 2 * t));
+      });
+      const g = new THREE.BufferGeometry().setFromPoints(pts);
+      g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(alpha.flatMap((a) => [1, 1, 1, a])), 4));
+      scene.add(new THREE.Line(g, gridLine));
+    };
+    for (let lon = -10; lon <= 8; lon++) {
+      const ring: Ring = [];
+      for (let lat = 36.5; lat <= 51; lat += 0.5) ring.push([lon, lat]);
+      addGrid(ring);
+    }
     for (let lat = 37; lat <= 51; lat++) {
       const ring: Ring = [];
       for (let lon = -10.5; lon <= 8.5; lon += 0.5) ring.push([lon, lat]);
-      addRing(ring, contextLine);
+      addGrid(ring);
     }
     for (const r of coast) addRing(r, contextLine);
     for (const r of borders) addRing(r, contextLine);
@@ -560,6 +582,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     inkLine.color.copy(ink);
     faintLine.color.copy(ink);
     contextLine.color.copy(ink);
+    gridLine.color.copy(ink);
     amberLine.color.copy(amber);
     edgeLine.color.copy(ink);
     companyMat.color.copy(ink);
@@ -572,6 +595,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   // ---- sun ----
   let sunNow = opts.now ?? new Date();
   let sun = sunPosition(sunNow, stations[0].lat, stations[0].lon);
+  let lift = 0;
   const updateSun = (st: Station) => {
     if (!opts.now) sunNow = new Date();
     sun = sunPosition(sunNow, st.lat, st.lon);
@@ -588,8 +612,8 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     sunLight.shadow.camera.updateProjectionMatrix();
     // at night the city goes dark, so the lit windows are what you see
     const night = isNight(sun.altitude);
-    sunLight.intensity = night ? 0.35 : 2.6;
-    sky.intensity = night ? 0.25 : 0.7;
+    sunLight.intensity = (night ? 0.35 : 2.6) * (1 + lift * 0.5);
+    sky.intensity = (night ? 0.25 : 0.7) * (1 + lift);
     for (const b of builtLayers.values()) if (b !== "loading") b.setNight(night);
   };
   const sunTimer = opts.now ? undefined : setInterval(() => {
@@ -654,8 +678,8 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     };
     opts.onReadout?.(clock ? { ...lastReadout, clock } : lastReadout);
     const wide = Math.min(1, Math.max(0, (view.w - 40) / 160));
-    contextLine.opacity = 0.4 * wide;
-    contextLine.visible = wide > 0;
+    contextLine.opacity = gridLine.opacity = 0.4 * wide;
+    contextLine.visible = gridLine.visible = wide > 0;
     // the network belongs to Porto: it stands only near the Porto stations
     network.visible = leg.dwell && view.w < 60 && current.relief === "porto";
     // names only once the camera is down near a station
@@ -808,6 +832,12 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       hidden = !visible;
       if (visible) invalidate();
     },
+    setLift(k: number) {
+      if (k === lift) return;
+      lift = k;
+      updateSun(current);
+      invalidate();
+    },
     setPointer(nx: number, ny: number) {
       if (opts.still) return;
       pointer.tx = Math.max(-1, Math.min(1, nx));
@@ -827,7 +857,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       feupSig.userData.dispose?.();
       walkMat.dispose();
       for (const b of builtLayers.values()) if (b !== "loading") b.dispose();
-      for (const m of [...groundMats, seaMat, inkLine, faintLine, contextLine, amberLine, edgeLine, companyMat, candidateMat, paperMat, ghostMat]) m.dispose();
+      for (const m of [...groundMats, seaMat, inkLine, faintLine, contextLine, gridLine, amberLine, edgeLine, companyMat, candidateMat, paperMat, ghostMat]) m.dispose();
       renderer.dispose();
     },
   };

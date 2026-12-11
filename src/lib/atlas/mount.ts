@@ -70,7 +70,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
   const env = { ...opts, width: rect.width, height: rect.height, dpr: Math.min(window.devicePixelRatio || 1, 2), colors: colors() };
   const { onReadout, onFirstFrame, onSlow, ...data } = env;
 
-  let core: Pick<AtlasCore, "setProgress" | "goto" | "setPointer" | "setSize" | "setVisible" | "dispose"> | undefined;
+  let core: Pick<AtlasCore, "setProgress" | "goto" | "setPointer" | "setLift" | "setSize" | "setVisible" | "dispose"> | undefined;
   let canvas = newCanvas();
   if (typeof canvas.transferControlToOffscreen === "function" && typeof Worker === "function") {
     const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
@@ -92,6 +92,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
         setProgress: (p, cut) => worker.postMessage({ type: "progress", p, cut }),
         goto: (p) => worker.postMessage({ type: "goto", p }),
         setPointer: (x, y) => worker.postMessage({ type: "pointer", x, y }),
+        setLift: (k) => worker.postMessage({ type: "lift", k }),
         setSize: (w, h) => worker.postMessage({ type: "size", w, h }),
         setVisible: (visible) => worker.postMessage({ type: "visibility", visible }),
         dispose: () => worker.postMessage({ type: "dispose" }),
@@ -128,6 +129,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     setProgress: c.setProgress,
     goto: c.goto,
     setPointer: c.setPointer,
+    setLift: c.setLift,
     setVisible(visible) {
       wanted = visible;
       onVisibility();

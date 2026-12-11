@@ -15,6 +15,8 @@ import type { AtlasHandle, Readout } from "@/lib/atlas/scene";
 type ClaimOpts = {
   /** the page's scroll progress, re-read on every scroll and relayout */
   progress?: () => number;
+  /** a case cover's lift of the atlas's light, 0 (the home's) by default */
+  lift?: number;
   /** a fixed station: the atlas flies there once */
   station?: number;
   onReadout?: (r: Readout) => void;
@@ -107,6 +109,7 @@ export function AtlasHost({ children }: { children: ReactNode }) {
     const a = atlas.current;
     if (!c || !a || !env.current) return;
     follow();
+    a.setLift(c.lift ?? 0);
     if (c.station != null) {
       if (env.current.reduced.matches) a.setProgress(c.station);
       else a.goto(c.station);
