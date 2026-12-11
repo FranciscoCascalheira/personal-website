@@ -795,6 +795,20 @@ html.js .reveal[data-revealed="true"] .plate-fade {
   .atlas-stage:not([data-live]) .fifth-spacer {
     display: none;
   }
+  /* the still version closes the sheet across both columns, figure beside words */
+  .atlas-stage:not([data-live]) .fifth-panel {
+    grid-column: 1 / -1;
+  }
+  .atlas-stage:not([data-live]) .fifth-row {
+    display: flex;
+    align-items: center;
+    gap: 4rem;
+    margin-top: 2rem;
+  }
+  .atlas-stage:not([data-live]) .fifth-figure {
+    margin-top: 0;
+    flex-shrink: 0;
+  }
   .atlas-stage[data-live] .fifth-figure {
     display: none;
   }

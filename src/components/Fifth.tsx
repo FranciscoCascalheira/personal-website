@@ -13,7 +13,7 @@ export function FifthPanel() {
   return (
     <li
       data-atlas-station
-      className="journey-panel border-t border-border py-3 lg:border-t-0 lg:py-0"
+      className="journey-panel fifth-panel border-t border-border py-3 lg:border-t-0 lg:py-0"
     >
       {/* the climb's scroll: only a teaser passes while the camera rises */}
       <div className="fifth-spacer hidden lg:block lg:h-[90vh]">
@@ -35,7 +35,7 @@ export function FifthPanel() {
             Your team, possibly.
           </h3>
         </div>
-        <div className="max-lg:mt-4 max-lg:flex max-lg:items-start max-lg:gap-5">
+        <div className="fifth-row max-lg:mt-4 max-lg:flex max-lg:items-start max-lg:gap-5">
           <FifthFigure className="fifth-figure w-24 shrink-0 lg:mt-10 lg:w-44" />
           <div>
             <p className="t-body max-w-[30rem] text-text-muted lg:mt-2">
@@ -78,15 +78,17 @@ export function FifthFigure({ className }: { className?: string }) {
         <circle cx={dot.x} cy={dot.y} r={dot.r} />
       </clipPath>
       <circle cx={dot.x} cy={dot.y} r={dot.r} fill="var(--accent)" />
-      <path
-        d={OUTLINE}
-        clipPath="url(#fifth-dot)"
-        transform={`translate(${DOT_SHEET.x} ${DOT_SHEET.y}) scale(${DOT_SHEET.k})`}
-        fill="none"
-        stroke="var(--bg)"
-        strokeWidth={0.8}
-        vectorEffect="non-scaling-stroke"
-      />
+      {/* the clip sits on a group: on the path itself it would take the path's transform */}
+      <g clipPath="url(#fifth-dot)">
+        <path
+          d={OUTLINE}
+          transform={`translate(${DOT_SHEET.x} ${DOT_SHEET.y}) scale(${DOT_SHEET.k})`}
+          fill="none"
+          stroke="var(--bg)"
+          strokeWidth={0.8}
+          vectorEffect="non-scaling-stroke"
+        />
+      </g>
       {/* Porto (the city hall), Algés, Luxembourg */}
       {stations.slice(1, 4).map((s) => {
         const p = inDot(s.lon, s.lat);
