@@ -20,8 +20,8 @@ type Proof = {
  *  audit it. The marginalia/folio language lives in the numbered sections
  *  that follow; a masthead is full-bleed by convention. */
 const ledger = [
+  { n: String(PLACEMENTS.placed), k: "young people placed through it" },
   { n: "294", k: "commits, sole author (git)" },
-  { n: String(PLACEMENTS.positions), k: `positions in production, ${PLACEMENTS.placed} placed` },
   { n: "19.07.27", k: "free to start, full-time" },
   { n: "EU", k: "citizen, no visa needed" },
 ];
