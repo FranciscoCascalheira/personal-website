@@ -49,7 +49,7 @@ export const problem = {
 export const constraints = [
   {
     k: "Interrupts, not polling",
-    v: "Every device (timer, keyboard, mouse, real-time clock) is read through its hardware interrupt. Nothing burns CPU asking 'is there data yet?'. The process blocks in the kernel until hardware wakes it. Getting that wrong doesn't slow the game down; it hangs it.",
+    v: "Every device (timer, keyboard, mouse, real-time clock) is read through its hardware interrupt. Nothing burns CPU asking ‘is there data yet?’. The process blocks in the kernel until hardware wakes it. Getting that wrong doesn't slow the game down; it hangs it.",
   },
   {
     k: "No graphics library",
@@ -92,7 +92,7 @@ export const rtcPath = {
     { k: "wait for update-ended", v: "The chip updates once a second; reading mid-update returns garbage. The handler waits for the update-ended flag rather than racing it." },
     { k: "read the registers", v: "Seconds, minutes, hours, day, month, year, each read from its own register address on the CMOS bus." },
     { k: "BCD → binary", v: "The clock stores each field in binary-coded decimal: 0x59 means 59, not 89. Every field is converted: (bcd & 0x0f) + (bcd >> 4) * 10." },
-    { k: "stamp the score", v: "The decoded date and time are written next to a new high score, so the board reads '14 Jun · 21:30', a real timestamp, from the real chip." },
+    { k: "stamp the score", v: "The decoded date and time are written next to a new high score, so the board reads ‘14 Jun · 21:30’, a real timestamp, from the real chip." },
   ],
   caption: "fig. 2 — reading the wall clock out of the CMOS chip, done properly · devices/rtc.c, mine",
 } as const;
@@ -129,6 +129,6 @@ export const myPart = {
 export const outcome = {
   paragraphs: [
     "KeyBlitz was delivered, demoed on MINIX 3, and graded. It runs, and that is the only corroboration this page has: the working game and the code you could open and read. No outside authority vouches for it. That makes it the weakest-corroborated of the five case studies here: there is no council minute, no production database, no examiner's rubric quoted, because the claim doesn't need one. The claim is only that I can work at this level, and a running game built from raw drivers is its own proof.",
-    "That is the whole reason it's in the dossier. The other four case studies all live at the top of the stack: TypeScript, Python, Prisma, Firebase, React. This one is the counterweight: a device driver and a framebuffer and a microkernel, in C, with nothing underneath. Breadth is the argument, and you can only make it by showing both ends.",
+    "That is the whole reason it’s in the dossier. The other four case studies all live at the top of the stack: TypeScript, Python, Prisma, Firebase, React. This one is the counterweight: a device driver and a framebuffer and a microkernel, in C, with nothing underneath. Breadth is the argument, and you can only make it by showing both ends.",
   ],
 } as const;

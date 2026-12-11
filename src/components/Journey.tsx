@@ -148,7 +148,7 @@ export function Journey() {
                         href={p.work[0].href}
                         className="accent-underline inline-flex min-h-11 items-center"
                       >
-                        Read the case study →
+                        Read the case study&nbsp;→
                       </Link>
                     </p>
                   )}

@@ -146,12 +146,12 @@ function ExhibitIndex({ items }: { items: Project[] }) {
               <p className="mt-1 flex flex-wrap gap-x-5 text-sm text-text">
                 {p.caseStudyHref ? (
                   <Link href={p.caseStudyHref} className={rowLink}>
-                    Read the case study →
+                    Read the case study&nbsp;→
                   </Link>
                 ) : null}
                 {p.links?.map((l) => (
                   <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className={rowLink}>
-                    {l.label} ↗
+                    {l.label}&nbsp;↗
                   </a>
                 ))}
               </p>

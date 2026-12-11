@@ -335,7 +335,7 @@ export const teamwork = [
 
 export const outcome = {
   paragraphs: [
-    "EngineHER shipped as a delivered, accepted academic project: four tagged releases across three sprints, a CI pipeline that gated every merge, and 127 automated tests behind it. It is not in production and carries no live users; it was built, demoed, graded and handed in, which is what \"delivered\" means on this site.",
+    "EngineHER shipped as a delivered, accepted academic project: four tagged releases across three sprints, a CI pipeline that gated every merge, and 127 automated tests behind it. It is not in production and carries no live users; it was built, demoed, graded and handed in, which is what “delivered” means on this site.",
     "This case study claims one thing: five people coordinated well enough, for three months, that the commit graph, the pull requests and the course's own rubric all say the same thing independently. My part in it was architecture and integration: the data model above, and the plumbing between the screens the rest of the team built on top of it.",
     "The professor's assessment is the strongest single piece of evidence here, because I did not write it. An examiner with no reason to flatter the team scored the process as well as the app, and scored both well.",
   ],

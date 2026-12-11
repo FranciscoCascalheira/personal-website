@@ -178,6 +178,14 @@ body {
     color: var(--text);
     text-wrap: balance;
   }
+  /* no one-word last lines in running text (ignored where unsupported) */
+  p,
+  li,
+  dd,
+  figcaption,
+  blockquote {
+    text-wrap: pretty;
+  }
 }
 
 /* thin, unobtrusive scrollbar */
@@ -798,6 +806,11 @@ html.js .reveal[data-revealed="true"] .plate-fade {
   /* the still version closes the sheet across both columns, figure beside words */
   .atlas-stage:not([data-live]) .fifth-panel {
     grid-column: 1 / -1;
+  }
+  /* the full screen of the flight's last frame is for a live atlas */
+  .atlas-stage:not([data-live]) .fifth-text {
+    min-height: 0;
+    padding-block: 2rem;
   }
   .atlas-stage:not([data-live]) .fifth-row {
     display: flex;
