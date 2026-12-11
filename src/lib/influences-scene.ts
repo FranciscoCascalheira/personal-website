@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { influences, type Influence } from "./influences.ts";
 import { byBirth } from "./influence-dates.ts";
 import { birthBits } from "./tape.ts";
+import { ACT_TURN, ACT_TAPE } from "./cave-acts.ts";
 
 /** The influences as Plato's cave and Turing's machine, driven by one number.
  *
@@ -36,8 +37,6 @@ export type InfluencesHandle = {
 
 type Fig = { f: Influence; card: THREE.Mesh };
 
-const ACT_TURN: [number, number] = [0.38, 0.6];
-const ACT_TAPE: [number, number] = [0.7, 0.88];
 const CELL = 1.12;
 const FIRE = 260; // the fire's full intensity, before the walk out
 const RIM = new THREE.Vector3(6.4, 3.4, 16.5); // behind Plato's bust, on the cards' side

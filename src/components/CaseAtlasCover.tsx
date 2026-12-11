@@ -2,6 +2,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useAtlas } from "./AtlasHost";
 import { Container } from "./Section";
+import { ATLAS_MASK, canFly } from "@/lib/screen";
 
 /** A case study's night cover standing on the place the work happened: the
  *  live atlas where it can run (≥1024px, motion allowed), the station's still
@@ -46,10 +47,8 @@ export function CaseAtlasCover({
     hostLive.current = isHostLive;
   });
   useLayoutEffect(() => {
-    const wide = matchMedia("(min-width: 1024px)").matches;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const off = new URLSearchParams(location.search).get("atlas") === "off";
-    if (!claim || !slot.current || !wide || reduced || off) return;
+    if (!claim || !slot.current || !canFly() || off) return;
     // arriving from deep in the home, the router's smooth scroll to the top lands
     // only after the view transition's new picture is taken: the cover would be
     // off screen in it and the frame would fly up and away. Take the top at once.
@@ -67,7 +66,7 @@ export function CaseAtlasCover({
           ref={slot}
           className="relative aspect-[4/3] w-full"
           // the home stage's oval fade: the frame copies it from the slot, the still wears it too
-          style={{ maskImage: "radial-gradient(closest-side, #000 72%, transparent)" }}
+          style={{ maskImage: ATLAS_MASK }}
         >
           {!live && (
             // eslint-disable-next-line @next/next/no-img-element

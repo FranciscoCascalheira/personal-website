@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import type { Readout } from "@/lib/atlas/scene";
 import { useAtlas } from "@/components/AtlasHost";
 import { BARS } from "@/lib/atlas/stations";
+import { ATLAS_MASK, isWide } from "@/lib/screen";
 
 /** The stage the atlas stands on: the right half of the screen, fixed while
  *  the hero and the places scroll past on the left. The server renders fig. 0's
@@ -51,7 +52,7 @@ export function AtlasStage({
       if (b) b.style.display = "none";
       return;
     }
-    const wide = window.matchMedia("(min-width: 1024px)").matches;
+    const wide = isWide();
     const slot = wide
       ? null
       : (wrap.current?.querySelector<HTMLElement>("[data-atlas-slot]") ?? null);
@@ -127,7 +128,7 @@ export function AtlasStage({
             className="absolute left-0 right-10 top-16 bottom-36"
             // one oval fade for relief and line work alike, so no stroke is cut by the canvas edge
             style={{
-              maskImage: "radial-gradient(closest-side, #000 72%, transparent)",
+              maskImage: ATLAS_MASK,
             }}
           />
           {live && readout && !onCover && (

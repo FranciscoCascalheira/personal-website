@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import type { AtlasHandle, Readout } from "@/lib/atlas/scene";
+import { isWide, REDUCED_QUERY, WIDE_QUERY } from "@/lib/screen";
 
 type ClaimOpts = {
   /** the page's scroll progress, re-read on every scroll and relayout */
@@ -142,9 +143,9 @@ export function AtlasHost({ children }: { children: ReactNode }) {
     if (!f || !c) return;
     const q = new URLSearchParams(window.location.search);
     const forced = q.get("atlas") === "on";
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduced = window.matchMedia(REDUCED_QUERY);
     // any wide screen flies (a tablet in landscape too)
-    const flights = window.matchMedia("(min-width: 1024px)").matches;
+    const flights = isWide();
     env.current = { reduced, flights, forced };
     state.current = "pending";
     const mine = ++gen.current.n;
@@ -269,7 +270,7 @@ export function AtlasHost({ children }: { children: ReactNode }) {
     if (current.current && state.current === "idle") attach(current.current);
     if (current.current && frame.current) frame.current.style.viewTransitionName = "atlas";
     const fine = window.matchMedia("(pointer: fine)");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduced = window.matchMedia(REDUCED_QUERY);
     const onPointer = (e: PointerEvent) => {
       if (!current.current || !env.current?.flights || !fine.matches) return;
       atlas.current?.setPointer(
@@ -284,7 +285,7 @@ export function AtlasHost({ children }: { children: ReactNode }) {
     // the atlas fixes `flights` and `solo` when it mounts: a window that crosses
     // the width where they change (a resize, a tablet turned over) gets a new
     // atlas, not the old one's still frame. A stood-down atlas stays down.
-    const wide = window.matchMedia("(min-width: 1024px)");
+    const wide = window.matchMedia(WIDE_QUERY);
     const onWide = () => {
       const e = env.current;
       if (!e || e.flights === wide.matches || state.current === "failed" || state.current === "idle") return;

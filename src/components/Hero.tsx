@@ -6,6 +6,7 @@ import { MagneticLink } from "./MagneticLink";
 import { publicRecord } from "@/lib/case-study";
 import { site } from "@/lib/site";
 import { PLACEMENTS } from "@/lib/atlas/stations";
+import { ATLAS_MASK } from "@/lib/screen";
 
 type Proof = {
   productionOk: boolean;
@@ -61,7 +62,7 @@ export function Hero({ proof }: { proof: Proof }) {
           <div
             data-atlas-slot
             className="absolute inset-0 opacity-0 transition-opacity duration-700 ease-[var(--ease-press)]"
-            style={{ maskImage: "radial-gradient(closest-side, #000 72%, transparent)" }}
+            style={{ maskImage: ATLAS_MASK }}
           />
         </div>
         <noscript>

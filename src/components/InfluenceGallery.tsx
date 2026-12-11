@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { influences } from "@/lib/influences";
 import { byBirth } from "@/lib/influence-dates";
 import type { InfluencesHandle } from "@/lib/influences-scene";
+import { ACT_STARTS, EXIT } from "@/lib/cave-acts";
+import { isWide, prefersReducedMotion } from "@/lib/screen";
 
 const born = byBirth(influences);
 
@@ -14,12 +16,10 @@ function toPaper() {
 }
 
 const ACTS = [
-  { at: 0, label: "The cave" },
-  { at: 0.38, label: "The fire" },
-  { at: 0.74, label: "The machine" },
+  { at: ACT_STARTS.cave, label: "The cave" },
+  { at: ACT_STARTS.fire, label: "The fire" },
+  { at: ACT_STARTS.machine, label: "The machine" },
 ];
-// the last 8% of the track is the walk out of the cave into daylight
-const EXIT = 0.92;
 
 /** The appendix's figures as Plato's cave and Turing's machine, on wide screens
  *  with motion and WebGL. Everywhere else (a phone, reduced motion, no WebGL,
@@ -72,8 +72,8 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
   // decide, then wait until the section is near. No scene, no cave: the appendix
   // is the record, on paper, all at once (and so is a scene that fails to load)
   useEffect(() => {
-    const wide = window.matchMedia("(min-width: 1024px)").matches;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const wide = isWide();
+    const still = prefersReducedMotion();
     const anchor = document.getElementById("appendix");
     // the WebGL probe blocks on the GPU process: only where the cave could run at all
     if (!wide || still || !anchor || !document.createElement("canvas").getContext("webgl2")) return toPaper();
@@ -160,7 +160,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
     const t = track.current;
     if (!t) return;
     const top = t.getBoundingClientRect().top + window.scrollY;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = prefersReducedMotion();
     window.scrollTo({ top: top + (at + 0.02) * (t.offsetHeight - window.innerHeight), behavior: reduced ? "auto" : "smooth" });
   };
 
