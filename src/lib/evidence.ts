@@ -84,6 +84,71 @@ export const evidence: Record<string, Entry> = {
   "atlas · feup on its relief": { group: "site", method: "the station’s coordinates against the bounds in the relief file’s header" },
 };
 
+/** What each check shows, in a sentence a reader can take in; only what the ledger detail and the method prove. */
+export const says: Record<string, string> = {
+  "sole author on master": "One author wrote all of master — git lists 294 commits, all under one name.",
+  "commit count · abstract metric": "294 commits — the case study’s figure matches the git history.",
+  "commit count · data.ts metric": "294 commits — the project card’s figure matches the git history.",
+  "commit count · hero docket": "294 commits — the cover’s ledger matches the git history.",
+  "commit count · fig. 0 cartouche": "294 commits — the figure engraved on fig. 0 matches the git history.",
+  "note · unmerged work exists": "14 more commits sit on branches that never merged; the site counts master’s 294 on purpose.",
+  "fig. 0 programme name": "The programme name engraved on fig. 0 appears 45 times in the platform’s source.",
+  "model count · abstract": "12 data models — the schema defines exactly 12.",
+  "model count · fig. 0 cartouche": "12 data models — the figure on fig. 0 matches the schema.",
+  "fig. 3 docket · matches git": "The audit commit’s docket (date, 34 files, +628 −193) matches what git reports.",
+  "decisions · every cited commit exists on master": "All 4 commits the decision log cites exist on master.",
+  "audit commit a380592 is history, not an advisory": "The audit commit is part of master’s history, with 74 commits after it.",
+  "positions · footnote names the count and a date": "The footnote on 99 positions names its query and the date, 16 Jul 2026.",
+  "placements · PLACEMENTS.placed agrees with the allocation minutes": "60 young people placed — the council’s allocation minutes list 60 places filled.",
+  "positions · every claim site agrees": "99 positions — all 3 places that state it say the same number.",
+  "positions · checked against production": "99 positions — the production database holds 99 vacancy rows.",
+  "positions · slot_number is still an ordinal, not a count": "Counting rows gives the right number: all 60 companies number their slots 1 to n.",
+  "public record · every cited source is still the document cited": "All 4 public sources the case study cites still answer with the text it quotes.",
+  "nav · flagship links to its case study": "The flagship project on the home page links to its case study.",
+  "nav · every case-study route exists": "All 5 case-study pages the site links to exist.",
+  "availability · re-stated within 90 days": "“Available for work” was last stated on 11 Dec 2026, inside the 90-day limit.",
+  "unispot commits · case study": "523 of 596 commits are mine — the case study’s split matches git.",
+  "unispot commits · ledger": "523 of 596 commits are mine — the cover’s ledger matches git.",
+  "unispot · collaborative, not solo": "Three people committed; two colleagues wrote the other 73.",
+  "unispot · model count": "18 data models — the caption matches the schema.",
+  "unispot · bars run": "18 bars run — the festival database holds 18 bar stations for NOS 2026.",
+  "unispot · staff rostered": "209 staff rostered — the festival database holds 209 distinct employees.",
+  "unispot · shifts": "614 shifts — the festival database holds 614 shift rows.",
+  "unispot · clock events": "944 clock events — the festival database holds 944 time records.",
+  "unispot · database bars are the map's green set": "The 12 numbered bars in the database are exactly the green nodes on the festival map.",
+  "unispot public record · every cited source is still the document cited": "Both public sources the UniSpot case cites still answer with the text it quotes.",
+  "engineher · commit split": "I wrote 109 of 320 commits in a team of five; no one wrote more than 34.1%.",
+  "engineher releases · abstract metric": "4 releases — the case study matches the repository’s tags.",
+  "engineher releases · data.ts metric": "4 releases — the project card matches the repository’s tags.",
+  "engineher tests · abstract metric": "127 automated tests — the case study matches a count of the test calls.",
+  "engineher tests · data.ts metric": "127 automated tests — the project card matches a count of the test calls.",
+  "engineher · CI workflow present": "The repository has a continuous-integration workflow file.",
+  "engineher · fig. 3 cadence matches git": "Fig. 3’s five lanes over three months add up to git’s 320 commits.",
+  "engineher · assessment matches the rubric": "The team’s 4.3 and 0.538 of 0.600 match the course’s grading sheet.",
+  "engineher · fig. 4 activity scores match the rubric": "All 9 activity scores on fig. 4 match the team’s grading sheet.",
+  "engineher · fig. 4 climb is the real sequence": "The climb on fig. 4 (5, 8, 17, 19) is the grading sheet’s own sequence.",
+  "engineher · pull requests (§4.2)": "All 5 pull requests I opened are accounted for; teammates merged 12 of 35.",
+  "keyblitz · lines of C": "4.8k lines of C — a count of the project’s source files gives 4,830.",
+  "keyblitz · four interrupt lines": "Four devices subscribe to interrupts in main.c: timer, keyboard, mouse and clock.",
+  "keyblitz · the RTC driver is mine": "I wrote 92 of the 146 lines in the clock driver (63%), by git blame.",
+  "keyblitz · the interface layer is mine": "I wrote all 35 lines of the interface layer, by git blame.",
+  "keyblitz · fig. 2 · the RTC decodes BCD": "The clock driver converts BCD to binary, as fig. 2 shows.",
+  "planner commits · case study": "172 of 215 commits are mine — the case study matches git.",
+  "planner commits · ledger": "172 of 215 commits are mine — the cover’s ledger matches git.",
+  "planner · two colleagues": "Two other people committed to the planner before the code stop.",
+  "planner · figures match the repository's documentation": "All 12 figures quoted for the planner appear in the repository’s own README.",
+  "planner · every cited commit exists and is mine": "All 5 commits the case study cites exist, and I authored them.",
+  "planner · tests": "363 backend tests and 33 front-end test files, counted on 8 Dec 2026.",
+  "planner · proposal length": "The technical proposal runs 51 pages and the requirements matrix 13.",
+  "student app · commits, sole author": "The student app has 517 commits, all by one author.",
+  "student app · test files": "The student app has 52 test files.",
+  "atlas · stations found": "All 6 places the atlas shows are in its station table.",
+  "atlas · porto on its relief": "Each Porto station sits inside the area its relief model covers.",
+  "atlas · alges on its relief": "Alges sits inside the area its relief model covers.",
+  "atlas · luxembourg on its relief": "Luxembourg sits inside the area its relief model covers.",
+  "atlas · feup on its relief": "FEUP sits inside the area its relief model covers.",
+};
+
 /** the groups of the register, in the order the dossier numbers them */
 export const groups: { id: EvidenceGroup; title: string; href?: string }[] = [
   { id: "opportonities", title: "opPORTOnities", href: "/work/opportonities" },
@@ -103,7 +168,7 @@ export function register() {
     const n = (seen.get(base) ?? 0) + 1;
     seen.set(base, n);
     const e = evidence[c.name];
-    return { ...c, id: n > 1 ? `${base}-${n}` : base, ...e };
+    return { ...c, id: n > 1 ? `${base}-${n}` : base, ...e, says: says[c.name] };
   });
 }
 

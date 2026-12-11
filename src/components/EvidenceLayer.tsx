@@ -59,8 +59,9 @@ function Note({ name, mark }: { name: string; mark: number }) {
           Supported
         </span>
       </div>
-      <p className="mt-2 font-mono text-xs text-text">{r.name}</p>
-      <p className="mt-1 text-sm leading-relaxed text-text">{r.detail}</p>
+      <p className="mt-2 text-sm leading-snug text-text">{r.says}</p>
+      <p className="mt-2 font-mono text-[0.68rem] text-text-faint">{r.name}</p>
+      <p className="mt-2 text-xs leading-relaxed text-text-muted">{r.detail}</p>
       <p className="mono-label mt-3">Method</p>
       <code className="mt-1 block break-words font-mono text-[0.68rem] leading-relaxed text-text-faint">{r.method}</code>
       {src && (

@@ -84,7 +84,10 @@ export default function EvidencePage() {
                     id={r.id}
                     className="scroll-mt-24 grid gap-2 border-t border-border py-6 [break-inside:avoid] md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.6fr)_12rem] md:items-baseline md:gap-6"
                   >
-                    <p className="font-mono text-xs text-text">{r.name}</p>
+                    <div>
+                      <p className="text-base leading-snug text-text">{r.says}</p>
+                      <p className="mt-2 font-mono text-[0.68rem] text-text-faint">{r.name}</p>
+                    </div>
                     <div>
                       <p className="text-sm leading-relaxed text-text-muted">{r.detail}</p>
                       <code className="mt-2 block break-words font-mono text-[0.68rem] leading-relaxed text-text-faint">{r.method}</code>
