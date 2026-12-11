@@ -202,6 +202,10 @@
       "detail": "2 other authors up to the code stop"
     },
     {
+      "name": "planner · strip figures match the documentation",
+      "detail": "9.9% error and 85.9% of routes, as backend/README.md states them"
+    },
+    {
       "name": "planner · figures match the repository's documentation",
       "detail": "12 quoted, 12 found"
     },
@@ -252,6 +256,30 @@
     {
       "name": "atlas · porto on its relief",
       "detail": "41.1418, -8.6115 in porto [41.115–41.195 N, -8.7–-8.54 E]"
+    },
+    {
+      "name": "ledger card · bars run",
+      "detail": "18 — the same as the case study"
+    },
+    {
+      "name": "ledger card · staff rostered",
+      "detail": "209 — the same as the case study"
+    },
+    {
+      "name": "ledger card · clock events",
+      "detail": "944 — the same as the case study"
+    },
+    {
+      "name": "ledger card · lines of C",
+      "detail": "4.8k — the same as the case study"
+    },
+    {
+      "name": "ledger card · cost-model error",
+      "detail": "9.9% — the same as the case study"
+    },
+    {
+      "name": "ledger card · page proposal",
+      "detail": "51 — the same as the case study"
     }
   ]
 }

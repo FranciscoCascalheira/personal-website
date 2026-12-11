@@ -1140,6 +1140,15 @@ if (!existsSync(join(PLANNER, "backend/README.md"))) {
     ["school-day lines, 4.3 M km", "make 4.3 M km of the gap"],
   ];
   const missing = quoted.filter(([, text]) => !readme.includes(text)).map(([what]) => what);
+  // The strip on the case page states two of those figures as bare numbers.
+  const strip = readFileSync(PLANNER_LIB, "utf8");
+  const stripVal = (label) => strip.match(new RegExp(`value:\\s*"([\\d.]+)%",\\s*\\n?\\s*label:\\s*"${label}"`))?.[1];
+  const err = stripVal("cost-model error"), routes = stripVal("of routes within 10%");
+  record(
+    "planner · strip figures match the documentation",
+    !!err && !!routes && readme.includes(`with priors only, ${err} % mean absolute error`) && readme.includes(`${routes} % of 7,458 measurable pairs`),
+    `${err}% error and ${routes}% of routes, as backend/README.md states them`,
+  );
   record(
     "planner · figures match the repository's documentation",
     missing.length === 0,
@@ -1232,6 +1241,32 @@ if (!existsSync(join(RN, "src"))) {
 }
 
 // ── report ───────────────────────────────────────────────────────────────────
+// ── The ledger cards on the home page ────────────────────────────────────────
+// The home page repeats some case-study figures on its cards. The case copy is
+// the one checked against its source above; the card must say the same thing,
+// or the home page states a number nothing checked.
+{
+  const metricIn = (file, label) =>
+    readFileSync(file, "utf8").match(new RegExp(`value:\\s*"([^"]+)",\\s*\\n?\\s*label:\\s*"${label}"`))?.[1] ?? null;
+  const cards = [
+    ["bars run", US],
+    ["staff rostered", US],
+    ["clock events", US],
+    ["lines of C", "src/lib/case-study-lcom.ts"],
+    ["cost-model error", "src/lib/case-study-planner.ts"],
+    ["page proposal", "src/lib/case-study-planner.ts"],
+  ];
+  for (const [label, file] of cards) {
+    const card = metricIn("src/lib/data.ts", label);
+    const kase = metricIn(file, label);
+    record(
+      `ledger card · ${label}`,
+      card !== null && card === kase,
+      card === null ? `no "${label}" card in data.ts` : card === kase ? `${card} — the same as the case study` : `card says ${card}, case study says ${kase}`,
+    );
+  }
+}
+
 // a block skipped for want of a source repo checked nothing: it is out of reach, not ok
 const isSkipped = (r) => r.ok && r.detail.startsWith("skipped");
 const skipped = results.filter(isSkipped).length;
