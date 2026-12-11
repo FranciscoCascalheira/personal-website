@@ -110,7 +110,7 @@ export default function CheckingTheClaimsPage() {
             cites as evidence has to exist on the main branch.
           </p>
           <p>
-            The commit count is checked in four places, because the 308 survived when its copies drifted apart one at a time. A second script weighs the page after every build.
+            The commit count is checked in four places, because the 308 survived when its copies drifted apart one at a time. A second script weighs the page after every build. Every check, with its command and the date of its last run, is listed in <Link href="/evidence" className="accent-underline text-text">the register</Link>.
           </p>
           
           <ol className="list-decimal space-y-3 pl-5 text-text">

@@ -1,4 +1,5 @@
 import { Claim } from "@/components/Claim";
+import { EvidenceSwitch } from "@/components/EvidenceSwitch";
 import { abstractChecks } from "@/lib/claims";
 import { ViewTransition } from "react";
 import { CaseBar } from "@/components/case/CaseBar";
@@ -47,6 +48,7 @@ export default function PlannerCaseStudyPage() {
             ← Francisco Cascalheira
           </Link>
           <div className="flex items-center gap-4">
+            <EvidenceSwitch />
             <span className="mono-label hidden sm:block">{caseMeta.docId}</span>
           </div>
         </Container>

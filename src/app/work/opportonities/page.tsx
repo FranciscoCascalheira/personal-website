@@ -25,6 +25,7 @@ import { getProductionStatus } from "@/lib/proof";
 import { DocSection } from "@/components/case/DocSection";
 import { CaseEnd } from "@/components/case/CaseEnd";
 import { Claim } from "@/components/Claim";
+import { EvidenceSwitch } from "@/components/EvidenceSwitch";
 import { abstractChecks } from "@/lib/claims";
 
 export const metadata: Metadata = {
@@ -73,6 +74,7 @@ export default async function CaseStudyPage() {
             ← Francisco Cascalheira
           </Link>
           <div className="flex items-center gap-4">
+            <EvidenceSwitch />
             <span className="mono-label hidden sm:block">{caseMeta.docId}</span>
           </div>
         </Container>
