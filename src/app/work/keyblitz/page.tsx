@@ -186,9 +186,9 @@ export default function KeyBlitzCaseStudyPage() {
             <p className="measure text-lg leading-relaxed text-text-muted">{abstract.body}</p>
           </Reveal>
           <Reveal delay={100}>
-            <dl className="mt-10 grid grid-cols-2 gap-y-8 border-t border-border-strong pt-6 lg:grid-cols-4">
+            <dl className="mt-10 grid grid-cols-2 gap-y-8 border-t border-border-strong pt-6 xl:grid-cols-4">
               {abstract.metrics.map((m, i) => (
-                <div key={m.label} className={i > 0 ? "lg:border-l lg:border-border lg:pl-8" : ""}>
+                <div key={m.label} className={i > 0 ? "xl:border-l xl:border-border xl:pl-8" : ""}>
                   <dt className="t-num text-text">{m.value}</dt>
                   <dd className="mono-label mt-3">{m.label}</dd>
                   {"footnote" in m && m.footnote ? (

@@ -236,7 +236,7 @@ export function RaceCondition() {
           </p>
         </div>
 
-        <div className="mt-3 overflow-x-auto overscroll-x-contain">
+        <div className="relative mt-3 overflow-x-auto overscroll-x-contain">
           <table className="min-w-[26rem] border-collapse text-left font-mono text-xs">
             <thead>
               <tr className="border-b border-border">
