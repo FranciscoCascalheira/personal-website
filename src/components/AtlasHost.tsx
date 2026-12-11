@@ -331,7 +331,7 @@ export function AtlasHost({ children }: { children: ReactNode }) {
       state.current = "idle";
       g.n++;
     };
-  }, [attach, onScroll, standDown]);
+  }, [attach, onScroll, show, standDown]);
 
   const value = useMemo(() => ({ claim, live }), [claim, live]);
   return (
