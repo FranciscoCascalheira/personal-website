@@ -62,7 +62,7 @@ export function Footer() {
                 cannot find in the page fails the check.
               </li>
               <li className="font-mono text-xs text-text-faint">
-                First load ≈ 372 kB compressed · measured at build, 11 Dec 2026
+                First load ≈ 376 kB compressed · measured at build, 11 Dec 2026
                 · the marble, the map and the database arrive on demand
               </li>
             </ul>
