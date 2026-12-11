@@ -216,7 +216,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
             </span>
             {/* the cave opens on Plato's own line, and on why the shadows blur */}
             {act === 0 && (
-              <figure className="pointer-events-none absolute left-64 top-24 max-w-xl">
+              <figure className="pointer-events-none absolute left-64 top-36 max-w-xl">
                 <blockquote className="t-section font-serif italic">
                   “To them, I said, the truth would be literally nothing but the shadows of the images.”
                 </blockquote>
@@ -224,9 +224,11 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
                 <p className="mt-4 text-sm text-text-muted">The shadows are blurred on purpose: it is all the prisoners have.</p>
               </figure>
             )}
-            {/* the three acts, a rail the reader can also travel by */}
-            <nav inert={!!open} aria-label="Acts" className="absolute left-6 top-1/2 -translate-y-1/2 bg-bg py-3 pr-4">
-              <ol className="flex flex-col gap-4">
+            {/* the three acts, a rail the reader can also travel by; it runs along the top
+                right, the band no act stages anything in (Plato's line starts below it), so no
+                card or bust passes under it */}
+            <nav inert={!!open} aria-label="Acts" className="absolute right-10 top-24">
+              <ol className="flex gap-6">
                 {ACTS.map((a, i) => (
                   <li key={a.label}>
                     <button
