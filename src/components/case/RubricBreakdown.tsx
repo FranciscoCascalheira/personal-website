@@ -33,9 +33,9 @@ export function RubricBreakdown() {
             >
               <span className="text-[0.8rem] leading-tight text-text-muted">{c.name}</span>
               {/* Neutral ink, not amber: on this page amber means "the signal"
-                  (my lane in fig. 0/3). These bars rank the team's score — the
+                  (my lane in fig. 0/3). These bars rank the team’s score — the
                   numbers carry it — so they stay ink and let the 17.9/20
-                  headline own the first read. The one amber here is the climb's
+                  headline own the first read. The one amber here is the climb’s
                   endpoint below. */}
               <span aria-hidden className="h-2.5 w-full bg-border/60">
                 <span

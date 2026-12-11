@@ -225,7 +225,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
               </figure>
             )}
             {/* the three acts, a rail the reader can also travel by; it runs along the top
-                right, the band no act stages anything in (Plato's line starts below it), so no
+                right, the band no act stages anything in (Plato’s line starts below it), so no
                 card or bust passes under it */}
             <nav inert={!!open} aria-label="Acts" className="absolute right-10 top-24">
               <ol className="flex gap-6">

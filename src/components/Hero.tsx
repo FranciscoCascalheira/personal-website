@@ -35,7 +35,7 @@ export function Hero({ proof }: { proof: Proof }) {
         {/* running header — horizontal masthead strip.
             immediate: the whole masthead is above the fold, so it plays its
             rise-in as a CSS load animation rather than waiting for hydration —
-            the LCP text is in this block's neighbours and must paint on first
+            the LCP text is in this block’s neighbours and must paint on first
             render, not ~3s later on a slow phone. */}
         <Reveal
           as="div"

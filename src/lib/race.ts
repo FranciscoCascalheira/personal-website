@@ -153,7 +153,7 @@ const outerCheck = (actor: Actor, app: string): RaceStep => ({
   note:
     actor === "T2"
       ? "The same answer T1 got. T1 has not committed, so there is nothing here for T2 to see."
-      : "The handler's own check, outside the transaction.",
+      : "The handler’s own check, outside the transaction.",
 });
 
 const begin = (actor: Actor, phase: Phase): RaceStep => ({
@@ -263,7 +263,7 @@ export const raceGuards: Guard[] = [
     commit: "a380592",
     date: "1 Apr 2026 — the audit of fig. 3",
     summary:
-      "The transaction re-reads the candidate's status before writing, and rejects the competing selections too.",
+      "The transaction re-reads the candidate’s status before writing, and rejects the competing selections too.",
     spotlight: {
       at: "T2-reread",
       text: "Beta does ask, but inside the window, so it is told ACTIVE and believes it",
@@ -285,7 +285,7 @@ export const raceGuards: Guard[] = [
         kind: "check",
         sql: "SELECT status FROM young_profiles WHERE id = 'y_01';",
         expect: "ACTIVE",
-        note: "The audit's new line: look again, inside the transaction.",
+        note: "The audit’s new line: look again, inside the transaction.",
       },
       {
         id: "T2-reread",
@@ -387,7 +387,7 @@ export const raceGuards: Guard[] = [
       "The guard stops being a question and becomes the write: claim the candidate conditionally, and believe the row count.",
     spotlight: {
       at: "T2-claim",
-      text: "Beta's question is its write, and it lands after the flip: BLOCKED, no rows, 409",
+      text: "Beta’s question is its write, and it lands after the flip: BLOCKED, no rows, 409",
     },
     matches: 1,
     verdict: "one placement, one 409",
@@ -472,11 +472,11 @@ export const raceError = {
 } as const;
 
 export const raceIntro =
-  "Exhibit 3.4 says a candidate could be placed twice. Rather than ask you to take that on trust, here it is: a real Postgres, compiled to WebAssembly and running in this page, with the real schema and the real guards from three points in the repository's history. Move the lever, fire both confirmations into the same instant, and watch which ones the database is able to refuse.";
+  "Exhibit 3.4 says a candidate could be placed twice. Rather than ask you to take that on trust, here it is: a real Postgres, compiled to WebAssembly and running in this page, with the real schema and the real guards from three points in the repository’s history. Move the lever, fire both confirmations into the same instant, and watch which ones the database is able to refuse.";
 
 export const raceCaption =
   "fig. 4 — one candidate, two companies, the same instant · real PostgreSQL 18 (PGlite) in your browser, not the production database · the real schema sanitised to shapes · pre-fix guards are history, not advisories";
 
 /** How the interleave is produced, stated plainly rather than implied. */
 export const raceMethod =
-  "PGlite is a single-connection Postgres, so there is no second client to race against. The interleave is produced with two-phase commit: T1 does its work and PREPAREs (holding its locks, uncommitted) while T2 reads the pre-T1 world, which is the race window itself; T2's writes then land after T1 commits, exactly where a real lock-wait would have released them. Under READ COMMITTED each statement takes its own snapshot, so this schedule is indistinguishable, from T2's side, from two genuinely concurrent clients. The MVCC, the constraints and the row counts are Postgres's own.";
+  "PGlite is a single-connection Postgres, so there is no second client to race against. The interleave is produced with two-phase commit: T1 does its work and PREPAREs (holding its locks, uncommitted) while T2 reads the pre-T1 world, which is the race window itself; T2's writes then land after T1 commits, exactly where a real lock-wait would have released them. Under READ COMMITTED each statement takes its own snapshot, so this schedule is indistinguishable, from T2's side, from two genuinely concurrent clients. The MVCC, the constraints and the row counts are Postgres’s own.";

@@ -35,7 +35,7 @@ export function Fig0Plate() {
       viewBox={`0 0 ${PLATE_W} ${PLATE_H}`}
       className="block w-full"
       role="img"
-      aria-label="Engraved survey plate of Porto: the seven freguesias with the TERA-LINKR matching network etched over them — candidate and company nodes joined by application lines, one accepted match in amber, and a dashed line tracing the author's route from Proença-a-Nova to FEUP."
+      aria-label="Engraved survey plate of Porto: the seven freguesias with the TERA-LINKR matching network etched over them — candidate and company nodes joined by application lines, one accepted match in amber, and a dashed line tracing the author’s route from Proença-a-Nova to FEUP."
     >
       <defs>
         <pattern
@@ -285,7 +285,7 @@ export function Fig0Plate() {
             <rect x="30" y="434" width="230" height="40" fill="none" stroke="var(--border)" strokeWidth="0.5" />
           </g>
           {/* The real name, and the real pun: `PLATFORM_NAME = 'opPORTOnities'`
-              in the repo, and what the council's own emails to candidates say.
+              in the repo, and what the council’s own emails to candidates say.
               The plate said "opPORTOnidades" — a Portuguese pun on
               *oportunidades* that reads well and appears nowhere in the source. */}
           <text x="41" y="454" fontSize="24" fill="var(--text)" className="font-serif">

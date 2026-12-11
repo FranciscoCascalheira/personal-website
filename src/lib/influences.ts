@@ -79,11 +79,11 @@ export const influences: Influence[] = [
     name: "Plato",
     dates: "c. 428–348 BC",
     cluster: "ancients",
-    note: "The cave half of the sentence at the top of this appendix. It asks what is real and answers: less than you see. I picked a degree that lives between his question and Turing's.",
+    note: "The cave half of the sentence at the top of this appendix. It asks what is real and answers: less than you see. I picked a degree that lives between his question and Turing’s.",
     read: ["The Republic (the cave, endlessly)"],
     links: [
       { to: "turing", label: "the cave and the machine", strong: true },
-      { to: "socrates", label: "his life's transcript" },
+      { to: "socrates", label: "his life’s transcript" },
       { to: "fonseca", label: "read through the scholastics" },
     ],
     bust: {
@@ -283,7 +283,7 @@ export const influences: Influence[] = [
     name: "Leo Tolstoy",
     dates: "1828–1910",
     cluster: "russians",
-    note: "The Death of Ivan Ilyich asks one question, what if my whole life was wrong, and refuses to let you leave without an answer. Worth more than most courses I've taken.",
+    note: "The Death of Ivan Ilyich asks one question, what if my whole life was wrong, and refuses to let you leave without an answer. Worth more than most courses I’ve taken.",
     read: ["Anna Karenina", "The Death of Ivan Ilyich"],
     links: [],
   },
@@ -315,7 +315,7 @@ export const influences: Influence[] = [
     note: "The finest essayist I have read in any language. His definition (an essay is science minus the explicit proof) is the operating principle of every annotation on this site.",
     links: [
       { to: "marias", label: "master to disciple" },
-      { to: "unamuno", label: "the generation's argument" },
+      { to: "unamuno", label: "the generation’s argument" },
     ],
   },
   {
@@ -323,7 +323,7 @@ export const influences: Influence[] = [
     name: "Julián Marías",
     dates: "1914–2005",
     cluster: "madrid",
-    note: "Ortega's student and the clearest guide into the school of Madrid, proof that fidelity to a teacher can be a form of originality.",
+    note: "Ortega’s student and the clearest guide into the school of Madrid, proof that fidelity to a teacher can be a form of originality.",
     links: [{ to: "ortega", label: "his teacher" }],
   },
   {
@@ -403,7 +403,7 @@ export const influences: Influence[] = [
     name: "Friedrich Hayek",
     dates: "1899–1992",
     cluster: "austrians",
-    note: "The knowledge problem: no central planner can gather what a price already knows. Every over-centralised architecture I've had to fix was a small planned economy.",
+    note: "The knowledge problem: no central planner can gather what a price already knows. Every over-centralised architecture I’ve had to fix was a small planned economy.",
     read: ["The Road to Serfdom"],
     links: [{ to: "mises", label: "his mentor" }],
   },
@@ -412,7 +412,7 @@ export const influences: Influence[] = [
     name: "Murray Rothbard",
     dates: "1926–1995",
     cluster: "austrians",
-    note: "The system-builder of the school, who took Mises's axioms and derived everything, at full speed, in public.",
+    note: "The system-builder of the school, who took Mises’s axioms and derived everything, at full speed, in public.",
     links: [
       { to: "mises", label: "his teacher" },
       { to: "hoppe", label: "mentor at UNLV" },
@@ -459,7 +459,7 @@ export const influences: Influence[] = [
     name: "G. H. Hardy",
     dates: "1877–1947",
     cluster: "machines",
-    note: "A Mathematician's Apology is the honest version of every ‘why mathematics’ argument. My own attempt at one is downstream of his.",
+    note: "A Mathematician’s Apology is the honest version of every ‘why mathematics’ argument. My own attempt at one is downstream of his.",
     links: [],
   },
   {
@@ -475,7 +475,7 @@ export const influences: Influence[] = [
     name: "Donald Knuth",
     dates: "b. 1938",
     cluster: "machines",
-    note: "Literate programming's founding claim: programs are written for people, and only incidentally for machines. He has been right for fifty years and most of the industry still hasn't conceded.",
+    note: "Literate programming’s founding claim: programs are written for people, and only incidentally for machines. He has been right for fifty years and most of the industry still hasn’t conceded.",
     links: [{ to: "lamport", label: "typesetting as respect" }],
   },
   {

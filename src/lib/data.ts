@@ -114,7 +114,7 @@ export const projects: Project[] = [
     contributions: [
       "Ran the floor at NOS Alive 2026 for FR Eventos: 18 bars, 209 staff, 944 clock events over three nights.",
       "Designed the 18-model schema and wrote the concurrency, tenancy and operational-day logic.",
-      "Made the console idempotent against a festival's dropping network, so a lost-acknowledgement retry no longer duplicates people or their hours.",
+      "Made the console idempotent against a festival’s dropping network, so a lost-acknowledgement retry no longer duplicates people or their hours.",
     ],
     stack: [
       "Next.js 15",
@@ -147,7 +147,7 @@ export const projects: Project[] = [
     caseStudyHref: "/work/network-planner",
     secondaryCase: true,
     summary:
-      "A planning platform for bus networks, built on open GTFS timetable data for a Luxembourg transport authority's tender: a line editor with routing, timetables and fleet sizing, a cost model, and population coverage of stops, in English and French.",
+      "A planning platform for bus networks, built on open GTFS timetable data for a Luxembourg transport authority’s tender: a line editor with routing, timetables and fleet sizing, a cost model, and population coverage of stops, in English and French.",
     contributions: [
       "Built most of the platform in three weeks on open GTFS data, at a data and AI company for the public sector.",
       "Wrote a bottom-up cost model and validated it against operator contracts it had not seen: 9.9% mean error.",
@@ -180,7 +180,7 @@ export const projects: Project[] = [
     slug: "platform-security",
     index: "05",
     name: "Core platform security",
-    tagline: "Security and reliability work on Unilinkr's main platform",
+    tagline: "Security and reliability work on Unilinkr’s main platform",
     year: "2026",
     role: "Security and reliability",
     status: "In production",
@@ -253,9 +253,9 @@ export const projects: Project[] = [
     status: "Delivered",
     caseStudyHref: "/work/keyblitz",
     summary:
-      "A typing-speed game for MINIX 3, built for FEUP's Computer Laboratory course from raw device drivers up: no engine, no graphics library, every frame written to the VBE framebuffer by hand. My part was the interrupt-driven RTC driver and the game's whole interface layer; three teammates wrote the keyboard, mouse, timer and video drivers.",
+      "A typing-speed game for MINIX 3, built for FEUP’s Computer Laboratory course from raw device drivers up: no engine, no graphics library, every frame written to the VBE framebuffer by hand. My part was the interrupt-driven RTC driver and the game’s whole interface layer; three teammates wrote the keyboard, mouse, timer and video drivers.",
     contributions: [
-      "Wrote an interrupt-driven RTC driver and the game's interface layer: menu, on-screen keyboard, and text rendered glyph by glyph into the framebuffer.",
+      "Wrote an interrupt-driven RTC driver and the game’s interface layer: menu, on-screen keyboard, and text rendered glyph by glyph into the framebuffer.",
       "Worked in C on MINIX 3, driving hardware through interrupts and reading device registers directly, with no libraries underneath.",
       "One of four; the counterweight to a dossier that otherwise lives at the top of the stack.",
     ],
@@ -281,14 +281,14 @@ export const trajectory: Experience[] = [
     role: "Head of Product",
     org: "Universal Linker (Unilinkr)",
     period: "Jan 2026 – Present",
-    note: "A student-work marketplace with 45,000 student accounts. Head of Product since May 2026, software engineer before that. Sole developer of the City of Porto's internship platform and of the new React Native student app; lead developer of UniSpot; security and reliability work on the main platform.",
+    note: "A student-work marketplace with 45,000 student accounts. Head of Product since May 2026, software engineer before that. Sole developer of the City of Porto’s internship platform and of the new React Native student app; lead developer of UniSpot; security and reliability work on the main platform.",
     kind: "work",
   },
   {
     role: "Software Engineer, project-based",
     org: "Data and AI company for the public sector",
     period: "Oct 2026 – Present",
-    note: "Project-based, alongside my final year; the company is in Lisbon and I work remotely. Built most of a public-transport network planner for a Luxembourg transport authority's tender, and wrote the 51-page technical proposal; the bid went in in November 2026.",
+    note: "Project-based, alongside my final year; the company is in Lisbon and I work remotely. Built most of a public-transport network planner for a Luxembourg transport authority’s tender, and wrote the 51-page technical proposal; the bid went in in November 2026.",
     kind: "work",
   },
   {
@@ -309,14 +309,14 @@ export const trajectory: Experience[] = [
     role: "Secretary",
     org: "ACM FEUP, Porto Student Chapter",
     period: "Sep 2025 – Sep 2026",
-    note: "Student events and capture-the-flag security activities at the University of Porto's engineering faculty.",
+    note: "Student events and capture-the-flag security activities at the University of Porto’s engineering faculty.",
     kind: "leadership",
   },
   {
     role: "Software Developer",
     org: "Cascalheira & Filho Lda",
     period: "Jul – Sep 2025",
-    note: "My family's machinery business, running since 1985. I built the internal software it uses to track sales and invoicing, replacing paper and spreadsheets.",
+    note: "My family’s machinery business, running since 1985. I built the internal software it uses to track sales and invoicing, replacing paper and spreadsheets.",
     kind: "work",
   },
   {

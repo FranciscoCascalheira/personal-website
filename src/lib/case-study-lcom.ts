@@ -21,7 +21,7 @@ export const caseMeta = {
   docId: "FC-DOSSIER 05",
   course: "LCOM (Computer Laboratory) · FEUP, University of Porto, 2025/26",
   team: "Group 2LEIC6_1 · a team of four",
-  role: "The RTC driver + the game's interface layer — one of four",
+  role: "The RTC driver + the game’s interface layer — one of four",
   period: "Feb — Jun 2026",
   status: "Delivered",
   stack: "C · MINIX 3 · VBE framebuffer · i8042 / PS-2 · interrupts",
@@ -30,7 +30,7 @@ export const caseMeta = {
 export const abstract = {
   claim:
     "The same person who ships Prisma-and-React platforms also wrote a device driver and drew a game one pixel at a time, in C, on a microkernel with no graphics library underneath it.",
-  body: "KeyBlitz is a typing-speed game for MINIX 3: words ride falling asteroids toward Earth and you type them to shoot them down, with lives, a live words-per-minute and accuracy read-out, and high scores stamped with the real-time clock. Four of us built it for FEUP's Computer Laboratory course from raw device drivers up: no engine, no framework, every frame written to the VBE linear framebuffer by hand. My part was the RTC driver and the game's whole interface layer; my three teammates wrote the keyboard, mouse, timer and video drivers.",
+  body: "KeyBlitz is a typing-speed game for MINIX 3: words ride falling asteroids toward Earth and you type them to shoot them down, with lives, a live words-per-minute and accuracy read-out, and high scores stamped with the real-time clock. Four of us built it for FEUP’s Computer Laboratory course from raw device drivers up: no engine, no framework, every frame written to the VBE linear framebuffer by hand. My part was the RTC driver and the game’s whole interface layer; my three teammates wrote the keyboard, mouse, timer and video drivers.",
   metrics: [
     { value: "5", label: "devices driven", footnote: "timer, keyboard, mouse, video (VBE), RTC · four on interrupt lines" },
     { value: "0", label: "graphics libraries", footnote: "every frame drawn to the raw VBE framebuffer; text from a bitmap font, glyph by glyph" },
@@ -41,15 +41,15 @@ export const abstract = {
 
 export const problem = {
   paragraphs: [
-    "Everything else in this dossier runs on top of a mountain of other people's code: a database engine, a rendering framework, a garbage collector, an operating system that hands you files and sockets and threads. That abstraction is the job most of the time, and it is the right tool. It also lets you go a long way without ever finding out whether you understand the machine underneath it.",
-    "LCOM is the course that takes the mountain away. You write in C on MINIX 3, a microkernel where talking to hardware means subscribing to an interrupt line, reading a device's registers by their hex addresses, and being handed nothing but a flat framebuffer to draw into. There is no library that draws a rectangle for you, no event loop you didn't write, no clock you didn't read out of the chip yourself. The point of building a whole game in that setting is that it can't be faked: either the interrupts are wired correctly and the thing runs at sixty frames a second, or it doesn't.",
+    "Everything else in this dossier runs on top of a mountain of other people’s code: a database engine, a rendering framework, a garbage collector, an operating system that hands you files and sockets and threads. That abstraction is the job most of the time, and it is the right tool. It also lets you go a long way without ever finding out whether you understand the machine underneath it.",
+    "LCOM is the course that takes the mountain away. You write in C on MINIX 3, a microkernel where talking to hardware means subscribing to an interrupt line, reading a device’s registers by their hex addresses, and being handed nothing but a flat framebuffer to draw into. There is no library that draws a rectangle for you, no event loop you didn’t write, no clock you didn’t read out of the chip yourself. The point of building a whole game in that setting is that it can’t be faked: either the interrupts are wired correctly and the thing runs at sixty frames a second, or it doesn’t.",
   ],
 } as const;
 
 export const constraints = [
   {
     k: "Interrupts, not polling",
-    v: "Every device (timer, keyboard, mouse, real-time clock) is read through its hardware interrupt. Nothing burns CPU asking ‘is there data yet?’. The process blocks in the kernel until hardware wakes it. Getting that wrong doesn't slow the game down; it hangs it.",
+    v: "Every device (timer, keyboard, mouse, real-time clock) is read through its hardware interrupt. Nothing burns CPU asking ‘is there data yet?’. The process blocks in the kernel until hardware wakes it. Getting that wrong doesn’t slow the game down; it hangs it.",
   },
   {
     k: "No graphics library",
@@ -61,7 +61,7 @@ export const constraints = [
   },
   {
     k: "It has to survive a live defence",
-    v: "LCOM is graded partly by opening the source in front of the examiner and being asked to read and justify any function on the spot. Code you don't understand is code you can't defend, so the parts you own, you own completely.",
+    v: "LCOM is graded partly by opening the source in front of the examiner and being asked to read and justify any function on the spot. Code you don’t understand is code you can’t defend, so the parts you own, you own completely.",
   },
 ] as const;
 
@@ -78,7 +78,7 @@ export const dispatch = {
     { irq: "IRQ 8", dev: "RTC", ih: "rtc_ih", note: "the real-time clock, for score timestamps", mine: true },
   ],
   caption:
-    "fig. 1 — one blocking driver_receive fans four interrupt lines out to their handlers · main.c · the team's architecture",
+    "fig. 1 — one blocking driver_receive fans four interrupt lines out to their handlers · main.c · the team’s architecture",
 } as const;
 
 // ─── fig. 2 — the RTC driver read path (mine) ──────────────────────────────
@@ -120,15 +120,15 @@ export const screen = {
 
 export const myPart = {
   paragraphs: [
-    "Two things on this screen are mine. The first you can't see: the RTC driver, the code in fig. 2 that reads the wall clock out of the CMOS chip so a high score can carry a real date and time. It is a small driver, but it is a whole one (subscribe, interrupt, read, decode, done), and it is the piece of this project that is unambiguously low-level systems work.",
-    "The second is everything you can see. The game has no graphics library, so the menu, the on-screen keyboard, the score and lives read-out, and the text rendering (every glyph drawn from a bitmap font, one at a time, into the framebuffer) is the interface layer I wrote. The asteroids and the falling words are the shared game state my teammates and I built together; the surface they're drawn onto is mine.",
-    "What I did not write, and won't claim: the keyboard, mouse, timer and video drivers. Those were my three teammates' work, and the game is theirs as much as mine.",
+    "Two things on this screen are mine. The first you can’t see: the RTC driver, the code in fig. 2 that reads the wall clock out of the CMOS chip so a high score can carry a real date and time. It is a small driver, but it is a whole one (subscribe, interrupt, read, decode, done), and it is the piece of this project that is unambiguously low-level systems work.",
+    "The second is everything you can see. The game has no graphics library, so the menu, the on-screen keyboard, the score and lives read-out, and the text rendering (every glyph drawn from a bitmap font, one at a time, into the framebuffer) is the interface layer I wrote. The asteroids and the falling words are the shared game state my teammates and I built together; the surface they’re drawn onto is mine.",
+    "What I did not write, and won’t claim: the keyboard, mouse, timer and video drivers. Those were my three teammates' work, and the game is theirs as much as mine.",
   ],
 } as const;
 
 export const outcome = {
   paragraphs: [
-    "KeyBlitz was delivered, demoed on MINIX 3, and graded. It runs, and that is the only corroboration this page has: the working game and the code you could open and read. No outside authority vouches for it. That makes it the weakest-corroborated of the five case studies here: there is no council minute, no production database, no examiner's rubric quoted, because the claim doesn't need one. The claim is only that I can work at this level, and a running game built from raw drivers is its own proof.",
+    "KeyBlitz was delivered, demoed on MINIX 3, and graded. It runs, and that is the only corroboration this page has: the working game and the code you could open and read. No outside authority vouches for it. That makes it the weakest-corroborated of the five case studies here: there is no council minute, no production database, no examiner’s rubric quoted, because the claim doesn’t need one. The claim is only that I can work at this level, and a running game built from raw drivers is its own proof.",
     "That is the whole reason it’s in the dossier. The other four case studies all live at the top of the stack: TypeScript, Python, Prisma, Firebase, React. This one is the counterweight: a device driver and a framebuffer and a microkernel, in C, with nothing underneath. Breadth is the argument, and you can only make it by showing both ends.",
   ],
 } as const;

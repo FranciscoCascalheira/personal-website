@@ -29,7 +29,7 @@ import { CaseEnd } from "@/components/case/CaseEnd";
 export const metadata: Metadata = {
   title: "EngineHER — an engineering case study",
   description:
-    "How a five-person team built a mentorship app for engineering students across three Agile sprints to four releases: the commit split, the review pattern, the CI gate, and what the course's own rubric said about it.",
+    "How a five-person team built a mentorship app for engineering students across three Agile sprints to four releases: the commit split, the review pattern, the CI gate, and what the course’s own rubric said about it.",
 };
 
 /** Front matter: the seven-part shape, so a reader knows the argument is
@@ -40,7 +40,7 @@ const contents = [
   { id: "constraints", n: "02", label: "Constraints", title: "The rules of the job.", gloss: "a fixed academic clock, five people, one codebase" },
   { id: "system", n: "03", label: "The system", title: "Five models, one mentorship.", gloss: "the schema, and the request lifecycle" },
   { id: "teamwork", n: "04", label: "The team", title: "How five people worked.", gloss: "the commit split, the reviews, the cadence, the CI gate" },
-  { id: "assessment", n: "05", label: "The evaluation", title: "What the rubric said.", gloss: "the course's own grade for team 4.3" },
+  { id: "assessment", n: "05", label: "The evaluation", title: "What the rubric said.", gloss: "the course’s own grade for team 4.3" },
   { id: "outcome", n: "06", label: "Outcome", title: "Where it stands today.", gloss: "delivered, accepted, and my part in it" },
 ] as const;
 
@@ -91,7 +91,7 @@ export default function EngineHERCaseStudyPage() {
                     /* Not a public-record link — the other two case studies
                        cite documents a reader can pull themselves; this is a
                        private course rubric, said so plainly rather than
-                       dressed up as something it isn't. */
+                       dressed up as something it isn’t. */
                     v: (
                       <div>
                         <p className="text-text">{assessment.cite}</p>
@@ -232,7 +232,7 @@ export default function EngineHERCaseStudyPage() {
               models={schemaModels}
               domains={domains}
               initialId="mentorshipRequest"
-              caption="fig. 1 — 5 Firestore collections · team of five · delivered for FEUP's ESOF course"
+              caption="fig. 1 — 5 Firestore collections · team of five · delivered for FEUP’s ESOF course"
             />
           </Reveal>
 

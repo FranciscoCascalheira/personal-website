@@ -29,7 +29,7 @@ import { CaseEnd } from "@/components/case/CaseEnd";
 export const metadata: Metadata = {
   title: "UniSpot — an engineering case study",
   description:
-    "How a staffing console, built as lead developer with two colleagues, ran the bars at NOS Alive 2026 for FR Eventos: the 18-model schema, the shift lifecycle, the idempotent console that survived a festival's network, and what broke.",
+    "How a staffing console, built as lead developer with two colleagues, ran the bars at NOS Alive 2026 for FR Eventos: the 18-model schema, the shift lifecycle, the idempotent console that survived a festival’s network, and what broke.",
 };
 
 /** Front matter: the seven-part shape, so a reader knows the argument is finite
@@ -41,7 +41,7 @@ const contents = [
   { id: "system", n: "03", label: "The system", title: "Eighteen models, one console.", gloss: "the schema, and the shift lifecycle" },
   { id: "decisions", n: "04", label: "Decisions", title: "What held.", gloss: "four that held, each with its commit" },
   { id: "broke", n: "05", label: "What broke", title: "What broke.", gloss: "three tenant leaks, a race, and the kiosk I deleted" },
-  { id: "outcome", n: "06", label: "Outcome", title: "Where it stands today.", gloss: "a live pilot, corroborated by the festival's own map" },
+  { id: "outcome", n: "06", label: "Outcome", title: "Where it stands today.", gloss: "a live pilot, corroborated by the festival’s own map" },
 ] as const;
 
 export default function UniSpotCaseStudyPage() {

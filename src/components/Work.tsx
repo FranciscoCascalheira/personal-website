@@ -127,8 +127,8 @@ function ExhibitIndex({ items }: { items: Project[] }) {
           delay={i * 60}
           /* The status column is pinned, not `auto`. Each row is its own grid
              container (Reveal wraps it to stagger the entrance), so an `auto`
-             track sized itself to its own row's text and no two rows shared a
-             column position. A ledger's entire claim is that it is a table. */
+             track sized itself to its own row’s text and no two rows shared a
+             column position. A ledger’s entire claim is that it is a table. */
           className="grid gap-2 border-t border-border py-6 sm:grid-cols-[90px_1.1fr_1.6fr_12rem] sm:items-baseline sm:gap-6"
         >
           <span className="mono-label">Exhibit {letter(p)}</span>
@@ -232,7 +232,7 @@ const blurbs: Record<string, string> = {
   unispot:
     "A staffing console that ran eighteen bars at NOS Alive 2026, a three-day music festival outside Lisbon, for the bar operator FR Eventos. I ran it from a container behind the main stage. The case study has the 18-model schema, the shift lifecycle, and the idempotent console that kept the roster correct when the venue network dropped.",
   "network-planner":
-    "A planning platform for bus networks, built in three weeks on open timetable data for a Luxembourg transport authority's tender. The case study has the cost model, how it was checked against operator contracts it had not seen, and what the checks found wrong.",
+    "A planning platform for bus networks, built in three weeks on open timetable data for a Luxembourg transport authority’s tender. The case study has the cost model, how it was checked against operator contracts it had not seen, and what the checks found wrong.",
 };
 
 /** Each case study shows its own figure, the same one its page opens with. */

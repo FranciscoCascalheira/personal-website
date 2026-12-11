@@ -74,7 +74,7 @@ function panels(): Panel[] {
         {
           name: keyblitz.name,
           href: keyblitz.caseStudyHref,
-          line: `${keyblitz.tagline.replace(" — ", ", ")}, for FEUP's computer laboratory course, with three teammates.`,
+          line: `${keyblitz.tagline.replace(" — ", ", ")}, for FEUP’s computer laboratory course, with three teammates.`,
         },
       ],
     },

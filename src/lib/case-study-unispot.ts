@@ -63,7 +63,7 @@ export const caseMeta = {
 export const abstract = {
   claim:
     "FR Eventos staffed eighteen bars at NOS Alive 2026, and the clocking, correcting and paying of the people who worked them ran on software I led the building of.",
-  body: "UniSpot is a staffing console for event bars: a manager opens each bar's roster, marks who turned up and when, corrects the record on the spot, and the system turns real hours into a bill. At NOS Alive 2026 it ran the floor for FR Eventos across eighteen bars and three nights, from a container behind the main stage. I designed the data model, wrote the concurrency, tenancy and time logic, and was on site to fix whatever broke. Two colleagues built parts of the interface; the engine is mine.",
+  body: "UniSpot is a staffing console for event bars: a manager opens each bar’s roster, marks who turned up and when, corrects the record on the spot, and the system turns real hours into a bill. At NOS Alive 2026 it ran the floor for FR Eventos across eighteen bars and three nights, from a container behind the main stage. I designed the data model, wrote the concurrency, tenancy and time logic, and was on site to fix whatever broke. Two colleagues built parts of the interface; the engine is mine.",
   metrics: [
     {
       value: "18",
@@ -120,7 +120,7 @@ export const constraints = [
   },
   {
     k: "One database, several companies",
-    v: "The platform is multi-tenant on a shared database: an organiser, its supplier companies and its managers, each allowed to see a different slice. Getting that scoping wrong leaks one company's roster to another, so every request resolves what the caller may touch before it touches anything.",
+    v: "The platform is multi-tenant on a shared database: an organiser, its supplier companies and its managers, each allowed to see a different slice. Getting that scoping wrong leaks one company’s roster to another, so every request resolves what the caller may touch before it touches anything.",
   },
 ] as const;
 
@@ -214,7 +214,7 @@ export const schemaModels: SchemaModel[] = [
     purpose: "The directory of which suppliers an organiser actually uses.",
     fields: ["organiserCompanyId + supplierCompanyId (unique together)"],
     relations: [{ to: "company", label: "organiser ↔ supplier" }],
-    note: "Bulk-entry once let you pick any company on the platform as a staffing source. This directory closed that: the picker now offers only an organiser's own known suppliers.",
+    note: "Bulk-entry once let you pick any company on the platform as a staffing source. This directory closed that: the picker now offers only an organiser’s own known suppliers.",
   },
   // ── people & rates ──
   {
@@ -240,7 +240,7 @@ export const schemaModels: SchemaModel[] = [
     id: "employeeCompany",
     name: "EmployeeCompany",
     domain: "people",
-    purpose: "Links a person to a company, with that company's code and rate.",
+    purpose: "Links a person to a company, with that company’s code and rate.",
     fields: [
       "employeeId + companyId (unique together)",
       "code — internal worker code, unique within the company",
@@ -250,7 +250,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "employee", label: "belongs to" },
       { to: "company", label: "belongs to" },
     ],
-    note: "Replaced a single company per person. One worker can be a supplier's staffer at one event and an organiser's at the next, each with its own code and base rate.",
+    note: "Replaced a single company per person. One worker can be a supplier’s staffer at one event and an organiser’s at the next, each with its own code and base rate.",
   },
   {
     id: "function",
@@ -283,7 +283,7 @@ export const schemaModels: SchemaModel[] = [
     id: "eventAssignment",
     name: "EventAssignment",
     domain: "people",
-    purpose: "A person put on an event's roster, with their function and rate.",
+    purpose: "A person put on an event’s roster, with their function and rate.",
     fields: [
       "eventId + employeeId (unique together)",
       "function, hourlyRate, referrer",
@@ -391,7 +391,7 @@ export const schemaModels: SchemaModel[] = [
     id: "consoleActionBatch",
     name: "ConsoleActionBatch",
     domain: "floor",
-    purpose: "The idempotency key for the console's mass actions.",
+    purpose: "The idempotency key for the console’s mass actions.",
     fields: ["id — the batch key", "op, result (the stored answer)"],
     relations: [{ to: "operationalEvent", label: "for" }],
     note: "Written as the first row of a mass-entry transaction, so it commits with the work. A retry after a lost acknowledgement collides on the key and returns the stored result instead of creating twenty people twice. This row is fig. 4.",
@@ -461,7 +461,7 @@ export const decisions = [
   {
     index: "4.1",
     title: "Make the console idempotent, or lose the floor",
-    body: "The console's mass actions are not naturally repeatable: an anonymous entry creates people, a mass exit closes shifts by count. Routes retry on a dropped connection, including the retry after a transaction that committed but whose acknowledgement was lost on venue wifi. Re-running that duplicates people and their hours. The fix is a batch key (ConsoleActionBatch) written as the first row of the transaction, so it commits atomically with the work; a re-send collides on the primary key and returns the stored result. Mass exit closes with an atomic claim (updateMany where the shift is still open), so a second manager's request closes nothing. This is fig. 4.",
+    body: "The console’s mass actions are not naturally repeatable: an anonymous entry creates people, a mass exit closes shifts by count. Routes retry on a dropped connection, including the retry after a transaction that committed but whose acknowledgement was lost on venue wifi. Re-running that duplicates people and their hours. The fix is a batch key (ConsoleActionBatch) written as the first row of the transaction, so it commits atomically with the work; a re-send collides on the primary key and returns the stored result. Mass exit closes with an atomic claim (updateMany where the shift is still open), so a second manager’s request closes nothing. This is fig. 4.",
     evidence: "Endurecimento pré-lançamento: idempotência da consola e confiança na faturação",
     gloss: "Pre-launch hardening: console idempotency and trust in billing",
   },
@@ -470,12 +470,12 @@ export const decisions = [
     title: "The night, not the calendar day",
     body: "Every read of “today” once derived the day from calendar midnight, so a night that ran to 06:00 split across two days and a 100%-night event broke. The operational day runs from a per-event cutoff to the next cutoff (default 07:00), so a late exit stays in the night it belongs to. The first version anchored the boundary to UTC and, in summer time, stranded a 06:30 Lisbon exit in the previous night; it now works in local wall-clock time.",
     evidence: "definir e editar a hora de corte do dia operacional",
-    gloss: "set and edit the operational day's cutoff hour",
+    gloss: "set and edit the operational day’s cutoff hour",
   },
   {
     index: "4.3",
     title: "Resolve who you are before you touch anything",
-    body: "On a shared database, one wrong query hands one company's roster to another. Every request resolves an admin context first (which company, which events, which bars this caller may see, and whether they may see money at all), and scoped routes re-query the event under that scope before acting. The money-blind MANAGER role is a single capability check that every screen shares.",
+    body: "On a shared database, one wrong query hands one company’s roster to another. Every request resolves an admin context first (which company, which events, which bars this caller may see, and whether they may see money at all), and scoped routes re-query the event under that scope before acting. The money-blind MANAGER role is a single capability check that every screen shares.",
     evidence: "fecha três fugas entre inquilinos nas rotas sem eventId no caminho",
     gloss: "closes three tenant leaks in routes with no eventId in the path",
   },
@@ -492,13 +492,13 @@ export const whatBroke = [
   {
     index: "5.1",
     title: "Three tenant leaks, five days before the festival",
-    was: "Routes that did not carry an event id in their path slipped past the scope guard. Any admin session could confirm or adjust another organiser's shifts by id, attach a punch to another organiser's worker, or list another organiser's whole roster: names, codes, night by night.",
-    now: "Each of those routes now resolves the event from the shift or punch it is given and intersects it with the caller's scope; the supplier picker validates that a company is actually a supplier of this organiser. I found them late, in a pre-launch audit.",
+    was: "Routes that did not carry an event id in their path slipped past the scope guard. Any admin session could confirm or adjust another organiser’s shifts by id, attach a punch to another organiser’s worker, or list another organiser’s whole roster: names, codes, night by night.",
+    now: "Each of those routes now resolves the event from the shift or punch it is given and intersects it with the caller’s scope; the supplier picker validates that a company is actually a supplier of this organiser. I found them late, in a pre-launch audit.",
   },
   {
     index: "5.2",
-    title: "A retry undid a manager's decision",
-    was: "A kiosk punch arriving after a shift was reviewed re-ran the actuals computation and resurrected status and times from the punches, quietly reversing a manager's confirm, adjust or absent.",
+    title: "A retry undid a manager’s decision",
+    was: "A kiosk punch arriving after a shift was reviewed re-ran the actuals computation and resurrected status and times from the punches, quietly reversing a manager’s confirm, adjust or absent.",
     now: "A reviewedManually flag makes the recompute early-return: once a human has decided a shift, no late punch or idempotent retry may touch its actuals.",
   },
   {
@@ -518,7 +518,7 @@ export const whatBroke = [
 export const outcome = {
   paragraphs: [
     "It ran live at NOS Alive 2026, 9 to 11 July, from a container behind the main stage, with three of us on site, walking the bars to show managers the console and fixing what came up in real time. Across eighteen bars the platform holds 209 rostered staff, 614 shifts and 944 clock events, virtually all of them entered by managers on the console. The self-service kiosk that was supposed to capture them was used five times and retired a week later.",
-    "The corroboration is the festival's own site map, in fig. 0. Its bars are colour-coded by operator; the eighteen it marks as FR Eventos' (lit on the plate, twelve numbered bars and six branded stands) are the exact eighteen postos in the database, and the six it marks for other operators, drawn here as ghosts, are absent from it. FR Eventos is a real company with a public history of running these bars, and the festival ran on the dates the database records. What no external document attests is authorship: that is git's word, and git says 523 of 596 commits are mine, with two colleagues on the interface. The hard parts (the idempotent console, the tenancy, the operational day) are mine alone.",
+    "The corroboration is the festival’s own site map, in fig. 0. Its bars are colour-coded by operator; the eighteen it marks as FR Eventos' (lit on the plate, twelve numbered bars and six branded stands) are the exact eighteen postos in the database, and the six it marks for other operators, drawn here as ghosts, are absent from it. FR Eventos is a real company with a public history of running these bars, and the festival ran on the dates the database records. What no external document attests is authorship: that is git’s word, and git says 523 of 596 commits are mine, with two colleagues on the interface. The hard parts (the idempotent console, the tenancy, the operational day) are mine alone.",
     "It is not in production the way the city platform is; it is a pilot that ran once, for real, and is still being built. The stack is deliberately ordinary (Next.js, Prisma, one Postgres) because a festival floor is no place to debug a clever abstraction at two in the morning, with a queue at the bar and no second engineer to call.",
   ],
 } as const;

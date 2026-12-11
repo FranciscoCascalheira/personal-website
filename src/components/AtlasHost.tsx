@@ -352,7 +352,7 @@ export function AtlasHost({ children }: { children: ReactNode }) {
     <AtlasCtx.Provider value={value}>
       {children}
       {/* above the stage's night, below its readout (z-[2] there); the zone
-          gives the canvas its tokens, without the zone's background */}
+          gives the canvas its tokens, without the zone’s background */}
       <div
         ref={frame}
         aria-hidden

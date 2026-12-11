@@ -64,6 +64,9 @@ export default function NotFound() {
                 <Link href="/agenda" className="tap accent-underline text-text">
                   The agenda <span aria-hidden>→</span>
                 </Link>
+                <Link href="/notes/checking-the-claims" className="tap accent-underline text-text">
+                  The note on method <span aria-hidden>→</span>
+                </Link>
               </div>
             </div>
           </div>

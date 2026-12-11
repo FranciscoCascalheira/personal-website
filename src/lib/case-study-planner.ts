@@ -26,7 +26,7 @@ export const caseMeta = {
 export const abstract = {
   claim:
     "In three weeks I built most of a planning platform for a national bus network, with a cost model I checked against contracts it had never seen.",
-  body: "A transport authority in Luxembourg put out a tender for a tool its planners could use to redraw bus lines on a map and see at once what each change costs and who it serves. I joined the bid on 24 October 2026 and the code stopped on 13 November. In those three weeks I wrote the line editor's routing, the timetable and fleet calculations, the cost model and the population coverage of stops, on open data only, and then the 51-page technical proposal that went in with the bid.",
+  body: "A transport authority in Luxembourg put out a tender for a tool its planners could use to redraw bus lines on a map and see at once what each change costs and who it serves. I joined the bid on 24 October 2026 and the code stopped on 13 November. In those three weeks I wrote the line editor’s routing, the timetable and fleet calculations, the cost model and the population coverage of stops, on open data only, and then the 51-page technical proposal that went in with the bid.",
   metrics: [
     {
       value: "172",
@@ -73,7 +73,7 @@ export const constraints = [
   },
   {
     k: "Two languages, two colleagues",
-    v: "The interface and the proposal are in English and French. Two colleagues worked in the same repository, on the company's existing platform skeleton: sign-in, deployment and the map shell were there before I arrived.",
+    v: "The interface and the proposal are in English and French. Two colleagues worked in the same repository, on the company’s existing platform skeleton: sign-in, deployment and the map shell were there before I arrived.",
   },
 ] as const;
 
@@ -117,7 +117,7 @@ export const costModel = {
   ],
   parameters: { total: 31, sourced: 18, uncertain: 13 },
   caption:
-    "The cost model's structure, following the concession formula the Court of Auditors published (special report on the regional bus network, 2021).",
+    "The cost model’s structure, following the concession formula the Court of Auditors published (special report on the regional bus network, 2021).",
 } as const;
 
 // ─── fig. 2 — five ways to price a bus network, scored out of sample ────────
@@ -138,7 +138,7 @@ export const validation = {
 
 export const system = {
   intro:
-    "The piece of the platform I would defend first is the cost model, so that is the one shown here. A line's yearly cost is built from the bottom up, in the same categories the operators' contracts use: what a kilometre consumes, what a bus costs to own, what a driver hour costs, and the supplements for nights, Sundays and holidays read from the line's own timetable.",
+    "The piece of the platform I would defend first is the cost model, so that is the one shown here. A line’s yearly cost is built from the bottom up, in the same categories the operators' contracts use: what a kilometre consumes, what a bus costs to own, what a driver hour costs, and the supplements for nights, Sundays and holidays read from the line’s own timetable.",
   after:
     "Of its 31 parameters, 18 take a value I could verify in a primary source: the collective agreement, official fuel prices, Eurostat, procurement notices. The other 13 have no published Luxembourg value, so each carries a range from the literature and the model is calibrated on the six costs that are public. Every cost the planner sees is a median with a low and a high estimate beside it, and the panel shows which uncertain parameter is responsible for most of the spread.",
 } as const;
@@ -175,7 +175,7 @@ export const broke = [
     n: "5.1",
     title: "The best-fitting model was nonsense",
     found: "A three-rate model fitted by least squares matched the known costs as well as mine did, at 9.9% error and with far less work behind it. Its fitted price for a kilometre was −4.02 EUR. Six known costs cannot separate three rates, so the fit was arithmetic without meaning.",
-    did: "I kept the bottom-up model, and the comparison is written into the repository's documentation beside the result.",
+    did: "I kept the bottom-up model, and the comparison is written into the repository’s documentation beside the result.",
   },
   {
     n: "5.2",
@@ -186,14 +186,14 @@ export const broke = [
   {
     n: "5.3",
     title: "A correction factor of 37",
-    found: "The demand estimate needed a factor of 37 to make tram boardings match the published count. A factor that size is a model error with a number attached. The model counted only each resident's nearest stop.",
+    found: "The demand estimate needed a factor of 37 to make tram boardings match the published count. A factor that size is a model error with a number attached. The model counted only each resident’s nearest stop.",
     did: "Counting their nearest tram stop as well as their nearest bus stop brought the factor to 4.3, the day before the code stopped.",
   },
   {
     n: "5.4",
     title: "What is still wrong",
     found: "The yearly kilometres the model computes for the regional network come out 16% above the official figure of 67.9 million. Lines that run only on school days account for 4.3 million kilometres of the gap.",
-    did: "The rest is open. It is written in the repository's documentation as a known limit, and I did not fix it before the deadline.",
+    did: "The rest is open. It is written in the repository’s documentation as a known limit, and I did not fix it before the deadline.",
   },
 ] as const;
 

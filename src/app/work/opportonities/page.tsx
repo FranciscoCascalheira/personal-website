@@ -28,7 +28,7 @@ import { CaseEnd } from "@/components/case/CaseEnd";
 export const metadata: Metadata = {
   title: "opPORTOnities — an engineering case study",
   description:
-    "How an undergraduate built, alone, the recruitment platform behind Câmara Municipal do Porto's summer-internship programme: the 12-model schema, the application state machine, the decisions and what broke.",
+    "How an undergraduate built, alone, the recruitment platform behind Câmara Municipal do Porto’s summer-internship programme: the 12-model schema, the application state machine, the decisions and what broke.",
 };
 
 /** The council is quoted in its own Portuguese: say so to screen readers. */
@@ -48,7 +48,7 @@ const contents = [
   { id: "system", n: "03", label: "The system", title: "Twelve models, one machine.", gloss: "the schema, and the application state machine" },
   { id: "decisions", n: "04", label: "Decisions", title: "What held.", gloss: "four that held, each with its commit" },
   { id: "audit", n: "05", label: "The audit", title: "What broke.", gloss: "the self-audit, its exhibits, the race made playable" },
-  { id: "outcome", n: "06", label: "Outcome", title: "Where it stands today.", gloss: "in production, corroborated by the council's minutes" },
+  { id: "outcome", n: "06", label: "Outcome", title: "Where it stands today.", gloss: "in production, corroborated by the council’s minutes" },
 ] as const;
 
 export default async function CaseStudyPage() {
@@ -123,7 +123,7 @@ export default async function CaseStudyPage() {
                   {
                     k: "Public record",
                     /* The provenance row. Everything above is my account of my
-                       own work; this is the council's, published on its own
+                       own work; this is the council’s, published on its own
                        domain, and it is the only evidence here that does not
                        depend on trusting me. */
                     v: (
@@ -134,7 +134,7 @@ export default async function CaseStudyPage() {
                                 reading quieter than the inert text beside them,
                                 so the only checkable evidence in the block was
                                 also the faintest thing in it. accent-underline
-                                is the house's link verb. */}
+                                is the house’s link verb. */}
                             <a
                               href={r.url}
                               target="_blank"
@@ -241,7 +241,7 @@ export default async function CaseStudyPage() {
                   <dd className="mono-label mt-3">{m.label}</dd>
                   {/* Mono, matching the public-record gloss exactly. These lines
                       are literal machine text — `count(*) from vacancies`,
-                      `git shortlog -sn master` — and mono is this document's
+                      `git shortlog -sn master` — and mono is this document’s
                       voice for evidence. They were set in the body face while
                       mono was spent on the label above them, which is backwards. */}
                   {"footnote" in m && m.footnote ? (

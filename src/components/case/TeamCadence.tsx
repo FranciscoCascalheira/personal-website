@@ -19,7 +19,7 @@ export function TeamCadence() {
             <span className="mono-label">releases →</span>
             {/* Staggered over two rows so the two May releases (v0.3.0, v0.4.0,
                 close together on a narrow axis) never touch; the last is
-                right-anchored so it can't clip the figure's edge at 390. */}
+                right-anchored so it can’t clip the figure’s edge at 390. */}
             <div className="relative h-8">
               {cadence.releases.map((r, i) => (
                 <span

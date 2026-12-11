@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Agenda — privacy",
-  description: "What Francisco Cascalheira's agenda does with the name, email and note you give it, and with his Google account.",
+  description: "What Francisco Cascalheira’s agenda does with the name, email and note you give it, and with his Google account.",
   alternates: { canonical: "/agenda/privacy" },
 };
 

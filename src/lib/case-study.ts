@@ -46,14 +46,14 @@ export const publicRecord = [
     id: "allocation",
     cite: "Ata n.º 6 (jury minutes no. 6, the final allocation), 26 May 2026",
     url: "https://www.cm-porto.pt/files/uploads/cms/Ata%20n%C2%BA%206%20opPORTOnities%20-%20Aloca%C3%A7%C3%A3o%20final.pdf",
-    attests: "“matching realizado em plataforma digital própria do Programa” (matching carried out on the programme's own digital platform) · 60 places filled",
+    attests: "“matching realizado em plataforma digital própria do Programa” (matching carried out on the programme’s own digital platform) · 60 places filled",
     proof: "%PDF",
   },
   {
     id: "platform",
     cite: "tera-linker.com — the platform",
     url: "https://www.tera-linker.com/",
-    attests: "where the council's own TERA site sends applicants",
+    attests: "where the council’s own TERA site sends applicants",
     proof: "Plataforma de estágios da Câmara Municipal do Porto",
   },
 ] as const;
@@ -72,8 +72,8 @@ export const caseMeta = {
 
 export const abstract = {
   claim:
-    "Porto's city council places young people in summer internships through software one student built alone.",
-  body: "opPORTOnities is the recruitment platform behind the city's summer-internship programme: candidates aged 18–21 register, approved companies post vacancies, and applications move through a supervised pipeline to confirmed placements. I sat in the requirements meetings, designed the data model, wrote every line, and deployed it. I am the only engineer who has ever committed to this codebase.",
+    "Porto’s city council places young people in summer internships through software one student built alone.",
+  body: "opPORTOnities is the recruitment platform behind the city’s summer-internship programme: candidates aged 18–21 register, approved companies post vacancies, and applications move through a supervised pipeline to confirmed placements. I sat in the requirements meetings, designed the data model, wrote every line, and deployed it. I am the only engineer who has ever committed to this codebase.",
   metrics: [
     {
       value: "294",
@@ -109,7 +109,7 @@ export const abstract = {
 
 export const problem = {
   paragraphs: [
-    "Every summer, Porto's city council places young residents and students in paid internships at local companies, 60 of them in the 2026 edition. Before this platform, that meant forms, spreadsheets and email threads: candidates mailing documents, staff cross-checking eligibility by hand, companies chasing the council for candidate lists.",
+    "Every summer, Porto’s city council places young residents and students in paid internships at local companies, 60 of them in the 2026 edition. Before this platform, that meant forms, spreadsheets and email threads: candidates mailing documents, staff cross-checking eligibility by hand, companies chasing the council for candidate lists.",
     "The council needed a real system: one place where candidates register and prove eligibility, companies apply and get vetted, vacancies get published, and every application moves through a controlled pipeline that municipal staff supervise, with the reporting a public institution is accountable for.",
   ],
 } as const;
@@ -117,7 +117,7 @@ export const problem = {
 export const constraints = [
   {
     k: "One developer",
-    v: "No team to review my architecture. Every decision (schema, auth, deployment) was mine to get right, and mine to fix at 2 a.m. when it wasn't.",
+    v: "No team to review my architecture. Every decision (schema, auth, deployment) was mine to get right, and mine to fix at 2 a.m. when it wasn’t.",
   },
   {
     k: "Municipal stakeholders",
@@ -128,7 +128,7 @@ export const constraints = [
     v: "The programme has a calendar. Registrations open on an announced date whether the software is ready or not.",
   },
   {
-    k: "Other people's sensitive data",
+    k: "Other people’s sensitive data",
     v: "Eighteen-to-twenty-one-year-olds submitting IDs, school records and addresses. GDPR consent, honour declarations, audit trails and strict company-side visibility rules are features the platform cannot work without.",
   },
 ] as const;
@@ -210,7 +210,7 @@ export const schemaModels: SchemaModel[] = [
     domain: "matching",
     purpose: "One internship position. A company asking for two gets two rows.",
     fields: [
-      "slotNumber — this slot's label within the company: 1 or 2",
+      "slotNumber — this slot’s label within the company: 1 or 2",
       "title, description, requirements",
       "desired skills, schedule, benefits",
       "supervisor contact",
@@ -221,7 +221,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "application", label: "1—N" },
       { to: "match", label: "1—N" },
     ],
-    note: "One row, one position: the table is the count. slotNumber labels a company's slots so its two postings can be told apart. It is an ordinal, and adding them up answers nothing. This site published that sum as a headline figure for a day; the council's minutes are what caught it.",
+    note: "One row, one position: the table is the count. slotNumber labels a company’s slots so its two postings can be told apart. It is an ordinal, and adding them up answers nothing. This site published that sum as a headline figure for a day; the council’s minutes are what caught it.",
   },
   {
     id: "application",
@@ -240,7 +240,7 @@ export const schemaModels: SchemaModel[] = [
       { to: "vacancy", label: "belongs to" },
       { to: "match", label: "1—1 optional" },
     ],
-    note: "The unique constraint is the referee: the database guarantees a candidate can't apply twice to the same vacancy, whatever races the UI produces.",
+    note: "The unique constraint is the referee: the database guarantees a candidate can’t apply twice to the same vacancy, whatever races the UI produces.",
   },
   {
     id: "match",
@@ -298,7 +298,7 @@ export const schemaModels: SchemaModel[] = [
     purpose: "Who did what, to which entity, when.",
     fields: ["actor", "action", "entityType + entityId", "metadata (JSON)"],
     relations: [{ to: "user", label: "belongs to" }],
-    note: "A public institution answers for its decisions. Every admin action on a person's application is traceable.",
+    note: "A public institution answers for its decisions. Every admin action on a person’s application is traceable.",
   },
   {
     id: "adminIssue",
@@ -333,7 +333,7 @@ export const lifecycle = {
     {
       id: "PENDING",
       label: "Pending",
-      note: "Candidate applied. Visible to the company under the platform's visibility rules.",
+      note: "Candidate applied. Visible to the company under the platform’s visibility rules.",
     },
     {
       id: "COMPANY_INTERESTED",
@@ -372,19 +372,19 @@ export const decisions = [
   {
     index: "4.2",
     title: "Let the database referee",
-    body: "Selection is contested: companies compete for the same candidates, and a candidate can be selected by one company while another is deciding. Application code can't be trusted to serialise the world, so the guarantees live in Postgres: a unique constraint on (candidate, vacancy), a one-to-one constraint between Match and its winning application, and selection deadlines that lapse automatically. Then I wrote race-condition tests against the running API to prove it holds.",
+    body: "Selection is contested: companies compete for the same candidates, and a candidate can be selected by one company while another is deciding. Application code can’t be trusted to serialise the world, so the guarantees live in Postgres: a unique constraint on (candidate, vacancy), a one-to-one constraint between Match and its winning application, and selection deadlines that lapse automatically. Then I wrote race-condition tests against the running API to prove it holds.",
     evidence: "Harden matching flows with race-condition coverage",
   },
   {
     index: "4.3",
     title: "Authorisation lives in one place",
-    body: "What a company may see about a candidate is a policy question with legal weight. Early on, those rules were re-implemented per endpoint, until two screens disagreed about how many applications a company had. I centralised visibility into one module every route consults, and put the master switch (whether companies can access candidate data at all) in the platform settings the council controls. When counts disagree, users stop trusting the numbers; when authorisation is scattered, you can't even say what the rule is.",
+    body: "What a company may see about a candidate is a policy question with legal weight. Early on, those rules were re-implemented per endpoint, until two screens disagreed about how many applications a company had. I centralised visibility into one module every route consults, and put the master switch (whether companies can access candidate data at all) in the platform settings the council controls. When counts disagree, users stop trusting the numbers; when authorisation is scattered, you can’t even say what the rule is.",
     evidence: "Centralize company application visibility rules",
   },
   {
     index: "4.4",
     title: "Excel is a production surface",
-    body: "The council runs on Excel, so exports are how the programme is administered and reported upward. I hit Excel's own cell-size limits, blob-storage URL generation failing mid-export, and downloads breaking across browsers. Each fix taught the same lesson: the file a stakeholder opens is as much “the product” as any screen, and it gets the same testing, logging and error handling.",
+    body: "The council runs on Excel, so exports are how the programme is administered and reported upward. I hit Excel’s own cell-size limits, blob-storage URL generation failing mid-export, and downloads breaking across browsers. Each fix taught the same lesson: the file a stakeholder opens is as much “the product” as any screen, and it gets the same testing, logging and error handling.",
     evidence: "Fix admin report export Excel cell limits",
   },
 ] as const;
@@ -392,7 +392,7 @@ export const decisions = [
 export const outcome = {
   paragraphs: [
     "The platform is in production, serving candidates, companies and municipal staff through three portals. It holds 99 internship positions from 60 companies and 310 applications, and 62 placements have been confirmed on it, 60 of them still standing. Before each release I run a smoke-test suite against the live API; before the biggest one I audited the whole platform and fixed everything I found, because nobody else was going to. That audit is fig. 3, recounted from its own diff.",
-    "Those figures have a second source, which is the only reason to believe them. The council's jury received 60 entity applications and admitted 55, offering 90 positions; the five it excluded account for the nine-position difference, and it names them. Its final allocation, signed on 26 May, calls the placements the result of “o processo de matching realizado em plataforma digital própria do Programa” and fills the 60 places the executive approved on 17 March. The database says 60 active placements. Neither document mentions me. They are the council's account of its own programme, and they were written without reference to this page.",
-    "The stack is deliberately boring: Express, Prisma, PostgreSQL, a React SPA, and a shared types package so the API contract is one set of Zod schemas consumed by both sides. Boring bought me speed as a solo developer: every hour spent fighting a clever framework is an hour the council doesn't get.",
+    "Those figures have a second source, which is the only reason to believe them. The council’s jury received 60 entity applications and admitted 55, offering 90 positions; the five it excluded account for the nine-position difference, and it names them. Its final allocation, signed on 26 May, calls the placements the result of “o processo de matching realizado em plataforma digital própria do Programa” and fills the 60 places the executive approved on 17 March. The database says 60 active placements. Neither document mentions me. They are the council’s account of its own programme, and they were written without reference to this page.",
+    "The stack is deliberately boring: Express, Prisma, PostgreSQL, a React SPA, and a shared types package so the API contract is one set of Zod schemas consumed by both sides. Boring bought me speed as a solo developer: every hour spent fighting a clever framework is an hour the council doesn’t get.",
   ],
 } as const;

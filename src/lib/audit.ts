@@ -99,21 +99,21 @@ export const auditExhibits: AuditExhibit[] = [
   },
   {
     index: "3.2",
-    title: "One company could read another's vacancies",
-    was: "The route that returns a vacancy by id guarded unpublished ones against candidates, and only candidates. Any authenticated company could walk the ids and read a competitor's drafts.",
-    now: "The vacancy's owner is checked against the requesting company. The rule the endpoint always meant to enforce is now the rule it enforces.",
+    title: "One company could read another’s vacancies",
+    was: "The route that returns a vacancy by id guarded unpublished ones against candidates, and only candidates. Any authenticated company could walk the ids and read a competitor’s drafts.",
+    now: "The vacancy’s owner is checked against the requesting company. The rule the endpoint always meant to enforce is now the rule it enforces.",
   },
   {
     index: "3.3",
     title: "A cancelled match poisoned the vacancy forever",
-    was: "A unique constraint on the match's vacancy meant a vacancy could hold exactly one match for all time. Cancel a placement and re-match that vacancy and the database refused, permanently, and only in the flow nobody rehearses.",
+    was: "A unique constraint on the match’s vacancy meant a vacancy could hold exactly one match for all time. Cancel a placement and re-match that vacancy and the database refused, permanently, and only in the flow nobody rehearses.",
     now: "The constraint is dropped, the relation is a collection, and the four call sites that assumed a single match were rewritten to match. This one needed a schema change and a migration: the bug was in the model, not the code.",
   },
   {
     index: "3.4",
     title: "Confirming a placement was neither atomic nor exhaustive",
     was: "The confirm re-read nothing inside its transaction, so two concurrent confirms could both pass the outer check; it left other companies' selections live, so a candidate could be placed twice; and it left the losing applicants on the vacancy waiting in pending.",
-    now: "One transaction re-checks the candidate's state, rejects the competing selections, and closes out the other applicants. On the race itself, it does not work. The re-check is a check-then-act: both transactions read the candidate before either writes, both are told ACTIVE, and both place. It closed the window where someone confirms twice in sequence and left open the one where two confirms arrive together, which was the bug. The guard that holds is a compare-and-set, and it arrived three weeks later. fig. 4 runs all three against a real Postgres.",
+    now: "One transaction re-checks the candidate’s state, rejects the competing selections, and closes out the other applicants. On the race itself, it does not work. The re-check is a check-then-act: both transactions read the candidate before either writes, both are told ACTIVE, and both place. It closed the window where someone confirms twice in sequence and left open the one where two confirms arrive together, which was the bug. The guard that holds is a compare-and-set, and it arrived three weeks later. fig. 4 runs all three against a real Postgres.",
   },
 ];
 
@@ -122,5 +122,5 @@ export const auditExhibits: AuditExhibit[] = [
 export const reconciliation = {
   counted: 70,
   claimed: 91,
-  body: "Recounting the diff at one row per independent decision gives 70 fix sites. Count every repeated call site (26 escaped interpolations, 5 leaked object URLs, 8 stripped debug logs) and the total passes 90; collapse the compound ones and it falls near 55. The commit's 91 sits inside that band, which makes it a good-faith count rather than a reproducible one. Roughly a tenth of the entries are hardening rather than defects: server-side pagination and a change-password endpoint are not bugs. And the four passes are not recorded anywhere in the tree. I remember doing them; the repository cannot confirm it.",
+  body: "Recounting the diff at one row per independent decision gives 70 fix sites. Count every repeated call site (26 escaped interpolations, 5 leaked object URLs, 8 stripped debug logs) and the total passes 90; collapse the compound ones and it falls near 55. The commit’s 91 sits inside that band, which makes it a good-faith count rather than a reproducible one. Roughly a tenth of the entries are hardening rather than defects: server-side pagination and a change-password endpoint are not bugs. And the four passes are not recorded anywhere in the tree. I remember doing them; the repository cannot confirm it.",
 };

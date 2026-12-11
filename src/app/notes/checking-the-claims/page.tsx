@@ -9,7 +9,7 @@ import { publicRecord } from "@/lib/case-study";
 
 const title = "How this site checks what it claims";
 const description =
-  "Three claims on this site were wrong in one week, so I wrote a script to check them. Then the script agreed with a wrong number. The city council's own minutes caught it.";
+  "Three claims on this site were wrong in one week, so I wrote a script to check them. Then the script agreed with a wrong number. The city council’s own minutes caught it.";
 
 export const metadata: Metadata = {
   title,
@@ -56,6 +56,7 @@ export default function CheckingTheClaimsPage() {
           <Reveal immediate className="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-b border-border pb-5 pt-10 sm:pt-16">
             <p className="mono-label">FC-Note 01</p>
             <p className="mono-label">On method</p>
+            <p className="mono-label"><time dateTime="2026-12-11">11 December 2026</time></p>
           </Reveal>
           <div className="pb-14 pt-12 sm:pb-20 sm:pt-16">
             <Reveal immediate>

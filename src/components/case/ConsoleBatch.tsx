@@ -49,7 +49,7 @@ const levers: { id: Lever; label: string; reading: string }[] = [
     id: "batch",
     label: "ConsoleActionBatch",
     reading:
-      "The batch key was the transaction's first row, so it committed with the work. The retry collides on the primary key and returns the stored result instead of re-running.",
+      "The batch key was the transaction’s first row, so it committed with the work. The retry collides on the primary key and returns the stored result instead of re-running.",
   },
 ];
 
