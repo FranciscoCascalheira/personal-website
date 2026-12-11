@@ -11,9 +11,8 @@ const kindDot: Record<Experience["kind"], string> = {
   cert: "bg-text-faint",
 };
 
-/** The record's one horizontal moment: on wide screens the trajectory runs
- *  left-to-right along a single drawn rule, like a timeline plate folded
- *  out of the document. On small screens it stacks against a vertical rule. */
+/** The trajectory, stacked against one drawn rule at every width: dates read
+ *  down a column, and nothing hides past the edge. */
 export function Path() {
   return (
     <Section
@@ -25,21 +24,17 @@ export function Path() {
       minor
     >
       <Reveal>
-        {/* the horizontal scroller clips the last card at the viewport edge;
-            the right-fade mask is the "more this way" affordance so the clip
-            reads as scrollable, not broken */}
         <ol
-          tabIndex={0}
-          aria-label="Trajectory, in reverse chronological order. Scrolls horizontally on wide screens."
-          className="flex flex-col gap-10 lg:snap-x lg:flex-row lg:gap-0 lg:overflow-x-auto lg:overscroll-x-contain lg:pb-6 lg:[mask-image:linear-gradient(to_right,#000_92%,transparent)]"
+          aria-label="Trajectory, in reverse chronological order"
+          className="flex flex-col gap-10"
         >
           {trajectory.map((item) => (
             <li
               key={`${item.role}-${item.period}`}
-              className="relative border-l border-border pl-6 lg:min-w-[300px] lg:snap-start lg:flex-1 lg:border-l-0 lg:border-t lg:pl-0 lg:pr-10 lg:pt-7"
+              className="relative border-l border-border pl-6"
             >
               <span
-                className={`absolute -left-[4.5px] top-1.5 size-2 rounded-full lg:-top-[4.5px] lg:left-0 ${kindDot[item.kind]}`}
+                className={`absolute -left-[4.5px] top-1.5 size-2 rounded-full ${kindDot[item.kind]}`}
                 aria-hidden
               />
               <p className="mono-label">{item.period}</p>
@@ -47,18 +42,12 @@ export function Path() {
                 {item.role}
               </h3>
               <p className="mt-1 text-sm text-accent-text">{item.org}</p>
-              <p className="mt-3 max-w-xl text-[0.95rem] leading-relaxed text-text-muted">
+              <p className="measure mt-3 text-[0.95rem] leading-relaxed text-text-muted">
                 {item.note}
               </p>
             </li>
           ))}
         </ol>
-        {/* The row scrolls past the right edge on wide screens (the mask fade
-            hints it); this states plainly that there is more and how much, so
-            the last entries off-screen aren't missed. */}
-        <p className="mono-label mt-4 hidden text-right lg:block" aria-hidden>
-          {trajectory.length} entries · scroll →
-        </p>
       </Reveal>
     </Section>
   );
