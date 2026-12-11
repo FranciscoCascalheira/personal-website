@@ -55,7 +55,7 @@ export function Footer() {
                 closing. The agenda counts nothing.
               </li>
               <li className="font-mono text-xs text-text-faint">
-                First load ≈ 368 kB compressed · measured at build, 10 Dec 2026
+                First load ≈ 372 kB compressed · measured at build, 11 Dec 2026
                 · the marble, the map and the database arrive on demand
               </li>
             </ul>
