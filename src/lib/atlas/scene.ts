@@ -152,7 +152,10 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     const lo = new THREE.Color(pal.low);
     const hi = new THREE.Color(pal.high);
     const tint = new THREE.Color();
-    const col = new Float32Array(hs.count * 3);
+    // the base carries an alpha too: its outer 8% fades out, so the GLO-90 tile
+    // has no straight edges in flight (the grid is row-major, cols × rows)
+    const ch = n === "base" ? 4 : 3;
+    const col = new Float32Array(hs.count * ch);
     // the sea in the relief is height 0: water to the horizon, past the end of
     // the extracts' water polygons
     const sea = new THREE.Color(pal.water);
@@ -177,9 +180,16 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       else tint.copy(lo).lerp(hi, Math.min(1, (n === "base" ? Math.sqrt(h / Math.max(1, r.maxM)) : h / Math.max(1, r.maxM))));
       if (n === "base" && h > 0.5) tint.multiplyScalar(0.85); // land reads against the sea, quieter than a station
       if (n === "luxembourg" && !inCountry(pos.getX(i), pos.getY(i))) tint.lerp(lo, 0.75).multiplyScalar(0.55);
-      col.set([tint.r, tint.g, tint.b], i * 3);
+      col.set([tint.r, tint.g, tint.b], i * ch);
+      if (ch === 4) {
+        const x = (i % r.cols) + 0.5;
+        const y = Math.floor(i / r.cols) + 0.5;
+        const edge = Math.min(x, r.cols - x) / r.cols / 0.08;
+        const t = Math.min(1, edge, Math.min(y, r.rows - y) / r.rows / 0.08);
+        col[i * 4 + 3] = t * t * (3 - 2 * t);
+      }
     }
-    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    g.setAttribute("color", new THREE.BufferAttribute(col, ch));
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: !opts.still, opacity: opts.still ? 1 : 0 });
     groundMats.push(m);
     const mesh = new THREE.Mesh(g, m);
@@ -190,6 +200,17 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       m.depthTest = false;
       m.depthWrite = false;
       mesh.renderOrder = -1;
+      // its faded edge blends even once the ground turns opaque after the intro:
+      // custom blending keeps the material in the opaque pass (drawn first, on the
+      // cleared canvas), premultiplied like the canvas itself
+      Object.assign(m, {
+        blending: THREE.CustomBlending,
+        premultipliedAlpha: true,
+        blendSrc: THREE.OneFactor,
+        blendDst: THREE.OneMinusSrcAlphaFactor,
+        blendSrcAlpha: THREE.OneFactor,
+        blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+      });
     }
     scene.add(mesh);
   }
