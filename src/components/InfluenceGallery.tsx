@@ -25,7 +25,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
   const api = useRef<InfluencesHandle | null>(null);
   const [on, setOn] = useState(false);
   const [act, setAct] = useState(0);
-  const [day, setDay] = useState(false);
+  const [lit, setLit] = useState(false);
   const [reading, setReading] = useState<string | null>(null);
   const strip = useRef<HTMLElement>(null);
   const shadowLabel = useRef<HTMLSpanElement>(null);
@@ -92,7 +92,6 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
     const root = getComputedStyle(document.documentElement);
     const sheet = (n: string) => root.getPropertyValue(n).trim();
     const pal = { bg: tok("--bg"), ink: tok("--text"), accent: tok("--accent"), paper: tok("--text"), wall: tok("--cave-wall"), fire: tok("--cave-fire"), sky: tok("--cave-sky"), stone: tok("--cave-stone"), museum: tok("--cave-museum"), day: sheet("--bg"), dayWall: sheet("--bg-inset"), dayInk: sheet("--text") };
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fontOf = (sel: string) => getComputedStyle(document.querySelector(sel) ?? document.body).fontFamily;
     const fonts = { serif: fontOf(".font-serif"), mono: fontOf(".font-mono") };
     const progress = () => {
@@ -103,11 +102,12 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
       const p = progress();
       api.current?.setProgress(p);
       setAct(ACTS.reduce((k, a, i) => (p >= a.at ? i : k), 0));
-      // reduced motion steps out at once; otherwise the light grows over the exit
-      const k = still ? (p >= EXIT ? 1 : 0) : Math.min(1, Math.max(0, (p - EXIT) / (1 - EXIT)));
+      // the light grows over the exit (no reduced-motion branch: the scene never mounts then)
+      const k = Math.min(1, Math.max(0, (p - EXIT) / (1 - EXIT)));
       api.current?.setDaylight(k);
-      // out in the daylight, the map below is on paper; back inside the exit, night again
-      setDay((d) => (k >= 1 ? true : p < EXIT ? false : d));
+      // past half-light the appendix is on paper: the chrome over the scene (rail,
+      // readout, strip) and the map below; back before it, night again
+      setLit(k > 0.5);
     };
     const onResize = () => api.current?.setSize(window.innerWidth, window.innerHeight);
     import("@/lib/influences-scene").then(async ({ createInfluences }) => {
@@ -130,11 +130,11 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
     };
   }, [on]);
 
-  // the map below the track takes the paper once the reader has walked out;
-  // the track keeps its own night (its class), so only what follows changes
+  // the walk out: the appendix's zone (the track's chrome, the map below) turns to paper.
+  // The scene read its colours at mount, under the night, so it is not affected.
   useEffect(() => {
-    const zone = track.current?.parentElement?.closest("[data-cave-zone]");
-    if (!zone || !day) return;
+    const zone = track.current?.closest("[data-cave-zone]");
+    if (!zone || !lit) return;
     // the bars that follow the zone under them check on scroll: tell them now
     const flip = (night: boolean) => {
       zone.classList.toggle("zone-night", night);
@@ -142,7 +142,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
     };
     flip(false);
     return () => flip(true);
-  }, [day]);
+  }, [lit]);
 
   /** Scrolls the window so the track stands just inside the act that starts at `at`. */
   const jumpTo = (at: number) => {
@@ -170,7 +170,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
   return (
     <>
       {on && (
-        <div ref={track} className="zone-night no-print relative -mx-5 sm:-mx-10" style={{ height: "640vh" }}>
+        <div ref={track} className="no-print relative -mx-5 sm:-mx-10" style={{ height: "640vh" }}>
           <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
             <canvas
               ref={canvas}
@@ -214,7 +214,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
               </figure>
             )}
             {/* the three acts, a rail the reader can also travel by */}
-            <nav inert={!!open} aria-label="Acts" className="absolute left-6 top-1/2 -translate-y-1/2 bg-bg/85 py-3 pr-4">
+            <nav inert={!!open} aria-label="Acts" className="absolute left-6 top-1/2 -translate-y-1/2 bg-bg py-3 pr-4">
               <ol className="flex flex-col gap-4">
                 {ACTS.map((a, i) => (
                   <li key={a.label}>
@@ -222,7 +222,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
                       type="button"
                       aria-current={act === i ? "step" : undefined}
                       onClick={() => jumpTo(a.at)}
-                      className={`mono-label border-l-2 pl-3 ${act === i ? "border-accent text-text" : "border-border text-text-muted"}`}
+                      className={`mono-label border-l-2 pl-3 ${act === i ? "border-accent text-text!" : "border-border text-text-muted!"}`}
                     >
                       {["I", "II", "III"][i]} · {a.label}
                     </button>
@@ -252,7 +252,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
                   data-id={f.id}
                   aria-current={f.id === reading ? "true" : undefined}
                   className={`mono-label inline-flex min-h-8 shrink-0 items-center px-2 hover:text-text ${
-                    f.id === reading ? "bg-accent text-bg" : "bg-bg-elevated/90"
+                    f.id === reading ? "bg-accent text-bg!" : "bg-bg-elevated/90"
                   }`}
                 >
                   {f.name.split(" ").slice(-1)[0]}

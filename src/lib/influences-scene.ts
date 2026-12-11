@@ -39,6 +39,7 @@ type Fig = { f: Influence; card: THREE.Mesh };
 const ACT_TURN: [number, number] = [0.38, 0.6];
 const ACT_TAPE: [number, number] = [0.7, 0.88];
 const CELL = 1.12;
+const FIRE = 260; // the fire's full intensity, before the walk out
 
 // the house curve, cubic-bezier(0.22, 1, 0.36, 1) (--ease-press), solved for x
 function easePress(x: number): number {
@@ -174,7 +175,7 @@ export async function createInfluences(
   });
 
   // the cave: the wall, the fire, and each card's shadow on the wall
-  const fire = new THREE.PointLight(pal.fire, 260, 40, 1.2);
+  const fire = new THREE.PointLight(pal.fire, FIRE, 40, 1.2);
   scene.add(fire);
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(80, 30), new THREE.MeshLambertMaterial({ color: pal.wall }));
   wall.position.set(0, 6, -14);
@@ -387,9 +388,11 @@ export async function createInfluences(
     renderer.setClearColor(ground, 1);
     (scene.fog as THREE.Fog).color.copy(ground);
     (wall.material as THREE.MeshLambertMaterial).color.copy(night.wall).lerp(day.wall, daylight);
-    fire.intensity = 260 * (1 - daylight);
+    fire.intensity = FIRE * (1 - daylight);
     ambient.intensity = 0.6 + 1.8 * daylight;
-    for (const m of syms) (m.material as THREE.MeshBasicMaterial).color.copy(white).lerp(day.ink, daylight);
+    // the symbols switch to ink once the ground is light enough to carry it: a
+    // blend would sit grey on grey through the middle of the walk
+    for (const m of syms) (m.material as THREE.MeshBasicMaterial).color.copy(daylight > 0.4 ? day.ink : white);
     const now = idx === null ? null : figs[shown].f.id;
     if (now !== reading) {
       reading = now;

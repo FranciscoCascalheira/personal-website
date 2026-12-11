@@ -9,8 +9,8 @@ import { InfluenceGallery } from "./InfluenceGallery";
  */
 export function Appendix() {
   // the appendix is a room of its own: the night ground, like the cover.
-  // After the walk out of the cave the gallery lifts it (data-cave-zone):
-  // the map below the track is read on paper; the track keeps its own night.
+  // Past half-light on the walk out of the cave the gallery lifts it
+  // (data-cave-zone): the scene's chrome and the map below are read on paper.
   return (
     <div className="zone-night" data-cave-zone>
       <Section
