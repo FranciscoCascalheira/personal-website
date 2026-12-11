@@ -1,4 +1,5 @@
 import { project } from "./project.ts";
+import { fifthStop } from "./fifth.ts";
 
 /** The atlas's stations: one per place where the work happened. Every position
  *  is in atlas km relative to ORIGIN (central Porto), so float32 stays exact at
@@ -15,9 +16,9 @@ export const local = (lon: number, lat: number) => {
 };
 
 export type Station = {
-  id: "porto" | "alges" | "luxembourg" | "feup";
+  id: "porto" | "alges" | "luxembourg" | "feup" | "fifth";
   /** which relief file the station stands on */
-  relief: "porto" | "alges" | "luxembourg";
+  relief: "porto" | "alges" | "luxembourg" | "base";
   lon: number;
   lat: number;
   /** visible width at rest, km */
@@ -37,6 +38,8 @@ export const stations: Station[] = [
   { id: "alges", relief: "alges", lon: -9.2276, lat: 38.6958, w: 3.2, tilt: 52, bearing: 20, place: "Algés, Lisbon" },
   { id: "luxembourg", relief: "luxembourg", lon: 6.13, lat: 49.81, w: 108, tilt: 38, bearing: -6, place: "Luxembourg" },
   { id: "feup", relief: "porto", lon: -8.5963, lat: 41.1779, w: 2.4, tilt: 55, bearing: 25, place: "FEUP, Porto" },
+  // after the degree: not a place yet (fifth.ts)
+  fifthStop,
 ];
 
 /** The phone band's still: a wide, short strip, so it sits between the city

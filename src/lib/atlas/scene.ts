@@ -10,14 +10,17 @@ import { parseLayers, buildLayers, type BuiltLayers, type LayerColors } from "./
 import { stations, band, reliefStyle, local, ORIGIN, type Station } from "./stations.ts";
 import { portoParishes, coast, borders, luxembourg, plateToLonLat, algesVenue, feupBuildings, type Ring } from "./geo.ts";
 import { buildSignatures, FESTIVAL_LOOP_MS } from "./signatures.ts";
+import { fifthPhase, lens } from "./fifth.ts";
+import { easePress } from "../ease.ts";
 import algesHours from "./alges-hours.json";
 import { companies, candidates, edges, sampleEdge } from "../plate-network";
 import { PLATE_W, PLATE_H, nodes as bars, stages, opsContainer, perimeter } from "../nosalive-plate";
 
-/** The atlas. Everything here is driven by one number, progress: 0 is Porto,
- *  1 Algés, 2 Luxembourg, 3 FEUP, and fractions are flights between them. The
- *  page decides progress (from the scroll); this module only turns it into an
- *  image, and only draws when something changed. */
+/** The atlas. Everything here is driven by one number, progress: 0 is the hero
+ *  over Porto, 1 the city hall, 2 Algés, 3 Luxembourg, 4 FEUP, 5 the fifth place
+ *  (fifth.ts), and fractions are flights between them. The page decides progress
+ *  (from the scroll); this module only turns it into an image, and only draws
+ *  when something changed. */
 
 export type Readout = {
   lon: number;
@@ -27,6 +30,8 @@ export type Readout = {
   sun: { altitude: number; azimuth: number };
   station: Station;
   at: Date;
+  /** the progress this frame was drawn at (tweened), for what the page draws over it */
+  progress: number;
   /** Algés only: the festival clock's hour, ISO local ("2026-07-09T15"), while it runs */
   clock?: string;
 };
@@ -87,22 +92,6 @@ const INTRO_MS = 1100;
 const SETTLE_MS = 450;
 const MIN_FPS = 45;
 const ORBIT_DEG = 3;
-
-// the house curve, cubic-bezier(0.22, 1, 0.36, 1), solved for x
-function easePress(x: number): number {
-  const t0 = Math.min(1, Math.max(0, x));
-  const bez = (t: number, a: number, b: number) =>
-    3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
-  let lo = 0,
-    hi = 1,
-    t = t0;
-  for (let i = 0; i < 24; i++) {
-    t = (lo + hi) / 2;
-    if (bez(t, 0.22, 0.36) < t0) lo = t;
-    else hi = t;
-  }
-  return bez(t, 1, 1);
-}
 
 // a worker has requestAnimationFrame in Chrome and Firefox; elsewhere, a timer
 const nextFrame = (f: FrameRequestCallback): number =>
@@ -251,7 +240,9 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       const p = local(lon, lat);
       return new THREE.Vector3(p.x, p.y, (drape ? groundZ(drape, lon, lat) : 0) + lift);
     });
-    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat));
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat);
+    scene.add(line);
+    return line;
   };
   for (const p of portoParishes) addRing(p.ring, inkLine, "porto");
   if (!opts.solo) for (const r of luxembourg) addRing(r, inkLine, "luxembourg", 0.02);
@@ -286,8 +277,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       for (let lon = -10.5; lon <= 8.5; lon += 0.5) ring.push([lon, lat]);
       addGrid(ring);
     }
-    for (const r of coast) addRing(r, contextLine);
-    for (const r of borders) addRing(r, contextLine);
+    for (const r of [...coast, ...borders]) addRing(r, contextLine).renderOrder = 3; // over the fifth place's dot
   }
 
   // ---- the platform's network over Porto, from fig. 0's geometry ----
@@ -453,6 +443,30 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     scene.add(stemLines);
   }
 
+  // ---- the fifth place: the sheet turns into a solid amber dot (the page's mask
+  // cuts it round), with the coast and the year's places engraved on it in dark ----
+  const dotMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthTest: false, depthWrite: false });
+  const dotFill = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), dotMat);
+  dotFill.scale.setScalar(100_000); // km: past every edge of the view at any lens
+  dotFill.renderOrder = 2;
+  dotFill.visible = false;
+  if (!opts.solo) scene.add(dotFill);
+
+  // ---- the year's four places as points, seen once the camera is high ----
+  const yearMat = new THREE.PointsMaterial({ size: 5, sizeAttenuation: false, map: dotTexture(false), transparent: true, alphaTest: 0.1, depthTest: false });
+  const year = new THREE.Points(
+    new THREE.BufferGeometry().setFromPoints(
+      stations.slice(1, 5).map((s) => {
+        const p = local(s.lon, s.lat);
+        return new THREE.Vector3(p.x, p.y, 0.05);
+      }),
+    ),
+    yearMat,
+  );
+  year.renderOrder = 4;
+  year.visible = false;
+  if (!opts.solo) scene.add(year);
+
   // ---- signatures: each station's own movement (signatures.ts) ----
   // Luxembourg's rail and tram in scene space, the longest first: the runners
   // need lines long enough to be seen moving from the station's height
@@ -578,14 +592,20 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   };
 
   // ---- colours from the tokens of the zone the atlas stands in ----
+  const ink = new THREE.Color(opts.colors.ink);
+  const amber = new THREE.Color(opts.colors.accent);
+  const night = new THREE.Color(opts.colors.bg);
   const applyTheme = (c: Colors) => {
-    const ink = new THREE.Color(c.ink);
-    const amber = new THREE.Color(c.accent);
+    ink.set(c.ink);
+    amber.set(c.accent);
+    night.set(c.bg);
+    dotMat.color.copy(amber);
     inkLine.color.copy(ink);
     faintLine.color.copy(ink);
     contextLine.color.copy(ink);
     gridLine.color.copy(ink);
     amberLine.color.copy(amber);
+    yearMat.color.copy(amber);
     edgeLine.color.copy(ink);
     companyMat.color.copy(ink);
     candidateMat.color.copy(ink);
@@ -610,7 +630,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     sunLight.target.position.set(t.x, t.y, tz);
     sunLight.position.set(t.x + dir.x * 20, t.y + dir.y * 20, tz + dir.z * 20);
     // shadows only where there are buildings to cast them, over the station in focus
-    sunLight.castShadow = !opts.solo && sun.altitude > 2 && st.id !== "luxembourg";
+    sunLight.castShadow = !opts.solo && sun.altitude > 2 && st.id !== "luxembourg" && st.id !== "fifth";
     const half = st.w * 0.75;
     Object.assign(sunLight.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 1, far: 60 });
     sunLight.shadow.camera.updateProjectionMatrix();
@@ -631,6 +651,8 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   let progress = opts.solo ? 1 : (opts.progress ?? 0);
   let tween: { from: number; to: number; start: number } | null = null;
   let current = stations[0];
+  // the fifth place's lens belongs to the scroll: a case page's flight passes without it
+  let lensOn = true;
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 
   const place = () => {
@@ -652,7 +674,11 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     const aspect = Math.max(0.3, size.width / size.height);
     camera.aspect = aspect;
     const hfov = 2 * Math.atan(Math.tan((VFOV * Math.PI) / 360) * aspect);
-    const dist = view.w / 2 / Math.tan(hfov / 2);
+    const { e } = fifthPhase(progress);
+    const L = lensOn && !opts.solo && e > 0 ? lens(e, size.width, size.height) : null;
+    const dist = view.w / (L?.scale ?? 1) / 2 / Math.tan(hfov / 2);
+    if (L) camera.setViewOffset(size.width, size.height, 0, L.offsetY, size.width, size.height);
+    else camera.clearViewOffset();
     const geo = unproject(view.x + ORIGIN.x, view.y + ORIGIN.y);
     const rel = current.relief;
     const tz = groundZ(rel, geo.lon, geo.lat);
@@ -679,10 +705,23 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       sun,
       station: current,
       at: sunNow,
+      progress,
     };
     opts.onReadout?.(clock ? { ...lastReadout, clock } : lastReadout);
     const wide = Math.min(1, Math.max(0, (view.w - 40) / 160));
-    contextLine.opacity = gridLine.opacity = 0.4 * wide;
+    const shrunk = L ? e : 0;
+    // inside the dot the grid would be noise; the coast has to carry the sheet
+    gridLine.opacity = 0.4 * wide * (1 - shrunk);
+    contextLine.opacity = (0.4 + 0.5 * shrunk) * wide;
+    // as the dot fills with amber, what is drawn on it turns from light to dark
+    const filled = shrunk * shrunk;
+    dotMat.opacity = filled;
+    dotFill.visible = filled > 0;
+    contextLine.color.copy(ink).lerp(night, filled);
+    yearMat.color.copy(amber).lerp(night, filled);
+    yearMat.size = 5 + 2 * filled;
+    yearMat.opacity = progress > 4 ? Math.min(1, Math.max(0, (view.w - 300) / 700)) : 0;
+    year.visible = yearMat.opacity > 0;
     contextLine.visible = gridLine.visible = wide > 0;
     // the network belongs to Porto: it stands only near the Porto stations
     network.visible = leg.dwell && view.w < 60 && current.relief === "porto";
@@ -828,6 +867,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     },
     setProgress(p: number, cut = false) {
       if (opts.solo) return; // the band stands still
+      lensOn = true;
       if (opts.still || cut) {
         tween = null;
         progress = p;
@@ -838,6 +878,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     },
     goto(p: number) {
       if (opts.solo) return;
+      lensOn = false;
       tween = { from: progress, to: p, start: performance.now() };
       invalidate();
     },
@@ -875,7 +916,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       feupSig.userData.dispose?.();
       walkMat.dispose();
       for (const b of builtLayers.values()) if (b !== "loading") b.dispose();
-      for (const m of [...groundMats, seaMat, inkLine, faintLine, contextLine, gridLine, amberLine, edgeLine, companyMat, candidateMat, paperMat, ghostMat]) m.dispose();
+      for (const m of [...groundMats, seaMat, inkLine, faintLine, contextLine, gridLine, amberLine, edgeLine, companyMat, candidateMat, paperMat, ghostMat, yearMat, dotMat]) m.dispose();
       renderer.dispose();
     },
   };

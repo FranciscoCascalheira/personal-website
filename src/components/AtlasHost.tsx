@@ -21,6 +21,8 @@ type ClaimOpts = {
   /** a fixed station: the atlas flies there once */
   station?: number;
   onReadout?: (r: Readout) => void;
+  /** the frame's mask for a frame the scene drew, where the claim changes it */
+  maskFor?: (r: Readout) => string;
   /** true once the atlas is on screen for this claim; false if it stood down */
   onLive?: (live: boolean) => void;
 };
@@ -177,6 +179,8 @@ export function AtlasHost({ children }: { children: ReactNode }) {
           onReadout: (r) => {
             if (gen.current.n !== mine) return;
             lastReadout.current = r;
+            const mask = current.current?.maskFor?.(r);
+            if (mask && f.style.maskImage !== mask) f.style.maskImage = mask;
             current.current?.onReadout?.(r);
           },
           onFirstFrame: () => {
