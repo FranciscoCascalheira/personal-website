@@ -22,7 +22,7 @@ type Proof = {
 const ledger = [
   { n: String(PLACEMENTS.placed), k: "young people placed through it" },
   { n: "294", k: "commits, sole author (git)" },
-  { n: "19.07.27", k: "free to start, full-time" },
+  ...(site.availability.open ? [{ n: "19.07.27", k: "free to start, full-time" }] : []),
   { n: "EU", k: "citizen, no visa needed" },
 ];
 

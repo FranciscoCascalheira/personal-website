@@ -40,7 +40,7 @@ export function FifthPanel() {
           <FifthFigure className="fifth-figure w-24 shrink-0 lg:mt-10 lg:w-44" />
           <div>
             <p className="t-body max-w-[30rem] text-text-muted lg:mt-2">
-              I can start full-time on {from}; what I&apos;m looking for is under Contact.
+              I can start full-time on {from}; what I&rsquo;m looking for is under Contact.
             </p>
             <p className="mt-3 text-sm lg:mt-6">
               <a href="#contact" className="accent-underline inline-flex min-h-11 items-center font-serif text-2xl text-accent-text">

@@ -4,7 +4,8 @@ import { Reveal } from "@/components/Reveal";
 
 /** A numbered section of the record: ghost folio numeral and mono label in
  *  the margin, serif title and content hanging off the vertical rule. Shared by the case
- *  studies and the notes. */
+ *  studies. min-w-0: a grid item's min-width is auto, so a wide child would
+ *  stretch the track and scroll the page sideways instead of itself. */
 export function DocSection({
   id,
   n,

@@ -48,7 +48,7 @@ export function CaseEnd({ href }: { href: string }) {
             <p className="mono-label">Next · FC-Dossier {next.n}</p>
             <p className="mt-3 font-serif text-3xl leading-tight text-text sm:text-5xl">
               <span className="accent-underline">{next.name}</span>
-              <span className="ml-3 text-accent-text transition-transform group-hover:translate-x-1" aria-hidden>→</span>
+              <span className="ml-3 inline-block text-accent-text transition-transform group-hover:translate-x-1" aria-hidden>→</span>
             </p>
             <p className="mt-2 max-w-xl text-text-muted">{next.tagline}</p>
           </Link>

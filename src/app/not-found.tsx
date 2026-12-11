@@ -43,7 +43,7 @@ export default function NotFound() {
               <p className="mt-8 max-w-xl text-lg leading-relaxed text-text-muted">
                 The document you asked for isn&rsquo;t in the record. It may
                 have been moved, or it never existed. Everything that is filed
-                starts at the index.
+                is listed below.
               </p>
               <p className="mono-label mt-12">Filed</p>
               <ol className="mt-3 max-w-2xl border-t border-border">
