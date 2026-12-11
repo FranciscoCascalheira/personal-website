@@ -145,9 +145,11 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     const lo = new THREE.Color(pal.low);
     const hi = new THREE.Color(pal.high);
     const tint = new THREE.Color();
-    // the base carries an alpha too: its outer 8% fades out, so the GLO-90 tile
-    // has no straight edges in flight (the grid is row-major, cols × rows)
-    const ch = n === "base" ? 4 : 3;
+    // the base and Porto carry an alpha too: their outer 8% fades out, so the tile
+    // has no straight edges in flight (the grid is row-major, cols × rows); Porto's
+    // read as a loose rectangle on the climb to the fifth place
+    const faded = n === "base" || n === "porto";
+    const ch = faded ? 4 : 3;
     const col = new Float32Array(hs.count * ch);
     // the sea in the relief is height 0: water to the horizon, past the end of
     // the extracts' water polygons
@@ -193,7 +195,9 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       m.depthTest = false;
       m.depthWrite = false;
       mesh.renderOrder = -1;
-      // its faded edge blends even once the ground turns opaque after the intro:
+    }
+    if (faded) {
+      // the faded edge blends even once the ground turns opaque after the intro:
       // custom blending keeps the material in the opaque pass (drawn first, on the
       // cleared canvas), premultiplied like the canvas itself
       Object.assign(m, {
