@@ -68,6 +68,8 @@ export type Opts = {
   /** station 0 only: Porto's relief and network, nothing else loaded or built.
    *  For screens with no flights, where the rest would never be seen. */
   solo?: boolean;
+  /** the light's lift at mount (see setLift), so a cover's first frame is already lit */
+  lift?: number;
   /** called if the intro ran below MIN_FPS: this machine should get the plate */
   onSlow?: () => void;
 };
@@ -595,7 +597,9 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   // ---- sun ----
   let sunNow = opts.now ?? new Date();
   let sun = sunPosition(sunNow, stations[0].lat, stations[0].lon);
-  let lift = 0;
+  let lift = opts.lift ?? 0;
+  let liftTo = lift;
+  let liftTween: { from: number; start: number } | null = null;
   const updateSun = (st: Station) => {
     if (!opts.now) sunNow = new Date();
     sun = sunPosition(sunNow, st.lat, st.lon);
@@ -744,6 +748,15 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
         dirty = true; // one more frame, now with the names
       } else animating = true;
     }
+    if (liftTween) {
+      // the light eases between a page's lift and the next one's, with the same easing as the camera
+      const k = easePress((now - liftTween.start) / SETTLE_MS);
+      lift = liftTween.from + (liftTo - liftTween.from) * k;
+      updateSun(current);
+      if (k >= 1) liftTween = null;
+      else animating = true;
+      dirty = true;
+    }
     if (tween) {
       const k = easePress((now - tween.start) / SETTLE_MS);
       progress = tween.from + (tween.to - tween.from) * k;
@@ -833,9 +846,14 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       if (visible) invalidate();
     },
     setLift(k: number) {
-      if (k === lift) return;
-      lift = k;
-      updateSun(current);
+      if (k === liftTo) return;
+      liftTo = k;
+      if (opts.still || first) {
+        // nothing on screen to ease from: reduced motion, or the first frame is still to come
+        lift = k;
+        liftTween = null;
+        updateSun(current);
+      } else liftTween = { from: lift, start: performance.now() };
       invalidate();
     },
     setPointer(nx: number, ny: number) {

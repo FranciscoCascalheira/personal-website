@@ -71,8 +71,10 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
   const { onReadout, onFirstFrame, onSlow, ...data } = env;
 
   let core: Pick<AtlasCore, "setProgress" | "goto" | "setPointer" | "setLift" | "setSize" | "setVisible" | "dispose"> | undefined;
+  let workerTried = false;
   let canvas = newCanvas();
   if (typeof canvas.transferControlToOffscreen === "function" && typeof Worker === "function") {
+    workerTried = true;
     const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
     const offscreen = canvas.transferControlToOffscreen();
     const ok = await new Promise<boolean>((resolve) => {
@@ -105,6 +107,14 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     }
   }
   if (!core) {
+    // The scene is not worth a second download of three.js (the worker already
+    // fetched its own copy) on a machine with no WebGL at all. A throwaway
+    // context here costs a main-thread stall, so it is paid only after the worker has failed.
+    const gl = document.createElement("canvas");
+    if (workerTried && !(gl.getContext("webgl2") ?? gl.getContext("webgl"))) {
+      canvas.remove();
+      return undefined;
+    }
     const { createAtlas } = await import("./scene");
     core = await createAtlas(canvas, { ...env, onLabels });
   }

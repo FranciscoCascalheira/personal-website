@@ -25,6 +25,12 @@ type ClaimOpts = {
   onLive?: (live: boolean) => void;
 };
 type Claim = ClaimOpts & { slot: HTMLElement; pinned: boolean };
+/** A claim's lift of the light; `?lift=1.2` forces it for a capture (scripts/atlas-stills.mjs). */
+const liftOf = (c: { lift?: number }) => {
+  const q = Number(new URLSearchParams(location.search).get("lift"));
+  return q > 0 ? q : (c.lift ?? 0);
+};
+
 type Ctx = { claim(slot: HTMLElement, o: ClaimOpts): () => void; live: boolean };
 
 const AtlasCtx = createContext<Ctx | null>(null);
@@ -110,7 +116,7 @@ export function AtlasHost({ children }: { children: ReactNode }) {
     const a = atlas.current;
     if (!c || !a || !env.current) return;
     follow();
-    a.setLift(c.lift ?? 0);
+    a.setLift(liftOf(c));
     if (c.station != null) {
       if (env.current.reduced.matches) a.setProgress(c.station);
       else a.goto(c.station);
@@ -163,6 +169,7 @@ export function AtlasHost({ children }: { children: ReactNode }) {
         const first = current.current?.progress?.() ?? current.current?.station ?? 0;
         const a = await mod.mountAtlas(f, {
           progress: reduced.matches ? Math.round(first) : first,
+          lift: current.current ? liftOf(current.current) : 0,
           now: sun ? new Date(sun) : undefined,
           // with no flights nothing moves after the first frame, so draw just that one
           still: reduced.matches || !flights,

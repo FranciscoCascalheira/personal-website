@@ -8,7 +8,10 @@
 // and the top bar, scroll each [data-atlas-station] panel to the screen's
 // middle (Porto is panel 1, the Câmara, not the hero), wait until the frame
 // settles (slow under swiftshader), and screenshot the viewport as
-// <dir>/raw-<id>.png. Then:
+// <dir>/raw-<id>.png. A cover that lights its relief with a lift (LIFT in
+// src/components/CaseAtlasCover.tsx; luxembourg 1.2) is captured with the same
+// lift: add `&lift=<LIFT>` to the URL for that station (the script prints it).
+// Then:
 //
 //   node scripts/atlas-stills.mjs <dir> [<id>=<top>...]
 //
@@ -16,12 +19,18 @@
 // last panel lifts it, FEUP was 35) and writes public/atlas/stills/<id>.webp,
 // 1200 px wide. Each must stay at or under 120 kB.
 import { execFileSync } from "node:child_process";
-import { statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 
 const [dir, ...tops] = process.argv.slice(2);
 if (!dir) throw new Error("usage: node scripts/atlas-stills.mjs <dir> [<id>=<top>...]");
 const top = Object.fromEntries(tops.map((t) => t.split("=")).map(([k, v]) => [k, Number(v)]));
 const MAX = 120 * 1024;
+
+// single source of truth: the lifts the covers apply live
+const lifts = JSON.parse(
+  readFileSync("src/components/CaseAtlasCover.tsx", "utf8").match(/const LIFT[^=]*=\s*(\{[^}]*\})/)[1].replace(/(\w+):/g, '"$1":'),
+);
+for (const [id, k] of Object.entries(lifts)) console.log(`${id}: capture with /?atlas=on&sun=2026-12-10T15:00:00Z&lift=${k}`);
 
 for (const id of ["porto", "alges", "luxembourg", "feup"]) {
   const out = `public/atlas/stills/${id}.webp`;
