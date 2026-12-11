@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { influences, type Influence } from "./influences.ts";
 import { byBirth } from "./influence-dates.ts";
+import { birthBits } from "./tape.ts";
 
 /** The influences as Plato's cave and Turing's machine, driven by one number.
  *
@@ -20,7 +21,12 @@ export type Pal = { bg: string; ink: string; accent: string; paper: string; wall
 export type InfluencesHandle = {
   setSize(w: number, h: number): void;
   setProgress(p: number): void;
-  pick(x: number, y: number): string | undefined;
+  /** The pointer in normalised device coordinates (-1…1, y up); null releases it. */
+  setPointer(nx: number | null, ny?: number): void;
+  /** What is under a point: a shadow (Act I, never named to the reader) or a card. */
+  pick(nx: number, ny: number): { id: string; act: 1 | 2 } | null;
+  /** Act II: the card at this index (birth order) comes close, for the keyboard. */
+  focus(index: number | null): void;
   dispose(): void;
 };
 
@@ -29,6 +35,18 @@ type Fig = { f: Influence; card: THREE.Mesh };
 const ACT_TURN: [number, number] = [0.38, 0.6];
 const ACT_TAPE: [number, number] = [0.7, 0.88];
 const CELL = 1.12;
+
+// the house curve, cubic-bezier(0.22, 1, 0.36, 1) (--ease-press), solved for x
+function easePress(x: number): number {
+  const bez = (t: number, a: number, b: number) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
+  let lo = 0, hi = 1, t = x;
+  for (let i = 0; i < 24; i++) {
+    t = (lo + hi) / 2;
+    if (bez(t, 0.22, 0.36) < x) lo = t;
+    else hi = t;
+  }
+  return bez(t, 1, 1);
+}
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -76,12 +94,29 @@ function cardTexture(f: Influence, img: HTMLImageElement | null, pal: Pal, serif
   return t;
 }
 
+/** What the head writes under a cell: the birth year in binary, in ink. */
+function symbolTexture(f: Influence, pal: Pal, mono: string) {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 96;
+  const g = c.getContext("2d")!;
+  g.fillStyle = pal.ink;
+  g.font = `500 52px ${mono}`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(birthBits(f.dates), 256, 50, 500);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
 /** The ink of an engraving as a shadow: dark lines opaque, paper clear, softened. */
 function shadowTexture(img: HTMLImageElement) {
   const c = document.createElement("canvas");
   c.width = 256;
   c.height = 192;
-  const g = c.getContext("2d")!;
+  const g = c.getContext("2d", { willReadFrequently: true })!; // read back by pick()
   g.filter = "blur(2px)";
   g.drawImage(img, 0, 0, 256, 192);
   const d = g.getImageData(0, 0, 256, 192);
@@ -128,6 +163,7 @@ export async function createInfluences(
     const mat = new THREE.MeshBasicMaterial({ map: cardTexture(s.f, imgs[i], pal, fonts.serif, fonts.mono), fog: true });
     const card = new THREE.Mesh(cardGeo, mat);
     card.userData.id = s.f.id;
+    card.userData.i = i;
     scene.add(card);
     figs.push({ f: s.f, card });
   });
@@ -144,6 +180,7 @@ export async function createInfluences(
     const im = imgs[i];
     if (!im) return;
     const m = new THREE.Mesh(shGeo, new THREE.MeshBasicMaterial({ map: shadowTexture(im), transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
+    m.userData.i = i;
     scene.add(m);
     shadows.push({ m, fig });
   });
@@ -157,6 +194,16 @@ export async function createInfluences(
     cell.position.set((n / 2 - i) * CELL, 0, 0); // screen right is -x once turned
     cells.add(cell);
   }
+  // under each cell, the symbol the head writes as it passes; hidden until then
+  const symGeo = new THREE.PlaneGeometry(1.05, 0.2);
+  const syms = sorted.map((s, i) => {
+    const m = new THREE.Mesh(symGeo, new THREE.MeshBasicMaterial({ map: symbolTexture(s.f, pal, fonts.mono), transparent: true, opacity: 0, depthWrite: false, fog: false }));
+    m.position.set((n / 2 - i) * CELL, -0.8, -0.38); // just in front of the cards' plane
+    m.rotation.y = Math.PI; // read from the turned camera
+    m.visible = false;
+    cells.add(m);
+    return m;
+  });
   cells.position.set(0, -2.2, 6.5);
   scene.add(cells);
   const head = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.2, 1.25, 0.12)), new THREE.LineBasicMaterial({ color: pal.accent }));
@@ -197,7 +244,6 @@ export async function createInfluences(
 
   // ---- staging by progress ----
   let progress = 0;
-  let size = { w: 1, h: 1 };
   let reading: string | null = null;
   const lightPos = new THREE.Vector3();
   const tmp = new THREE.Vector3();
@@ -215,12 +261,37 @@ export async function createInfluences(
   };
   const homes = figs.map((_, i) => formation(i));
 
-  const stage = () => {
+  // the reader's hand: in Act I the pointer is the fire; in Act II the card
+  // under it (or the chip focused from the keyboard) comes close
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let pointer: { x: number; y: number } | null = null;
+  let hover: number | null = null;
+  let focused: number | null = null;
+  let chase = false; // the fire is easing toward the pointer, or back to its path
+  const want = new THREE.Vector3();
+  const mag = figs.map(() => 0); // 0…1 along the 200 ms approach, per card
+  const ink = syms.map(() => 0); // 0…1 along the 250 ms writing, per symbol
+  const toward = (v: number, goal: number, step: number) => (still ? goal : v < goal ? Math.min(goal, v + step) : Math.max(goal, v - step));
+
+  /** Stages the frame; true while something is still easing (keep drawing). */
+  const stage = (dt: number) => {
+    let moving = false;
     const p = progress;
     const turn = smooth(ACT_TURN[0], ACT_TURN[1], p);
     const tape = smooth(ACT_TAPE[0], ACT_TAPE[1], p);
-    // the fire walks behind the procession, so the shadows move across the wall
-    lightPos.set(-8 + p * 16, 3.5, 22);
+    // the fire walks behind the procession, so the shadows move across the wall;
+    // in the cave, the reader's pointer carries it instead
+    const follow = !!pointer && p < ACT_TURN[0] && !still;
+    if (follow) want.set(pointer!.x * 6, 3.5 + pointer!.y * 2, 22 + pointer!.y * 4);
+    else want.set(-8 + p * 16, 3.5, 22);
+    if (follow) chase = true;
+    if (chase) {
+      lightPos.lerp(want, 0.15);
+      if (lightPos.distanceTo(want) < 0.02) {
+        lightPos.copy(want);
+        if (!follow) chase = false;
+      } else moving = true;
+    } else lightPos.copy(want);
     fire.position.copy(lightPos).setZ(-6);
     const pass = (Math.min(p, 0.5) / 0.5 - 0.5) * n * 1.9;
     figs.forEach((fig, i) => {
@@ -279,28 +350,66 @@ export async function createInfluences(
       look.lerp(new THREE.Vector3(head.position.x, -2.2, 6.1), k);
     }
     camera.lookAt(look);
+    // Act II: one card at a time comes 0.6 closer and 1.6x larger
+    const near = turn > 0.5 && tape < 0.02 ? (hover ?? focused) : null;
+    figs.forEach((fig, i) => {
+      const was = mag[i];
+      mag[i] = toward(was, i === near ? 1 : 0, dt / 200);
+      if (mag[i] !== (i === near ? 1 : 0)) moving = true;
+      const e = easePress(mag[i]);
+      if (e === 0) return;
+      fig.card.scale.multiplyScalar(1 + 0.6 * e);
+      fig.card.position.add(tmp.copy(camera.position).sub(fig.card.position).setLength(0.6 * e));
+    });
+    // Act III: the head writes each symbol as it reaches the cell, and the tape
+    // forgets the cells it has not reached when the reader scrolls back
+    const upTo = still ? n - 1 : idx === null ? -1 : shown;
+    syms.forEach((m, i) => {
+      const goal = i <= upTo ? 1 : 0;
+      ink[i] = toward(ink[i], goal, dt / 250);
+      if (ink[i] !== goal) moving = true;
+      (m.material as THREE.MeshBasicMaterial).opacity = ink[i];
+      m.visible = ink[i] > 0;
+    });
     const now = idx === null ? null : figs[shown].f.id;
     if (now !== reading) {
       reading = now;
       onRead?.(now);
     }
+    return moving;
   };
 
   let raf = 0;
+  let last = 0; // time of the previous frame while easing, 0 when at rest
   let disposed = false;
   function render() {
     if (raf || disposed) return;
-    raf = requestAnimationFrame(() => {
+    raf = requestAnimationFrame((t) => {
       raf = 0;
-      stage();
+      const moving = stage(last ? Math.min(64, t - last) : 16);
       renderer.render(scene, camera);
+      // a short run only until everything has settled, then idle again
+      last = moving ? t : 0;
+      if (moving) render();
     });
   }
 
   const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const hitAt = (nx: number, ny: number): { i: number; act: 1 | 2 } | null => {
+    ray.setFromCamera(ndc.set(nx, ny), camera);
+    const card = ray.intersectObjects(figs.filter((f) => f.card.visible).map((f) => f.card))[0];
+    if (card) return { i: card.object.userData.i, act: 2 };
+    for (const h of ray.intersectObjects(shadows.filter((s) => s.m.visible).map((s) => s.m))) {
+      // only the ink casts: a hit on the clear paper of the quad is no shadow
+      const img = ((h.object as THREE.Mesh).material as THREE.MeshBasicMaterial).map!.image as HTMLCanvasElement;
+      const a = img.getContext("2d")!.getImageData(Math.floor(h.uv!.x * 255), Math.floor((1 - h.uv!.y) * 191), 1, 1).data[3];
+      if (a > 40) return { i: h.object.userData.i, act: 1 };
+    }
+    return null;
+  };
   return {
     setSize(w, h) {
-      size = { w, h };
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -311,10 +420,24 @@ export async function createInfluences(
       progress = p;
       render();
     },
-    pick(x, y) {
-      ray.setFromCamera(new THREE.Vector2((x / size.w) * 2 - 1, -(y / size.h) * 2 + 1), camera);
-      const hit = ray.intersectObjects(figs.filter((f) => f.card.visible).map((f) => f.card))[0];
-      return hit?.object.userData.id;
+    setPointer(nx, ny = 0) {
+      pointer = nx === null ? null : { x: nx, y: ny };
+      const hit = pointer ? hitAt(pointer.x, pointer.y) : null;
+      const h = hit?.act === 2 ? hit.i : null;
+      if (h === hover && !(pointer && progress < ACT_TURN[0]) && !chase) return;
+      if (h !== null && h !== hover) focused = null; // the latest hand wins
+      hover = h;
+      render();
+    },
+    pick(nx, ny) {
+      const hit = hitAt(nx, ny);
+      return hit && { id: figs[hit.i].f.id, act: hit.act };
+    },
+    focus(index) {
+      if (index === focused) return;
+      focused = index;
+      if (index !== null) hover = null;
+      render();
     },
     dispose() {
       disposed = true;

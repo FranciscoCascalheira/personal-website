@@ -25,6 +25,15 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
   const [act, setAct] = useState(0);
   const [reading, setReading] = useState<string | null>(null);
   const strip = useRef<HTMLElement>(null);
+  const shadowLabel = useRef<HTMLSpanElement>(null);
+  const fine = useRef(false);
+  useEffect(() => {
+    fine.current = window.matchMedia("(pointer: fine)").matches;
+  }, []);
+  const ndc = (e: React.PointerEvent<HTMLElement> | React.MouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1] as const;
+  };
   // the strip follows the tape head: the figure being read stays in view
   useEffect(() => {
     const nav = strip.current;
@@ -120,13 +129,33 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
               ref={canvas}
               inert={!!open}
               aria-hidden
-              className="block size-full cursor-pointer"
+              className="block size-full"
               onClick={(e) => {
+                // a shadow has no name: only a figure (Act II on) opens
+                const hit = api.current?.pick(...ndc(e));
+                if (hit?.act === 2) setOpen(hit.id);
+              }}
+              onPointerMove={(e) => {
+                const s = api.current;
+                if (!s || !fine.current) return;
+                const [nx, ny] = ndc(e);
+                s.setPointer(nx, ny);
+                const hit = s.pick(nx, ny);
+                e.currentTarget.style.cursor = hit?.act === 2 ? "pointer" : "";
+                const l = shadowLabel.current!;
+                l.hidden = hit?.act !== 1;
                 const r = e.currentTarget.getBoundingClientRect();
-                const id = api.current?.pick(e.clientX - r.left, e.clientY - r.top);
-                if (id) setOpen(id);
+                l.style.transform = `translate(${e.clientX - r.left + 14}px, ${e.clientY - r.top + 10}px)`;
+              }}
+              onPointerLeave={() => {
+                api.current?.setPointer(null);
+                shadowLabel.current!.hidden = true;
               }}
             />
+            {/* in the cave the prisoners see only shadows: never a name */}
+            <span ref={shadowLabel} hidden aria-hidden className="mono-label pointer-events-none absolute left-0 top-0 text-text">
+              a shadow
+            </span>
             {/* the act, read like a plate's caption */}
             <div className="pointer-events-none absolute left-10 top-24 max-w-md">
               <p className="mono-label">
@@ -146,10 +175,13 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
               </button>
             )}
             <nav ref={strip} inert={!!open} aria-label="Every figure, in the order they were born" className="absolute inset-x-10 bottom-6 flex gap-1 overflow-x-auto pb-1">
-              {born.map((f) => (
+              {born.map((f, i) => (
                 <button
                   key={f.id}
                   onClick={() => setOpen(f.id)}
+                  // the keyboard's hover: in Act II the focused figure comes close
+                  onFocus={(e) => e.currentTarget.matches(":focus-visible") && api.current?.focus(i)}
+                  onBlur={() => api.current?.focus(null)}
                   data-id={f.id}
                   aria-current={f.id === reading ? "true" : undefined}
                   className={`mono-label inline-flex min-h-8 shrink-0 items-center px-2 hover:text-text ${
