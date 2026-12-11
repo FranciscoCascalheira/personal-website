@@ -320,7 +320,7 @@ export default async function CaseStudyPage() {
           </Reveal>
           {/* the playable figures, one click from the summary */}
           <Reveal delay={150}>
-            <p className="mono-label mt-8 flex flex-wrap items-center gap-x-6 gap-y-1 normal-case">
+            <p className="mono-label mt-8 flex flex-wrap items-center gap-x-6 gap-y-1">
               <span>Try it</span>
               <a href="#fig-schema" className="link-quiet inline-flex min-h-11 items-center">
                 fig. 1, the schema →

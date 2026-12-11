@@ -101,7 +101,7 @@ export function Journey() {
               <li
                 key={p.place}
                 data-atlas-station={i}
-                className="journey-panel border-t border-border py-3 lg:py-12 lg:flex lg:min-h-[92vh] lg:flex-col lg:justify-center lg:border-t-0 lg:py-0"
+                className="journey-panel border-t border-border py-3 lg:flex lg:min-h-[92vh] lg:flex-col lg:justify-center lg:border-t-0 lg:py-0"
               >
                 {/* below lg: one ruled row per place, `place  project →`; the coordinates, the line and the second link return at lg */}
                 <Reveal className="max-lg:flex max-lg:items-baseline max-lg:justify-between max-lg:gap-4">

@@ -192,7 +192,7 @@ function Fig0Figure() {
                     and legible, and you swipe to pan the city. Above sm it is
                     whole and full-width exactly as before, and the WebGL depth
                     layer (fine-pointer, ≥640px only) never sees the rail. */}
-                <div tabIndex={0} role="group" aria-label="Fig. 0, scrolls sideways" className="plate-rail -mx-5 overflow-x-auto overscroll-x-contain sm:mx-0 sm:overflow-x-visible">
+                <div tabIndex={0} role="group" aria-label="Fig. 0" className="plate-rail -mx-5 overflow-x-auto overscroll-x-contain sm:mx-0 sm:overflow-x-visible">
                   <div className="min-w-[40rem] px-5 sm:min-w-0 sm:px-0">
                     <Fig0Depth>
                       <Fig0Plate />
