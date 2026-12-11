@@ -24,6 +24,8 @@ import {
 import { getProductionStatus } from "@/lib/proof";
 import { DocSection } from "@/components/case/DocSection";
 import { CaseEnd } from "@/components/case/CaseEnd";
+import { Claim } from "@/components/Claim";
+import { abstractChecks } from "@/lib/claims";
 
 export const metadata: Metadata = {
   title: "opPORTOnities — an engineering case study",
@@ -236,7 +238,7 @@ export default async function CaseStudyPage() {
                   className={i > 0 ? "lg:border-l lg:border-border lg:pl-8" : ""}
                 >
                   <dt className="t-num text-text">
-                    {m.value}
+                    <Claim check={abstractChecks.opportonities[m.label]}>{m.value}</Claim>
                   </dt>
                   <dd className="mono-label mt-3">{m.label}</dd>
                   {/* Mono, matching the public-record gloss exactly. These lines

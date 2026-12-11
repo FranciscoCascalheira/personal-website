@@ -19,6 +19,8 @@ import {
 } from "@/lib/case-study-lcom";
 import { DocSection } from "@/components/case/DocSection";
 import { CaseEnd } from "@/components/case/CaseEnd";
+import { Claim } from "@/components/Claim";
+import { abstractChecks } from "@/lib/claims";
 
 export const metadata: Metadata = {
   title: "KeyBlitz — a low-level engineering case study",
@@ -154,7 +156,7 @@ export default function KeyBlitzCaseStudyPage() {
               {abstract.metrics.map((m, i) => (
                 <div key={m.label} className={i > 0 ? "xl:border-l xl:border-border xl:pl-8" : ""}>
                   {/* a word is wider than a number: it takes a smaller step so it stays in its column */}
-                  <dt className={`t-num text-text ${/\d/.test(m.value) ? "" : "text-[clamp(2.25rem,3.6vw,3.5rem)]"}`}>{m.value}</dt>
+                  <dt className={`t-num text-text ${/\d/.test(m.value) ? "" : "text-[clamp(2.25rem,3.6vw,3.5rem)]"}`}><Claim check={abstractChecks.keyblitz[m.label]}>{m.value}</Claim></dt>
                   <dd className="mono-label mt-3">{m.label}</dd>
                   {"footnote" in m && m.footnote ? (
                     <dd className="mt-1 font-mono text-[0.68rem] leading-relaxed text-text-faint">

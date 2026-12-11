@@ -1,0 +1,250 @@
+[
+ {
+  "re": "value:\\s*\"(\\d+)\",\\s*\\n\\s*label:\\s*\"commits, all mine\"/",
+  "file": "src/lib/case-study.ts"
+ },
+ {
+  "re": "\\{\\s*value:\\s*\"(\\d+)\",\\s*label:\\s*\"solo commits\"\\s*\\}/",
+  "file": "src/lib/data.ts"
+ },
+ {
+  "re": "n: \"(\\d+)\", k: \"commits, sole author \\(git\\)\"/",
+  "file": "src/components/Hero.tsx"
+ },
+ {
+  "re": "12 MODELS · (\\d+) COMMITS/",
+  "file": "src/components/Fig0Plate.tsx"
+ },
+ {
+  "re": "op<tspan[^>]*>PORTO<\\/tspan>([A-Za-z]+)/",
+  "file": "src/components/Fig0Plate.tsx"
+ },
+ {
+  "re": "value:\\s*\"(\\d+)\",\\s*label:\\s*\"relational models\"/",
+  "file": "src/lib/case-study.ts"
+ },
+ {
+  "re": "(\\d+) MODELS ·/",
+  "file": "src/components/Fig0Plate.tsx"
+ },
+ {
+  "re": "value:\\s*\"(\\d+)\",\\s*\\n?\\s*label:\\s*\"internship positions\",[\\s\\S]{0,1400}?footnote:\\s*\"([^\"]+)\"/",
+  "file": "src/lib/case-study.ts"
+ },
+ {
+  "re": "\\{\\s*value:\\s*\"(\\d+)\",\\s*label:\\s*\"internship positions\"\\s*\\}/",
+  "file": "src/lib/data.ts"
+ },
+ {
+  "re": "PLACEMENTS\\s*=\\s*\\{\\s*positions:\\s*(\\d+)/",
+  "file": "src/lib/atlas/stations.ts"
+ },
+ {
+  "re": "count\\(\\*\\)/",
+  "file": "src/app/work/opportonities/page.tsx"
+ },
+ {
+  "re": "count\\(\\*\\)/",
+  "file": "src/lib/case-study.ts"
+ },
+ {
+  "re": "sum\\(slot_number\\)/",
+  "file": "src/app/notes/checking-the-claims/page.tsx"
+ },
+ {
+  "re": "sum\\(slot_number\\)/",
+  "file": "src/lib/case-study.ts"
+ },
+ {
+  "re": "PLACEMENTS\\s*=\\s*\\{[^}]*placed:\\s*(\\d+)/",
+  "file": "src/lib/atlas/stations.ts"
+ },
+ {
+  "re": "id:\\s*\"allocation\"[\\s\\S]{0,600}?attests:\\s*\"[^\"]*?(\\d+) places filled/",
+  "file": "src/lib/case-study.ts"
+ },
+ {
+  "re": "url:\\s*\"(https?:\\/\\/[^\"]+)\"[\\s\\S]{0,400}?proof:\\s*\"([^\"]+)\"/g",
+  "file": "src/lib/case-study-unispot.ts"
+ },
+ {
+  "re": "url:\\s*\"(https?:\\/\\/[^\"]+)\"[\\s\\S]{0,400}?proof:\\s*\"([^\"]+)\"/g",
+  "file": "src/lib/case-study.ts"
+ },
+ {
+  "re": "url:\\s*\"https?:\\/\\//g",
+  "file": "src/lib/case-study-unispot.ts"
+ },
+ {
+  "re": "url:\\s*\"https?:\\/\\//g",
+  "file": "src/lib/case-study.ts"
+ },
+ {
+  "re": "url:\\s*\"https?:\\/\\//g",
+  "file": "src/lib/site.ts"
+ },
+ {
+  "re": "flagship:\\s*true/",
+  "file": "src/lib/data.ts"
+ },
+ {
+  "re": "caseStudyHref:\\s*\"([^\"]+)\"/",
+  "file": "src/lib/data.ts"
+ },
+ {
+  "re": "caseStudyHref:\\s*\"([^\"]+)\"/g",
+  "file": "src/lib/data.ts"
+ },
+ {
+  "re": "availability:\\s*\\{([\\s\\S]*?)\\}/",
+  "file": "src/lib/site.ts"
+ },
+ {
+  "re": "open:\\s*(true|false)/",
+  "file": "src/app/notes/checking-the-claims/page.tsx"
+ },
+ {
+  "re": "open:\\s*(true|false)/",
+  "file": "src/lib/site.ts"
+ },
+ {
+  "re": "asOf:\\s*\"(\\d{4}-\\d{2}-\\d{2})\"/",
+  "file": "src/lib/site.ts"
+ },
+ {
+  "re": "francisco\\.cascalheira|FranciscoCascalheira/",
+  "file": "src/components/CommandPalette.tsx"
+ },
+ {
+  "re": "francisco\\.cascalheira|FranciscoCascalheira/",
+  "file": "src/lib/data.ts"
+ },
+ {
+  "re": "francisco\\.cascalheira|FranciscoCascalheira/",
+  "file": "src/lib/site.ts"
+ },
+ {
+  "re": "(\\d+) of (\\d+) commits, with two colleagues/",
+  "file": "src/lib/case-study-planner.ts"
+ },
+ {
+  "re": "(\\d+) of (\\d+) commits, with two colleagues/",
+  "file": "src/lib/case-study-unispot.ts"
+ },
+ {
+  "re": "(\\d+) of (\\d+) commits, with two colleagues/",
+  "file": "src/lib/data.ts"
+ },
+ {
+  "re": "fig\\. 1 — (\\d+) relational models/",
+  "file": "src/app/work/unispot/page.tsx"
+ },
+ {
+  "re": "fig\\. 1 — (\\d+) relational models/",
+  "file": "src/components/case/SchemaExplorer.tsx"
+ },
+ {
+  "re": "url:\\s*\"(https?:\\/\\/[^\"]+)\"[\\s\\S]{0,400}?proof:\\s*\"([^\"]+)\"/g",
+  "file": "src/lib/case-study-unispot.ts"
+ },
+ {
+  "re": "url:\\s*\"(https?:\\/\\/[^\"]+)\"[\\s\\S]{0,400}?proof:\\s*\"([^\"]+)\"/g",
+  "file": "src/lib/case-study.ts"
+ },
+ {
+  "re": "commits:\\s*(\\d+),\\s*pct:\\s*[\\d.]+(?:,\\s*mine:\\s*true)?/g",
+  "file": "src/lib/case-study-engineher.ts"
+ },
+ {
+  "re": "\\{\\s*value:\\s*\"(\\d+)\",\\s*\\n\\s*label:\\s*\"releases\"/",
+  "file": "src/lib/case-study-engineher.ts"
+ },
+ {
+  "re": "\\{\\s*value:\\s*\"(\\d+)\",\\s*label:\\s*\"releases\"\\s*\\}/",
+  "file": "src/lib/data.ts"
+ },
+ {
+  "re": "\\{\\s*value:\\s*\"(\\d+)\",\\s*\\n\\s*label:\\s*\"automated tests\"/",
+  "file": "src/lib/case-study-engineher.ts"
+ },
+ {
+  "re": "\\{\\s*value:\\s*\"(\\d+)\",\\s*label:\\s*\"automated tests\"\\s*\\}/",
+  "file": "src/lib/data.ts"
+ },
+ {
+  "re": "counts:\\s*\\[(\\d+),\\s*(\\d+),\\s*(\\d+)\\]/g",
+  "file": "src/lib/case-study-engineher.ts"
+ },
+ {
+  "re": "([\\d.]+) of ([\\d.]+) available weight/",
+  "file": "src/lib/case-study-engineher.ts"
+ },
+ {
+  "re": "\\{\\s*name:\\s*\"([^\"]+)\",\\s*score:\\s*([\\d.]+),\\s*weight:/g",
+  "file": "src/lib/case-study-engineher.ts"
+ },
+ {
+  "re": "scores:\\s*\\[([\\d,\\s]+)\\]/",
+  "file": "src/lib/case-study-engineher.ts"
+ },
+ {
+  "re": "opened by all five/",
+  "file": "src/lib/case-study-engineher.ts"
+ },
+ {
+  "re": "thirty-five/",
+  "file": "src/lib/case-study-engineher.ts"
+ },
+ {
+  "re": "twelve of the thirty-five/",
+  "file": "src/lib/case-study-engineher.ts"
+ },
+ {
+  "re": "value:\\s*\"([\\d.]+k)\",\\s*label:\\s*\"lines of C\"/",
+  "file": "src/lib/case-study-lcom.ts"
+ },
+ {
+  "re": "value:\\s*\"([\\d.]+k)\",\\s*label:\\s*\"lines of C\"/",
+  "file": "src/lib/data.ts"
+ },
+ {
+  "re": "202405068|francisco\\.cascalheira/i",
+  "file": "src/lib/site.ts"
+ },
+ {
+  "re": "&\\s*0x0f/",
+  "file": "src/lib/case-study-lcom.ts"
+ },
+ {
+  "re": "id: \"(\\w+)\", relief: \"(\\w+)\", lon: (-?[\\d.]+), lat: (-?[\\d.]+)/g",
+  "file": "src/lib/atlas/stations.ts"
+ },
+ {
+  "re": "value:\\s*\"(\\d+)\",\\s*\\n?\\s*label:\\s*\"bars run\"/",
+  "file": "src/lib/case-study-unispot.ts"
+ },
+ {
+  "re": "value:\\s*\"(\\d+)\",\\s*\\n?\\s*label:\\s*\"bars run\"/",
+  "file": "src/lib/data.ts"
+ },
+ {
+  "re": "value:\\s*\"(\\d+)\",\\s*\\n?\\s*label:\\s*\"staff rostered\"/",
+  "file": "src/lib/case-study-unispot.ts"
+ },
+ {
+  "re": "value:\\s*\"(\\d+)\",\\s*\\n?\\s*label:\\s*\"staff rostered\"/",
+  "file": "src/lib/data.ts"
+ },
+ {
+  "re": "value:\\s*\"(\\d+)\",\\s*\\n?\\s*label:\\s*\"shifts\"/",
+  "file": "src/lib/case-study-unispot.ts"
+ },
+ {
+  "re": "value:\\s*\"(\\d+)\",\\s*\\n?\\s*label:\\s*\"clock events\"/",
+  "file": "src/lib/case-study-unispot.ts"
+ },
+ {
+  "re": "value:\\s*\"(\\d+)\",\\s*\\n?\\s*label:\\s*\"clock events\"/",
+  "file": "src/lib/data.ts"
+ }
+]
