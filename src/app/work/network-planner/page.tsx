@@ -17,8 +17,8 @@ import {
   broke,
   outcome,
 } from "@/lib/case-study-planner";
-import { site } from "@/lib/site";
 import { DocSection } from "@/components/case/DocSection";
+import { CaseEnd } from "@/components/case/CaseEnd";
 
 export const metadata: Metadata = {
   title: "Transit network planner — an engineering case study",
@@ -248,28 +248,7 @@ export default function PlannerCaseStudyPage() {
           </Reveal>
         </DocSection>
 
-        {/* end of document */}
-        <section className="border-t border-border py-16 sm:py-20">
-          <Container className="flex flex-wrap items-end justify-between gap-8">
-            <div>
-              <p className="mono-label mb-4">End of case study</p>
-              <a
-                href={`mailto:${site.email}`}
-                className="accent-underline break-all font-serif text-2xl text-text sm:text-4xl"
-              >
-                {site.email}
-              </a>
-            </div>
-            <div className="flex flex-wrap items-center gap-6">
-              <Link href="/agenda" className="tap font-mono text-xs text-text">
-                <span className="accent-underline pb-0.5">Book a call</span> <span className="text-accent-text" aria-hidden>→</span>
-              </Link>
-              <Link href="/" className="tap link-quiet font-mono text-xs">
-                ← Back to the index
-              </Link>
-            </div>
-          </Container>
-        </section>
+        <CaseEnd href="/work/network-planner" />
       </main>
     </>
   );

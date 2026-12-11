@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Container } from "@/components/Section";
+import { dossiers } from "@/components/case/CaseEnd";
 
 export const metadata: Metadata = {
   title: "404 — record not found",
@@ -37,22 +38,31 @@ export default function NotFound() {
             <div className="lg:border-l lg:border-border lg:pl-12 xl:pl-16">
               <p className="mono-label">HTTP 404 · record not found</p>
               <h1 className="t-section mt-6">
-                This page isn&apos;t on file.
+                This page isn&rsquo;t on file.
               </h1>
               <p className="mt-8 max-w-xl text-lg leading-relaxed text-text-muted">
-                The document you asked for isn&apos;t in the record. It may
+                The document you asked for isn&rsquo;t in the record. It may
                 have been moved, or it never existed. Everything that is filed
                 starts at the index.
               </p>
-              <div className="mt-10 flex flex-wrap gap-x-10 gap-y-3">
+              <p className="mono-label mt-12">Filed</p>
+              <ol className="mt-3 max-w-2xl border-t border-border">
+                {dossiers.map((d) => (
+                  <li key={d.href} className="border-b border-border">
+                    <Link href={d.href} className="tap link-quiet flex items-baseline gap-4 py-3">
+                      <span className="mono-label w-8 shrink-0">{d.n}</span>
+                      <span className="font-serif text-xl text-text">{d.name}</span>
+                      <span aria-hidden className="ml-auto text-accent-text">→</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-8 flex flex-wrap gap-x-10 gap-y-3">
                 <Link href="/" className="tap accent-underline text-text">
-                  → The index
+                  The index <span aria-hidden>→</span>
                 </Link>
-                <Link
-                  href="/work/opportonities"
-                  className="tap accent-underline text-text"
-                >
-                  → The opPORTOnities case study
+                <Link href="/agenda" className="tap accent-underline text-text">
+                  The agenda <span aria-hidden>→</span>
                 </Link>
               </div>
             </div>

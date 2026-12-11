@@ -17,8 +17,8 @@ import {
   myPart,
   outcome,
 } from "@/lib/case-study-lcom";
-import { site } from "@/lib/site";
 import { DocSection } from "@/components/case/DocSection";
+import { CaseEnd } from "@/components/case/CaseEnd";
 
 export const metadata: Metadata = {
   title: "KeyBlitz — a low-level engineering case study",
@@ -32,7 +32,7 @@ const contents = [
   { id: "constraints", n: "02", label: "Constraints", title: "The rules of the metal.", gloss: "interrupts not polling, a raw framebuffer, a live defence" },
   { id: "system", n: "03", label: "The system", title: "Four interrupts, one loop.", gloss: "how a microkernel game is wired" },
   { id: "mine", n: "04", label: "My part", title: "A driver, and everything you see.", gloss: "the RTC driver, and the interface layer" },
-  { id: "outcome", n: "05", label: "Outcome", title: "Why it's in the dossier.", gloss: "the counterweight — breadth, honestly" },
+  { id: "outcome", n: "05", label: "Outcome", title: "Why it’s in the dossier.", gloss: "the counterweight — breadth, honestly" },
 ] as const;
 
 export default function KeyBlitzCaseStudyPage() {
@@ -153,7 +153,8 @@ export default function KeyBlitzCaseStudyPage() {
             <dl className="mt-10 grid grid-cols-2 gap-y-8 border-t border-border-strong pt-6 xl:grid-cols-4">
               {abstract.metrics.map((m, i) => (
                 <div key={m.label} className={i > 0 ? "xl:border-l xl:border-border xl:pl-8" : ""}>
-                  <dt className="t-num text-text">{m.value}</dt>
+                  {/* a word is wider than a number: it takes a smaller step so it stays in its column */}
+                  <dt className={`t-num text-text ${/\d/.test(m.value) ? "" : "text-[clamp(2.25rem,3.6vw,3.5rem)]"}`}>{m.value}</dt>
                   <dd className="mono-label mt-3">{m.label}</dd>
                   {"footnote" in m && m.footnote ? (
                     <dd className="mt-1 font-mono text-[0.68rem] leading-relaxed text-text-faint">
@@ -219,7 +220,7 @@ export default function KeyBlitzCaseStudyPage() {
         </DocSection>
 
         {/* 05 — outcome */}
-        <DocSection id="outcome" n="05" label="Outcome" title="Why it's in the dossier.">
+        <DocSection id="outcome" n="05" label="Outcome" title="Why it’s in the dossier.">
           <Reveal>
             <div className="measure space-y-5 text-lg leading-relaxed text-text-muted">
               {outcome.paragraphs.map((p) => (
@@ -229,28 +230,7 @@ export default function KeyBlitzCaseStudyPage() {
           </Reveal>
         </DocSection>
 
-        {/* end of document */}
-        <section className="border-t border-border py-16 sm:py-20">
-          <Container className="flex flex-wrap items-end justify-between gap-8">
-            <div>
-              <p className="mono-label mb-4">End of case study</p>
-              <a
-                href={`mailto:${site.email}`}
-                className="accent-underline break-all font-serif text-2xl text-text sm:text-4xl"
-              >
-                {site.email}
-              </a>
-            </div>
-            <div className="flex flex-wrap items-center gap-6">
-              <Link href="/agenda" className="tap font-mono text-xs text-text">
-                <span className="accent-underline pb-0.5">Book a call</span> <span className="text-accent-text" aria-hidden>→</span>
-              </Link>
-              <Link href="/" className="tap link-quiet font-mono text-xs">
-                ← Back to the index
-              </Link>
-            </div>
-          </Container>
-        </section>
+        <CaseEnd href="/work/keyblitz" />
       </main>
     </>
   );
