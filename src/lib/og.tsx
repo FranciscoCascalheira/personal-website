@@ -106,15 +106,16 @@ export async function renderOgImage({
             style={{
               display: "flex",
               flexWrap: "wrap",
+              columnGap: 14,
               fontFamily: serif ? "Instrument Serif" : "serif",
               fontSize: 68,
               lineHeight: 1.02,
               letterSpacing: -1,
             }}
           >
-            <span style={{ color: INK }}>{claim} </span>
-            <span style={{ color: AMBER, marginLeft: 14, fontStyle: "italic" }}>{rupture}</span>
-            {after ? <span style={{ color: INK, marginLeft: 14 }}>{after}</span> : null}
+            <span style={{ color: INK }}>{claim}</span>
+            <span style={{ color: AMBER, fontStyle: "italic" }}>{rupture}</span>
+            {after ? <span style={{ color: INK }}>{after}</span> : null}
           </div>
         </div>
 

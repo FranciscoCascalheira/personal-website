@@ -64,7 +64,8 @@ export function CaseAtlasCover({
         <div className="relative z-[2] min-w-0">{children}</div>
         <div
           ref={slot}
-          className="relative aspect-[4/3] w-full"
+          // a night picture: paper keeps its ink
+          className="no-print relative aspect-[4/3] w-full"
           // the home stage's oval fade: the frame copies it from the slot, the still wears it too
           style={{ maskImage: ATLAS_MASK }}
         >
