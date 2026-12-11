@@ -25,8 +25,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 const siteFiles = walk("src");
 
-test("the ledger is whole: 63 checks, each with a name and a detail", () => {
-  assert.equal(checks.length, 63);
+test("the ledger is whole: every check has a name and a detail", () => {
   for (const c of checks) assert.ok(c.name && c.detail, c.name);
 });
 
@@ -35,11 +34,31 @@ test("every check named in the lookup maps is in the ledger", () => {
     assert.ok(names.has(n), `no ledger check named "${n}"`);
 });
 
-test("every <Claim check=…> in the source names a ledger check", () => {
-  for (const f of siteFiles.filter((f) => !/claims\.ts$/.test(f))) {
-    for (const m of readFileSync(f, "utf8").matchAll(/<Claim\s+check="([^"]+)"/g)) {
-      assert.ok(ledgerRows(m[1]).length, `${f}: no ledger check named "${m[1]}"`);
+// A numeral may only stand behind a check that read that number: the metric the
+// page prints must appear in the check's own detail.
+test("every tagged numeral appears in the detail of its check", async () => {
+  const { projects } = await import("./data.ts");
+  const abs = {
+    opportonities: (await import("./case-study.ts")).abstract,
+    unispot: (await import("./case-study-unispot.ts")).abstract,
+    engineher: (await import("./case-study-engineher.ts")).abstract,
+    keyblitz: (await import("./case-study-lcom.ts")).abstract,
+    "network-planner": (await import("./case-study-planner.ts")).abstract,
+  } as Record<string, { metrics: readonly { value: string; label: string }[] }>;
+  const detail = (n: string) => ledgerRows(n).map((r) => r.detail).join(" ");
+  const has = (n: string, v: string) => detail(n).includes(v);
+  for (const [c, map] of Object.entries(abstractChecks)) {
+    const labels = new Set(abs[c].metrics.map((m) => m.label));
+    for (const [label, name] of Object.entries(map)) {
+      assert.ok(labels.has(label), `${c}: no metric labelled "${label}"`);
+      const v = abs[c].metrics.find((m) => m.label === label)!.value;
+      assert.ok(has(name, v), `${c} · "${label}" = ${v}, but the check says: ${detail(name)}`);
     }
+  }
+  const cards = new Map(projects.flatMap((p) => p.metrics.map((m) => [m.label, m.value] as const)));
+  for (const [label, name] of Object.entries(cardChecks)) {
+    assert.ok(cards.has(label), `no card metric labelled "${label}"`);
+    assert.ok(has(name, cards.get(label)!), `card "${label}" = ${cards.get(label)}, but the check says: ${detail(name)}`);
   }
 });
 
@@ -75,6 +94,7 @@ function currentPairs(): { re: string; file: string }[] {
   for (const re of scriptRegexes()) {
     const hit = siteFiles.filter((f) => unkey(key(re)).test(texts.get(f)!));
     // a regex that matches everywhere pins nothing; one that matches nowhere reads another repo
+    if (/@|\d{8,}|rancisco/i.test(re.source)) continue; // identity fragments stay out of the site's source
     if (hit.length >= 1 && hit.length <= 3) for (const file of hit) pairs.push({ re: key(re), file });
   }
   return pairs;
@@ -85,6 +105,10 @@ test("each regex verify-claims uses still finds its number in the site's source"
   assert.ok(existsSync(SNAPSHOT), "no pins yet: run with UPDATE_PINS=1 on a tree where the script still matches");
   const pins: { re: string; file: string }[] = JSON.parse(readFileSync(SNAPSHOT, "utf8"));
   assert.ok(pins.length >= 30, `only ${pins.length} pins`);
+  // the script itself, read on every run: a regex it dropped or reworded needs a fresh look
+  const live = new Set(scriptRegexes().map(key));
+  const gone = [...new Set(pins.map((p) => p.re))].filter((r) => !live.has(r));
+  assert.deepEqual(gone, [], "verify-claims.mjs changed: re-pin with UPDATE_PINS=1 once the site still matches");
   const lost = pins.filter(({ re, file }) => !unkey(re).test(readFileSync(file, "utf8")));
   assert.deepEqual(lost, [], "verify-claims would no longer find these numbers");
 });

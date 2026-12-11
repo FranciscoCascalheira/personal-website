@@ -3,7 +3,7 @@
 // the check belongs to, and the public source when there is one. Keyed by the
 // ledger name; evidence.test.ts keeps the two in step and keeps private paths,
 // addresses and repository names out of the strings.
-import { checks } from "./claims";
+import { abstractChecks, cardChecks, checks } from "./claims";
 
 export type EvidenceGroup =
   | "opportonities" | "unispot" | "engineher" | "keyblitz" | "network-planner" | "site" | "other";
@@ -30,7 +30,7 @@ export const evidence: Record<string, Entry> = {
     group: "opportonities", method: "the placed count in the site’s source against “places filled” in the transcribed minutes", source: "allocation",
   },
   "positions · every claim site agrees": { group: "opportonities", method: "every place that states the count, compared with every other" },
-  "positions · checked against production": { group: "opportonities", method: "select count(*) from vacancies, on the production Postgres", source: "entities" },
+  "positions · checked against production": { group: "opportonities", method: "select count(*) from vacancies, on the production Postgres" },
   "positions · slot_number is still an ordinal, not a count": {
     group: "opportonities", method: "max(slot_number) = count(*) and distinct, per company, on the production Postgres",
   },
@@ -44,7 +44,7 @@ export const evidence: Record<string, Entry> = {
   "unispot commits · ledger": { group: "unispot", method: "git shortlog -sne HEAD, the three authors counted" },
   "unispot · collaborative, not solo": { group: "unispot", method: "git shortlog -sne HEAD: three authors, none of them all" },
   "unispot · model count": { group: "unispot", method: "count of `model` blocks in schema.prisma" },
-  "unispot · bars run": { group: "unispot", method: "count(*) from \"Posto\" where kind = 'BAR', event NOS-2026", source: "festival" },
+  "unispot · bars run": { group: "unispot", method: "count(*) from \"Posto\" where kind = 'BAR', event NOS-2026" },
   "unispot · staff rostered": { group: "unispot", method: "count(distinct \"employeeId\") from \"EventAssignment\", event NOS-2026" },
   "unispot · shifts": { group: "unispot", method: "count(*) from \"Shift\", event NOS-2026" },
   "unispot · clock events": { group: "unispot", method: "count(*) from \"TimeEvent\", event NOS-2026" },
@@ -105,4 +105,10 @@ export function register() {
     const e = evidence[c.name];
     return { ...c, id: n > 1 ? `${base}-${n}` : base, ...e };
   });
+}
+
+/** where the numeral a check stands behind is printed, if the page prints it */
+export function pageOf(name: string): string | undefined {
+  for (const [c, m] of Object.entries(abstractChecks)) if (Object.values(m).includes(name)) return `/work/${c}`;
+  if (Object.values(cardChecks).includes(name)) return "/";
 }

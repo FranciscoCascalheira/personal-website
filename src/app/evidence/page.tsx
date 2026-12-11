@@ -5,7 +5,7 @@ import { Reveal } from "@/components/Reveal";
 import { DocFrame } from "@/components/agenda/DocFrame";
 import { DocSection } from "@/components/case/DocSection";
 import { checkedAt, checks } from "@/lib/claims";
-import { groups, register } from "@/lib/evidence";
+import { groups, pageOf, register } from "@/lib/evidence";
 import { publicRecord } from "@/lib/case-study";
 import { publicRecord as unispotRecord } from "@/lib/case-study-unispot";
 
@@ -95,7 +95,11 @@ export default function EvidencePage() {
                           {src.cite} <span className="text-text-faint" aria-hidden>↗</span>
                         </a>
                       )}
-                      <p className="font-mono text-[0.68rem] text-text-faint">checked {dateLong}</p>
+                      {pageOf(r.name) && (
+                        <Link href={`${pageOf(r.name)}?evidence=${encodeURIComponent(r.name)}`} className="accent-underline no-print text-text">
+                          See it on the page →
+                        </Link>
+                      )}
                     </div>
                   </li>
                 );

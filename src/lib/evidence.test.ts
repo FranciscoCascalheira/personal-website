@@ -32,5 +32,5 @@ test("each of the six routes tags at least one numeral", () => {
   const read = (p: string) => readFileSync(p, "utf8");
   const files = ["src/components/Hero.tsx", "src/components/Work.tsx"];
   for (const c of ["opportonities", "unispot", "engineher", "keyblitz", "network-planner"]) files.push(`src/app/work/${c}/page.tsx`);
-  for (const f of files) assert.match(read(f), /<Claim /, f);
+  for (const f of files) assert.match(read(f), /<Claim check=\{/, f);
 });

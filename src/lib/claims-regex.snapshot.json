@@ -48,12 +48,20 @@
   "file": "src/lib/case-study.ts"
  },
  {
+  "re": "count\\(\\*\\)/",
+  "file": "src/lib/evidence.ts"
+ },
+ {
   "re": "sum\\(slot_number\\)/",
   "file": "src/app/notes/checking-the-claims/page.tsx"
  },
  {
   "re": "sum\\(slot_number\\)/",
   "file": "src/lib/case-study.ts"
+ },
+ {
+  "re": "sum\\(slot_number\\)/",
+  "file": "src/lib/evidence.ts"
  },
  {
   "re": "PLACEMENTS\\s*=\\s*\\{[^}]*placed:\\s*(\\d+)/",
@@ -109,18 +117,6 @@
  },
  {
   "re": "asOf:\\s*\"(\\d{4}-\\d{2}-\\d{2})\"/",
-  "file": "src/lib/site.ts"
- },
- {
-  "re": "francisco\\.cascalheira|FranciscoCascalheira/",
-  "file": "src/components/CommandPalette.tsx"
- },
- {
-  "re": "francisco\\.cascalheira|FranciscoCascalheira/",
-  "file": "src/lib/data.ts"
- },
- {
-  "re": "francisco\\.cascalheira|FranciscoCascalheira/",
   "file": "src/lib/site.ts"
  },
  {
@@ -206,10 +202,6 @@
  {
   "re": "value:\\s*\"([\\d.]+k)\",\\s*label:\\s*\"lines of C\"/",
   "file": "src/lib/data.ts"
- },
- {
-  "re": "202405068|francisco\\.cascalheira/i",
-  "file": "src/lib/site.ts"
  },
  {
   "re": "&\\s*0x0f/",

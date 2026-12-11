@@ -1,7 +1,11 @@
 // The ledger `verify-claims --ledger` writes at the Lenovo, read by name.
 // A page numeral is tied to its check with <Claim check="…">; a name that is not
 // in the ledger throws, at build and in claims.test.ts. Server-side only: the
-// layer fetches the ledger itself when the switch is first turned on.
+// layer carries the ledger in its own chunk, loaded when the switch is first turned on.
+//
+// Only a check that reads the number the page prints may be tied to it. The cards
+// in data.ts have their own checks for commits, positions, releases and tests; the
+// other card figures are left untagged on purpose (the checks read other copies).
 import ledger from "@/data/claims-ledger.json";
 
 export const checkedAt: string = ledger.checkedAt;
@@ -16,14 +20,8 @@ export function ledgerRows(name: string) {
 export const cardChecks: Record<string, string> = {
   "solo commits": "commit count · data.ts metric",
   "internship positions": "positions · every claim site agrees",
-  "bars run": "unispot · bars run",
-  "staff rostered": "unispot · staff rostered",
-  "clock events": "unispot · clock events",
   releases: "engineher releases · data.ts metric",
   "automated tests": "engineher tests · data.ts metric",
-  "lines of C": "keyblitz · lines of C",
-  "page proposal": "planner · proposal length",
-  "cost-model error": "planner · figures match the repository's documentation",
 };
 
 /** The checks behind each case study's abstract metrics, by the label printed under them. */
@@ -46,8 +44,5 @@ export const abstractChecks: Record<string, Record<string, string>> = {
   keyblitz: { "lines of C": "keyblitz · lines of C" },
   "network-planner": {
     "of 215 commits": "planner commits · case study",
-    "cost-model error": "planner · figures match the repository's documentation",
-    "of routes within 10%": "planner · figures match the repository's documentation",
-    "page proposal": "planner · proposal length",
   },
 };

@@ -40,7 +40,7 @@ export function EvidenceSwitch() {
       html.removeAttribute("data-evidence");
       if (document.activeElement?.closest(".evidence-root")) btn.current?.focus();
     }
-    sessionStorage.setItem(KEY, next ? "1" : "");
+    try { sessionStorage.setItem(KEY, next ? "1" : ""); } catch {}
     setOn(next);
     setSaid(next ? "" : "Evidence off.");
   }, []);
@@ -54,11 +54,23 @@ export function EvidenceSwitch() {
       return () => clearTimeout(t);
     }
     const asked = new URLSearchParams(location.search).has("evidence");
-    if (asked || sessionStorage.getItem(KEY)) {
+    let remembered = false;
+    try { remembered = !!sessionStorage.getItem(KEY); } catch {}
+    if (asked || remembered) {
       const t = setTimeout(() => set(true, true), 0);
       return () => clearTimeout(t);
     }
   }, [set]);
+
+  // a soft navigation keeps <html>: leave it clean for pages with no switch
+  useEffect(
+    () => () => {
+      const h = document.documentElement;
+      h.removeAttribute("data-evidence");
+      h.removeAttribute("data-evidence-moving");
+    },
+    [],
+  );
 
   const onRef = useRef(on);
   useEffect(() => {
@@ -67,8 +79,9 @@ export function EvidenceSwitch() {
   useEffect(() => {
     const toggle = () => set(!onRef.current);
     const key = (e: KeyboardEvent) => {
+      if (!document.querySelector("main [data-claim]")) return;
       if (e.key.toLowerCase() !== "e" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
-      if ((e.target as HTMLElement | null)?.closest("input, textarea, select, [contenteditable], [role=dialog]")) return;
+      if ((e.target as HTMLElement | null)?.closest("input, textarea, select, [contenteditable], [role=dialog], dialog")) return;
       e.preventDefault();
       toggle();
     };

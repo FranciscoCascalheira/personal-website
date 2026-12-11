@@ -95,7 +95,7 @@ export function EvidenceLayer({ on }: { on: boolean }) {
 
   const measure = useCallback(() => {
     const els = [...document.querySelectorAll<HTMLElement>("main [data-claim]")];
-    setItems(els.map((el) => ({ el, name: el.dataset.claim!, ...docRect(el) })));
+    setItems(els.map((el) => ({ el, name: el.dataset.claim!, ...docRect(el) })).filter((it) => it.w > 0 && it.h > 0));
     setVw(innerWidth);
     setTop(document.querySelector("header")?.getBoundingClientRect().bottom ?? 64);
   }, []);
@@ -147,7 +147,9 @@ export function EvidenceLayer({ on }: { on: boolean }) {
     const t = setTimeout(() => {
       items[i].el.scrollIntoView({ block: "center" });
       setActive({ i, pinned: true });
-      history.replaceState(null, "", location.pathname);
+      const u = new URL(location.href);
+      u.searchParams.delete("evidence");
+      history.replaceState(history.state, "", u);
     }, 0);
     return () => clearTimeout(t);
   }, [on, items]);
