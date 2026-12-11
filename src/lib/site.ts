@@ -38,7 +38,6 @@ export const nav = [
   { id: "work", label: "Work", index: "01" },
   { id: "path", label: "Path", index: "02" },
   { id: "about", label: "About", index: "03" },
-  { id: "stack", label: "Stack", index: "04" },
-  { id: "contact", label: "Contact", index: "05" },
+  { id: "contact", label: "Contact", index: "04" },
   { id: "appendix", label: "Appendix", index: "A." },
 ] as const;

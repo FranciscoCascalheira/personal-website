@@ -42,7 +42,7 @@ export function Contact() {
   return (
     <Section
       id="contact"
-      index="05"
+      index="04"
       label="Contact"
       title="Write to me."
       lede={`I graduate in July 2027 and can start full-time on ${site.availability.from}, as an EU citizen. Write, or take one of the open times below.`}
