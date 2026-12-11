@@ -335,7 +335,7 @@ export function ConsoleBatch() {
           })}
         </div>
 
-        <p className="mt-5 max-w-[46rem] text-sm leading-relaxed text-text-muted">
+        <p className="mt-5 measure text-sm leading-relaxed text-text-muted">
           <span className="mono-label mr-2">Enter 20 anonymous staff</span>
           {active.reading}
         </p>
@@ -355,7 +355,7 @@ export function ConsoleBatch() {
         {/* the method — the honest 2PC/limits note, like fig. 4 of the other case */}
         <div className="mt-6 border-t border-border pt-5">
           <p className="mono-label mb-2">Method</p>
-          <p className="max-w-[46rem] text-sm leading-relaxed text-text-muted">
+          <p className="measure text-sm leading-relaxed text-text-muted">
             The batch key is <span className="font-mono text-xs">ConsoleActionBatch.id</span>,
             written as the first statement of the mass-entry transaction so it
             commits atomically with the twenty inserts. A re-send collides on the
@@ -373,7 +373,7 @@ export function ConsoleBatch() {
       <figcaption id="fig4-caption" className="border-t border-border-strong py-3">
         <span className="mono-label">
           fig. 4 — the lost-ack retry · commit{" "}
-          <span className="font-mono">ece2ce0</span> · the batch key is the referee
+          <span className="font-mono normal-case">ece2ce0</span> · the batch key is the referee
         </span>
       </figcaption>
     </figure>

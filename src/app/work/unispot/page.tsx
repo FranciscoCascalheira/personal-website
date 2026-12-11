@@ -23,8 +23,8 @@ import {
   outcome,
   publicRecord,
 } from "@/lib/case-study-unispot";
-import { site } from "@/lib/site";
 import { DocSection } from "@/components/case/DocSection";
+import { CaseEnd } from "@/components/case/CaseEnd";
 
 export const metadata: Metadata = {
   title: "UniSpot — an engineering case study",
@@ -266,8 +266,7 @@ export default function UniSpotCaseStudyPage() {
           <Reveal>
             <p className="measure text-lg leading-relaxed text-text-muted">
               The platform stands on eighteen Prisma models over PostgreSQL. This
-              is the real schema, sanitised to shapes. Click a model, or walk it
-              with the arrow keys.
+              is the real schema, sanitised to shapes. Tap or click a model; on a keyboard, the arrow keys walk it.
             </p>
           </Reveal>
           <Reveal delay={100} className="mt-10">
@@ -307,7 +306,7 @@ export default function UniSpotCaseStudyPage() {
                   <p className="mt-3 leading-relaxed text-text-muted">
                     {d.body}
                   </p>
-                  <p className="mono-label mt-3">
+                  <p className="mono-label mt-3 normal-case">
                     commit: “{d.evidence}” ({d.gloss})
                   </p>
                 </article>
@@ -372,28 +371,7 @@ export default function UniSpotCaseStudyPage() {
           </Reveal>
         </DocSection>
 
-        {/* end of document */}
-        <section className="border-t border-border py-16 sm:py-20">
-          <Container className="flex flex-wrap items-end justify-between gap-8">
-            <div>
-              <p className="mono-label mb-4">End of case study</p>
-              <a
-                href={`mailto:${site.email}`}
-                className="accent-underline break-all font-serif text-2xl text-text sm:text-4xl"
-              >
-                {site.email}
-              </a>
-            </div>
-            <div className="flex flex-wrap items-center gap-6">
-              <Link href="/agenda" className="tap font-mono text-xs text-text">
-                <span className="accent-underline pb-0.5">Book a call</span> <span className="text-accent-text" aria-hidden>→</span>
-              </Link>
-              <Link href="/" className="tap link-quiet font-mono text-xs">
-                ← Back to the index
-              </Link>
-            </div>
-          </Container>
-        </section>
+        <CaseEnd href="/work/unispot" />
       </main>
     </>
   );
