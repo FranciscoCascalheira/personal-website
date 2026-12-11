@@ -23,6 +23,7 @@ export const cardChecks: Record<string, string> = {
   "automated tests": "engineher tests · data.ts metric",
   "lines of C": "keyblitz · lines of C",
   "page proposal": "planner · proposal length",
+  "cost-model error": "planner · figures match the repository's documentation",
 };
 
 /** The checks behind each case study's abstract metrics, by the label printed under them. */
@@ -43,4 +44,10 @@ export const abstractChecks: Record<string, Record<string, string>> = {
     "automated tests": "engineher tests · abstract metric",
   },
   keyblitz: { "lines of C": "keyblitz · lines of C" },
+  "network-planner": {
+    "of 215 commits": "planner commits · case study",
+    "cost-model error": "planner · figures match the repository's documentation",
+    "of routes within 10%": "planner · figures match the repository's documentation",
+    "page proposal": "planner · proposal length",
+  },
 };
