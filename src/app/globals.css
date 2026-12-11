@@ -895,7 +895,7 @@ html.js .evidence-switch {
     transform: none;
   }
   /* the text recedes; the cell that holds a verified numeral does not */
-  html.js[data-evidence] :is(main, footer) :not(:has([data-claim])):not(dl > div:has([data-claim]) *):not(.bg-text, .bg-text *) {
+  html.js[data-evidence] :is(main, footer) :not(:has([data-claim])):not(dl > div:has([data-claim]) *):not(.bg-text, .bg-text *, .bg-accent, .bg-accent *, .bg-field *) {
     --text: var(--text-faint);
     --text-muted: var(--text-faint);
     --accent-text: var(--text-faint);
@@ -908,7 +908,7 @@ html.js .evidence-switch {
     color: var(--field-ink-muted);
   }
   /* figures: the veil the palette already uses, the other way round */
-  html.js[data-evidence] :is(main, footer) :is(figure, :is(svg, img, canvas):not(figure *)):not(:has([data-claim])):not(dl *) {
+  html.js[data-evidence] :is(main, footer) :is(svg, img, canvas):not(:has([data-claim])):not(dl *) {
     opacity: 0.3;
   }
   html.js[data-evidence] section:has([data-claim]) aside {

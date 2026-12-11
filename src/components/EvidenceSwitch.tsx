@@ -86,7 +86,6 @@ export function EvidenceSwitch() {
       <button
         ref={btn}
         type="button"
-        aria-label="Show the evidence"
         aria-pressed={on}
         aria-keyshortcuts="E"
         onClick={() => set(!on)}
@@ -100,8 +99,8 @@ export function EvidenceSwitch() {
           aria-hidden
           className={`size-2 rounded-[2px] ${on ? "bg-accent" : "border border-current"}`}
         />
-        <span aria-hidden>Evidence</span>
-        <kbd aria-hidden className="hidden border border-border bg-bg px-1.5 py-0.5 font-mono text-[11px] tracking-wide text-text-faint sm:inline">
+        <span>Evidence</span>
+        <kbd className="hidden border border-border bg-bg px-1.5 py-0.5 font-mono text-[11px] tracking-wide text-text-faint sm:inline">
           E
         </kbd>
       </button>

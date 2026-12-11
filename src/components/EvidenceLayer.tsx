@@ -152,12 +152,20 @@ export function EvidenceLayer({ on }: { on: boolean }) {
     return () => clearTimeout(t);
   }, [on, items]);
 
-  const close = useCallback((refocus: boolean) => {
-    setActive((a) => {
-      if (a && refocus) twins.current[a.i]?.focus();
-      return null;
-    });
-  }, []);
+  const quiet = useRef(false);
+  const close = useCallback(
+    (refocus: boolean) => {
+      const a = active;
+      setActive(null);
+      if (refocus && a) {
+        // returning focus must not reopen the preview
+        quiet.current = true;
+        twins.current[a.i]?.focus();
+        quiet.current = false;
+      }
+    },
+    [active],
+  );
   useEffect(() => {
     if (!on) return;
     const key = (e: KeyboardEvent) => {
@@ -244,7 +252,7 @@ export function EvidenceLayer({ on }: { on: boolean }) {
                 aria-controls={active?.i === i ? "evidence-note" : undefined}
                 onPointerEnter={(e) => e.pointerType === "mouse" && wide && open(i, false)}
                 onPointerLeave={(e) => e.pointerType === "mouse" && later()}
-                onFocus={() => wide && open(i, false)}
+                onFocus={() => wide && !quiet.current && open(i, false)}
                 onBlur={(e) => {
                   if (!active?.pinned && !(e.relatedTarget as HTMLElement | null)?.closest(".evidence-note")) later();
                 }}
