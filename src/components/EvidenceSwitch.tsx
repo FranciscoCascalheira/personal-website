@@ -5,7 +5,7 @@ type LayerProps = { on: boolean; onFirstFocus: () => void; switchRef: React.RefO
 const KEY = "evidence";
 const load = () => import("./EvidenceLayer").then((m) => m.EvidenceLayer);
 
-/** "Show the evidence": the button, the E key, and the html flag the CSS reads.
+/** "Show the evidence": the button, the and the html flag the CSS reads.
  *  Everything else (notes, strip, sheet) arrives with the first press. */
 export function EvidenceSwitch() {
   const [on, setOn] = useState(false);
