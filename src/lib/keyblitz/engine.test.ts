@@ -116,7 +116,8 @@ test("a wrong key costs accuracy only, never a life", () => {
   assert.equal(a.typed, 0);
   run(g, 1); assert.equal(g.accuracy, 0);
   // two letters of a word, then a wrong one: the lock holds and the progress stays
-  press(g, a.word[0].toUpperCase());
+  a.word = "zebra"; a.typed = 0;
+  press(g, "Z");
   assert.equal(a.target, true);
   press(g, wrong === a.word[1]?.toUpperCase() ? "Q" : wrong);
   assert.equal(a.typed, 1);

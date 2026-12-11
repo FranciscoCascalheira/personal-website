@@ -124,7 +124,7 @@ export function createGame(reseed: () => Rng): Game {
     lives: LIVES, score: 0, ticks: 0, timeMs: 0, wordsTyped: 0, keystrokes: 0, correct: 0,
     wpm: 0, accuracy: 0,
     testWords: generateTest(reseed()), wordIndex: 0,
-    quit: false, rng: reseed(), reseed,
+    quit: false, rng: mulberry32(12345), reseed, // C: one libc stream, srand(12345) at the first draw
   };
 }
 
@@ -148,7 +148,7 @@ function spawn(g: Game) {
   const maxX = SCREEN_W - margin - a.w;
   a.x = minX + randInt(g.rng, maxX - minX + 1);
   a.y = 0; a.speed = 1; a.typed = 0; a.target = false; a.exploding = false; a.explosionFrame = 0;
-  if (g.wordIndex >= g.testWords.length) { g.testWords = generateTest(g.reseed()); g.wordIndex = 0; }
+  if (g.wordIndex >= g.testWords.length) { const r = g.reseed(); g.testWords = generateTest(r); g.rng = r; g.wordIndex = 0; } // generate_test re-seeds the shared stream
   a.word = g.testWords[g.wordIndex++].slice(0, 15);
 }
 
@@ -274,5 +274,6 @@ export function press(g: Game, letter: string) {
   typeLetter(g, letter);
 }
 export function release(g: Game, letter: string) {
-  if (/^[A-Z]$/.test(letter)) g.pressed[letter.charCodeAt(0) - 65] = false;
+  if (g.phase !== "playing" || !/^[A-Z]$/.test(letter)) return; // the C ignores releases outside play
+  g.pressed[letter.charCodeAt(0) - 65] = false;
 }
