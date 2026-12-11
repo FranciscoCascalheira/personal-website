@@ -10,6 +10,17 @@ import { Container } from "./Section";
  *  navigation's view transition takes its new picture (the frame carries
  *  `viewTransitionName: "atlas"` in AtlasHost), and the Câmara glides from the
  *  home into the cover. */
+/** The names baked into each still, where mount.ts put them: x, y the leader's top
+ *  and w the baked box's width, in % of the still. Below lg the still is under
+ *  ~575 px and its 13 px names shrink below 11 px; a live name, at its own size and
+ *  opaque, is laid over each baked one (and covers it) there. */
+const NAMES: Record<string, { text: string; x: number; y: number; w: number; flip?: boolean; accent?: boolean }[]> = {
+  luxembourg: [{ text: "Luxembourg", x: 50, y: 45, w: 17.5 }],
+  porto: [{ text: "Câmara Municipal do Porto", x: 49.8, y: 41.4, w: 37, accent: true }],
+  alges: [{ text: "NOS Alive · Passeio Marítimo de Algés", x: 60.5, y: 36.4, w: 53.5, flip: true }],
+  feup: [{ text: "FEUP", x: 49.9, y: 38.7, w: 8, flip: true }],
+};
+
 export function CaseAtlasCover({
   station,
   still,
@@ -65,6 +76,27 @@ export function CaseAtlasCover({
               className="h-full w-full object-cover"
             />
           )}
+          {!live &&
+            NAMES[still]?.map((n) => (
+              <span
+                key={n.text}
+                aria-hidden
+                className="mono-label absolute bg-bg px-1.5 py-0.5 lg:hidden"
+                style={{
+                  left: `${n.x}%`,
+                  top: `${n.y}%`,
+                  minWidth: `${n.w}%`,
+                  maxWidth: "40%",
+                  fontSize: 11,
+                  transform: `translate(${n.flip ? "-100%" : "0"}, -100%)`,
+                  textAlign: n.flip ? "right" : "left",
+                  // inline: .mono-label sets its own (faint) colour outside the utility layer
+                  color: n.accent ? "var(--accent-text)" : "var(--text)",
+                }}
+              >
+                {n.text}
+              </span>
+            ))}
         </div>
       </Container>
     </section>
