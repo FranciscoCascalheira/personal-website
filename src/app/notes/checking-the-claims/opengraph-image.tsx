@@ -11,6 +11,6 @@ export default async function Image() {
     rupture: "checks",
     after: "what it claims.",
     foot: "franciscocascalheira.com",
-    stamp: "Checked before deploy",
+    stamp: "A note on method",
   });
 }

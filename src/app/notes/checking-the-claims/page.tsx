@@ -67,8 +67,7 @@ export default function CheckingTheClaimsPage() {
             </Reveal>
             <Reveal delay={140} immediate>
               <p className="measure mt-12 text-lg leading-relaxed text-text-muted sm:mt-14">
-                This site asks you to believe some numbers. A script checks the hard ones before I
-                deploy. I wrote it because three claims were wrong in the same week. Then the script
+                This site asks you to believe some numbers. Before I deploy, I run a script that checks the hard ones. I wrote it because three claims were wrong in the same week. Then the script
                 itself agreed with a wrong one.
               </p>
             </Reveal>
@@ -84,7 +83,7 @@ export default function CheckingTheClaimsPage() {
           </p>
           <p>
             The first said “308 commits, all mine”, with a footnote naming the command:{" "}
-            <Code>git shortlog -sn</Code>. Run that command and it returns 294. The 308 came from a
+            <Code>git shortlog -sn</Code>. That week, the command returned 294. The 308 came from a
             different one, <Code>git rev-list --count --all</Code>, which also counts branches that
             were never merged. The work on those branches was mine. It was not part of the platform
             in use.
@@ -110,10 +109,9 @@ export default function CheckingTheClaimsPage() {
             cites as evidence has to exist on the main branch.
           </p>
           <p>
-            When a number is printed in several places, the script checks every one. The commit count
-            appears in four, and the 308 survived because those places drifted apart one at a time.
+            The commit count is checked in four places, because the 308 survived when its copies drifted apart one at a time. A second script weighs the page after every build.
           </p>
-          <p>It lives by three rules.</p>
+          
           <ol className="list-decimal space-y-3 pl-5 text-text">
             <li>
               A claim the script cannot find is a failure. If I reword a sentence and the pattern
@@ -121,8 +119,7 @@ export default function CheckingTheClaimsPage() {
               than no verifier.
             </li>
             <li>
-              Check with the command the site prints next to the number. That is exactly where 308
-              went wrong.
+              Check with the command the site prints next to the number. That is where 308 went wrong.
             </li>
             <li>
               A command can only prove arithmetic. It cannot prove that a column means what its name
@@ -140,8 +137,7 @@ export default function CheckingTheClaimsPage() {
           </p>
           <p>
             First it said “380+ vacancies handled”. That matched nothing in production, and it stayed
-            up for months, because everyone, me included, assumed the production database was out of
-            reach. It never was. It sat in a hosting project with an unrelated name, so searching for
+            up for months, because I assumed, like everyone else, that I could not query the production database. I could. It sat in a hosting project with an unrelated name, so searching for
             the platform’s name found nothing.
           </p>
           <p>
@@ -151,8 +147,7 @@ export default function CheckingTheClaimsPage() {
           </p>
           <p>
             <Code>slot_number</Code> is a label. It is 1 or 2. A company that offers two positions
-            gets two rows in the table, one labelled 1 and the other labelled 2. Adding up the labels
-            answers no question at all. The claim and the check shared one misreading, so the check
+            gets two rows in the table, one labelled 1 and the other labelled 2. Adding up labels means nothing. The claim and the check shared one misreading, so the check
             could never have caught it.
           </p>
           <p>
@@ -169,11 +164,11 @@ export default function CheckingTheClaimsPage() {
             The footnote under that number now has to say what is counted and on what date,
             because the programme is live. The script fails if the footnote ever names the sum
             again. It also tests the assumption underneath: within each company the slots are
-            numbered 1, 2 and so on, with no repeats. That held for 60 companies out of 60. If it
+            numbered 1, 2 and so on, with no repeats. When I found the bug, that held for 60 companies out of 60. If it
             stops holding, the column has changed meaning and the figure cannot be trusted.
           </p>
           <p>
-            The queries only ever count. That database holds real data about people aged 18 to 21.
+            The queries bring back totals, never a person. That database holds real data about people aged 18 to 21.
           </p>
         </Prose>
       </DocSection>
@@ -192,10 +187,9 @@ export default function CheckingTheClaimsPage() {
             numbers. That I wrote the software is still git’s word and nobody else’s.
           </p>
           <p>
-            So the site now links to them, among them the{" "}
+            So the site now links to them, including the{" "}
             <Source id="allocation">final allocation</Source>, and the script checks the links. A
-            dead citation is a false citation. It tells you evidence exists when it does not, which
-            is worse than saying nothing.
+            dead citation is a false citation. It says evidence exists when it does not.
           </p>
           <p>
             The first version of that check passed a URL I had invented to make it fail. Ask the
@@ -205,8 +199,7 @@ export default function CheckingTheClaimsPage() {
           <p>
             So each citation now declares something that must come back in the response: a phrase
             from the page or, for a document, the <Code>%PDF</Code> mark that opens a PDF file.
-            That proves the link still returns a document. It cannot prove the document still
-            says what I quote. The final allocation is a scan, with no text to search.
+            For the minutes, that proves the link still returns a PDF. It cannot prove the PDF still says what I quote. The final allocation is a scan, with no text to search.
           </p>
         </Prose>
       </DocSection>
@@ -214,15 +207,14 @@ export default function CheckingTheClaimsPage() {
       <DocSection n="05" label="The exception" title="The claim no command can check.">
         <Prose>
           <p>
-            Git can count commits and a database can count rows. Whether I am open to work is a fact
+            Whether I am open to work is a fact
             about my intentions, and it goes false silently, on the day I accept an offer and not on
             the day I edit the file.
           </p>
           <p>
             So that line carries a date, and it expires. Once the date is more than 90 days old, the
             script fails. This does not check that the line is true. Nothing can. It checks that I
-            looked at it recently and said it again. If I stop being available, one switch takes the
-            line off the page.
+            looked at it recently and said it again. If I stop being available, one switch takes that dated line off the page. The start date written elsewhere I would have to change by hand.
           </p>
           <p>
             This check broke too. Its first version found the words <Code>open: false</Code> in the
