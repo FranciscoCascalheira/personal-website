@@ -143,14 +143,16 @@ export function AtlasHost({ children }: { children: ReactNode }) {
     // any wide screen flies (a tablet in landscape too)
     const flights = window.matchMedia("(min-width: 1024px)").matches;
     env.current = { reduced, flights, forced };
-    const probe = document.createElement("canvas");
-    if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return standDown();
     state.current = "pending";
     const mine = ++gen.current.n;
     const stale = () => state.current !== "pending" || gen.current.n !== mine;
     const sun = q.get("sun");
 
     const start = async () => {
+      if (stale()) return;
+      // the probe blocks on the GPU process, so it waits for idle with the rest
+      const probe = document.createElement("canvas");
+      if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return standDown();
       try {
         const mod = await import("@/lib/atlas/mount");
         if (stale()) return;

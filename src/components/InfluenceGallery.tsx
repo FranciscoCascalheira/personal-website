@@ -74,9 +74,9 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 1024px)").matches;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const gl = !!document.createElement("canvas").getContext("webgl2");
     const anchor = document.getElementById("appendix");
-    if (!wide || still || !gl || !anchor) return toPaper();
+    // the WebGL probe blocks on the GPU process: only where the cave could run at all
+    if (!wide || still || !anchor || !document.createElement("canvas").getContext("webgl2")) return toPaper();
     const io = new IntersectionObserver(
       (e) => {
         if (!e[0].isIntersecting) return;
