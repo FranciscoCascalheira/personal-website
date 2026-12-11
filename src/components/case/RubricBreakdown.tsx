@@ -63,7 +63,7 @@ export function RubricBreakdown() {
                 <span
                   className={`inline-flex h-8 min-w-8 items-center justify-center px-2 font-mono text-sm tabular-nums ${
                     i === rubric.climb.scores.length - 1
-                      ? "bg-accent text-field-ink"
+                      ? "bg-accent text-bg"
                       : "border border-border text-text-muted"
                   }`}
                 >

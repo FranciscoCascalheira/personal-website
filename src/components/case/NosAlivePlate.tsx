@@ -28,7 +28,7 @@ export function NosAlivePlate({ n = 0, topRule = true }: { n?: number; topRule?:
       className={`${topRule ? "border-t " : ""}border-b border-border-strong`}
       aria-labelledby="fig0-caption"
     >
-      <div className="overflow-x-auto overscroll-x-contain py-7 sm:overflow-visible print:overflow-visible">
+      <div tabIndex={0} role="group" aria-label="Venue plan, scrolls sideways" className="overflow-x-auto overscroll-x-contain py-7 sm:overflow-visible print:overflow-visible">
         <div className="min-w-[46rem] sm:min-w-0 print:min-w-0">
           <NosAliveDepth>
           <svg

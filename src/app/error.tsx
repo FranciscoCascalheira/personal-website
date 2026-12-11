@@ -21,7 +21,7 @@ export default function Error({
   }, [error]);
 
   return (
-    <main className="flex min-h-screen flex-col">
+    <main id="main" tabIndex={-1} className="flex min-h-screen flex-col">
       <header className="zone-night border-b border-border bg-bg">
         <Container className="flex h-14 items-center justify-between">
           <Link href="/" className="link-quiet font-mono text-xs">

@@ -86,7 +86,7 @@ export default function PlannerCaseStudyPage() {
         </Container>
       </CaseBar>
 
-      <main className="pt-14">
+      <main id="main" tabIndex={-1} className="pt-14">
         {/* document title block */}
         <CaseAtlasCover station={caseStation["network-planner"]} still="luxembourg">
             <Reveal immediate>

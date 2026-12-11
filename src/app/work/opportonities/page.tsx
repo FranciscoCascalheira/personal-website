@@ -31,6 +31,12 @@ export const metadata: Metadata = {
     "How an undergraduate built, alone, the recruitment platform behind Câmara Municipal do Porto's summer-internship programme: the 12-model schema, the application state machine, the decisions and what broke.",
 };
 
+/** The council is quoted in its own Portuguese: say so to screen readers. */
+const ptQuoted = (text: string) =>
+  text.split(/(“[^”]*\brealizado\b[^”]*”)/).map((part, i) =>
+    i % 2 ? <span key={i} lang="pt">{part}</span> : part,
+  );
+
 /** A numbered section of the record: ghost folio numeral and mono label in
  *  the margin, serif title and content hanging off the vertical rule. */
 function DocSection({
@@ -113,7 +119,7 @@ export default async function CaseStudyPage() {
         </Container>
       </CaseBar>
 
-      <main className="pt-14">
+      <main id="main" tabIndex={-1} className="pt-14">
         {/* document title block — the plate cover */}
         <CaseAtlasCover station={caseStation.opportonities} still="porto">
             {/* immediate: this is the case study's above-fold masthead (the LCP
@@ -184,7 +190,7 @@ export default async function CaseStudyPage() {
                               </span>
                             </a>
                             <span className="mt-0.5 block text-sm leading-relaxed text-text-muted">
-                              {r.attests}
+                              {ptQuoted(r.attests)}
                             </span>
                           </li>
                         ))}
@@ -331,7 +337,7 @@ export default async function CaseStudyPage() {
           <Reveal>
             <div className="measure space-y-5 text-lg leading-relaxed text-text-muted">
               {problem.paragraphs.map((p) => (
-                <p key={p.slice(0, 24)}>{p}</p>
+                <p key={p.slice(0, 24)}>{ptQuoted(p)}</p>
               ))}
             </div>
           </Reveal>
@@ -463,7 +469,7 @@ export default async function CaseStudyPage() {
           <Reveal>
             <div className="measure space-y-5 text-lg leading-relaxed text-text-muted">
               {outcome.paragraphs.map((p) => (
-                <p key={p.slice(0, 24)}>{p}</p>
+                <p key={p.slice(0, 24)}>{ptQuoted(p)}</p>
               ))}
             </div>
           </Reveal>

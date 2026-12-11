@@ -342,6 +342,9 @@ export function ConsoleBatch() {
 
         <div
           ref={railRef}
+          tabIndex={0}
+          role="group"
+          aria-label="Console timeline, scrolls sideways"
           className="mt-6 overflow-x-auto overscroll-x-contain print:overflow-visible"
         >
           <div className="min-w-[44rem] print:min-w-0">

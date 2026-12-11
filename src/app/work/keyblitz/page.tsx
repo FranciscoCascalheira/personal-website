@@ -85,7 +85,7 @@ export default function KeyBlitzCaseStudyPage() {
         </Container>
       </CaseBar>
 
-      <main className="pt-14">
+      <main id="main" tabIndex={-1} className="pt-14">
         {/* document title block */}
         <CaseAtlasCover station={caseStation.keyblitz} still="feup">
             <Reveal immediate>

@@ -100,7 +100,7 @@ export default function EngineHERCaseStudyPage() {
         </Container>
       </CaseBar>
 
-      <main className="pt-14">
+      <main id="main" tabIndex={-1} className="pt-14">
         {/* document title block — the plate cover */}
         <CaseAtlasCover station={caseStation.engineher} still="feup">
             <Reveal immediate>

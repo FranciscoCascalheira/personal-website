@@ -20,7 +20,7 @@ export function DocFrame({ docId, end, children, back }: { docId: string; end: s
         </Container>
       </header>
 
-      <main className="pt-14">
+      <main id="main" tabIndex={-1} className="pt-14">
         {children}
 
         <section className="border-t border-border py-16 sm:py-20">

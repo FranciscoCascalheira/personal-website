@@ -76,6 +76,12 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-screen antialiased">
+        <a
+          href="#main"
+          className="no-print sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-bg-elevated focus:px-4 focus:py-3 focus:text-text"
+        >
+          Skip to content
+        </a>
         <AtlasHost>{children}</AtlasHost>
         <Visit />
       </body>

@@ -31,7 +31,7 @@
   --field-ink-muted: #4d3a12;
   --field-rule: rgba(33, 22, 3, 0.25);
 
-  --positive: #1f7d46;
+  --positive: #1a6c3c; /* AA as small text on every paper ground */
 
   color-scheme: light;
 }

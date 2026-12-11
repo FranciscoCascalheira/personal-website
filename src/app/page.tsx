@@ -30,7 +30,7 @@ export default async function Home() {
   return (
     <>
       <Nav />
-      <main>
+      <main id="main" tabIndex={-1}>
         <AtlasStage
           plate={
             <Reveal>
