@@ -26,7 +26,8 @@ import subprocess
 import sys
 import tempfile
 
-import numpy as np
+if "--selftest" not in sys.argv:  # the selftest needs no arrays, so it runs without numpy
+    import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, ".data-src")
