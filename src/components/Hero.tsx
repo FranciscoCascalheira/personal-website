@@ -6,6 +6,7 @@ import { publicRecord } from "@/lib/case-study";
 import { site } from "@/lib/site";
 import { PLACEMENTS } from "@/lib/atlas/stations";
 import { ATLAS_MASK } from "@/lib/screen";
+import { Claim } from "./Claim";
 
 type Proof = {
   productionOk: boolean;
@@ -25,6 +26,12 @@ const ledger = [
   ...(site.availability.open ? [{ n: "19.07.27", k: "free to start, full-time" }] : []),
   { n: "EU", k: "citizen, no visa needed" },
 ];
+
+/** the check behind each numeral of the ledger below, by its label */
+const heroChecks: Record<string, string> = {
+  "young people placed through it": "placements · PLACEMENTS.placed agrees with the allocation minutes",
+  "commits, sole author (git)": "commit count · hero docket",
+};
 
 const allocation = publicRecord.find((r) => r.id === "allocation")!;
 
@@ -134,7 +141,7 @@ export function Hero({ proof }: { proof: Proof }) {
               <div key={row.k} className="col-span-2 md:col-span-3">
                 <dt className="sr-only">{row.k}</dt>
                 <dd>
-                  <span className="t-num block text-[clamp(2.75rem,4.8vw,5.5rem)]">{row.n}</span>
+                  <span className="t-num block text-[clamp(2.75rem,4.8vw,5.5rem)]"><Claim check={heroChecks[row.k]}>{row.n}</Claim></span>
                   <span className="mono-label mt-3 block">{row.k}</span>
                 </dd>
               </div>

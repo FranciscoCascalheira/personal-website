@@ -1,3 +1,6 @@
+import { Claim } from "@/components/Claim";
+import { EvidenceSwitch } from "@/components/EvidenceSwitch";
+import { abstractChecks } from "@/lib/claims";
 import { ViewTransition } from "react";
 import { CaseBar } from "@/components/case/CaseBar";
 import { CaseAtlasCover } from "@/components/CaseAtlasCover";
@@ -45,6 +48,7 @@ export default function PlannerCaseStudyPage() {
             ← Francisco Cascalheira
           </Link>
           <div className="flex items-center gap-4">
+            <EvidenceSwitch />
             <span className="mono-label hidden sm:block">{caseMeta.docId}</span>
           </div>
         </Container>
@@ -136,7 +140,7 @@ export default function PlannerCaseStudyPage() {
             <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-border-strong pt-6 lg:grid-cols-4">
               {abstract.metrics.map((m, i) => (
                 <div key={m.label} className={i > 0 ? "lg:border-l lg:border-border lg:pl-8" : ""}>
-                  <dt className="t-num text-text">{m.value}</dt>
+                  <dt className="t-num text-text"><Claim check={abstractChecks["network-planner"][m.label]}>{m.value}</Claim></dt>
                   <dd className="mono-label mt-3">{m.label}</dd>
                   {"footnote" in m && m.footnote ? (
                     <dd className="mt-1 text-sm leading-relaxed text-text-muted">

@@ -25,6 +25,9 @@ import {
 } from "@/lib/case-study-engineher";
 import { DocSection } from "@/components/case/DocSection";
 import { CaseEnd } from "@/components/case/CaseEnd";
+import { Claim } from "@/components/Claim";
+import { EvidenceSwitch } from "@/components/EvidenceSwitch";
+import { abstractChecks } from "@/lib/claims";
 
 export const metadata: Metadata = {
   title: "EngineHER — an engineering case study",
@@ -54,6 +57,7 @@ export default function EngineHERCaseStudyPage() {
             ← Francisco Cascalheira
           </Link>
           <div className="flex items-center gap-4">
+            <EvidenceSwitch />
             <span className="mono-label hidden sm:block">{caseMeta.docId}</span>
           </div>
         </Container>
@@ -176,7 +180,7 @@ export default function EngineHERCaseStudyPage() {
                   className={i > 0 ? "lg:border-l lg:border-border lg:pl-8" : ""}
                 >
                   <dt className="t-num text-text">
-                    {m.value}
+                    <Claim check={abstractChecks.engineher[m.label]}>{m.value}</Claim>
                   </dt>
                   <dd className="mono-label mt-3">{m.label}</dd>
                   {"footnote" in m && m.footnote ? (

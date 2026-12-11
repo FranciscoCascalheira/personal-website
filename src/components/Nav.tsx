@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { nav, site } from "@/lib/site";
 import { CommandPalette } from "./CommandPalette";
 import { useZoneUnder } from "./useZoneUnder";
+import { EvidenceSwitch } from "./EvidenceSwitch";
 
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -48,6 +49,7 @@ export function Nav() {
   const openPalette = () => window.dispatchEvent(new Event("palette:open"));
 
   return (
+    <>
     <header
       className={`no-print fixed inset-x-0 top-0 z-50 ${night ? "zone-night" : ""} transition-colors duration-300 ease-[var(--ease-press)] ${
         scrolled || menuOpen
@@ -85,6 +87,7 @@ export function Nav() {
             </li>
           </ul>
 
+          <EvidenceSwitch />
           <button
             type="button"
             onClick={openPalette}
@@ -169,5 +172,7 @@ export function Nav() {
       )}
       <CommandPalette />
     </header>
+    <div id="evidence-root" className="evidence-root" />
+    </>
   );
 }

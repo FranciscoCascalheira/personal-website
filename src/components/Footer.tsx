@@ -64,6 +64,12 @@ export function Footer() {
                   How this site checks what it claims.
                 </Link>
               </li>
+              <li>
+                The register: every check, its command and its date.{" "}
+                <Link href="/evidence" className="accent-underline text-text">
+                  Read it.
+                </Link>
+              </li>
               <li className="font-mono text-xs text-text-faint">
                 First load ≈ 376 kB compressed · measured at build, 11 Dec 2026
                 · the marble, the map and the database arrive on demand

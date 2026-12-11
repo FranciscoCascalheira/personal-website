@@ -841,3 +841,233 @@ html.js .reveal[data-revealed="true"] .plate-fade {
   }
 }
 
+
+/* ── the evidence layer ───────────────────────────────────────────────────────
+   "Show the evidence" turns the page into its own audit. Tokens only: the text
+   recedes to --text-faint (AA on every ground, never opacity), the verified
+   numerals take an amber rule, figures take the inverse of the bg-bg/70 veil.
+   Without script the switch is not shown and none of this applies. All of it
+   is screen-only. */
+.evidence-switch {
+  display: none;
+}
+html.js .evidence-switch {
+  display: inline-flex;
+}
+.evidence-switch [data-glyph] {
+  border: 1px solid currentColor;
+}
+html[data-evidence] .evidence-switch {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+html[data-evidence] .evidence-switch [data-glyph] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+@media screen {
+  /* "off" already has the shape, invisible; a run draws it */
+  html.js main {
+    counter-reset: evidence;
+  }
+  html.js [data-claim] {
+    position: relative;
+    counter-increment: evidence;
+    background: linear-gradient(var(--accent), var(--accent)) 0 calc(100% - 0.2em) / 0% 2px no-repeat;
+  }
+  html.js .bg-field [data-claim] {
+    background-image: linear-gradient(var(--field-ink), var(--field-ink));
+  }
+  html.js [data-claim]::after {
+    content: counter(evidence);
+    position: absolute;
+    left: 100%;
+    top: 0;
+    margin-left: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    color: var(--accent-text);
+    opacity: 0;
+  }
+  /* the tick: at the right end of the rule, 5 x 9px whatever the numeral's size */
+  html.js [data-claim]::before {
+    content: "";
+    position: absolute;
+    left: 100%;
+    bottom: 0.25em;
+    margin-left: 0.3rem;
+    width: 0.3125rem;
+    height: 0.5625rem;
+    border: solid var(--accent);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    opacity: 0;
+  }
+  html.js .bg-field [data-claim]::before {
+    border-color: var(--field-ink);
+  }
+  /* checked = drawn; outside a run every numeral counts as checked */
+  html.js[data-evidence]:not([data-evidence-run]) [data-claim],
+  html.js[data-evidence-run] [data-claim][data-checked] {
+    background-size: 100% 2px;
+  }
+  html.js[data-evidence]:not([data-evidence-run]) [data-claim]::before,
+  html.js[data-evidence]:not([data-evidence-run]) [data-claim]::after,
+  html.js[data-evidence-run] [data-claim][data-checked]::before,
+  html.js[data-evidence-run] [data-claim][data-checked]::after {
+    opacity: 1;
+  }
+  html.js[data-evidence] .bg-field [data-claim]::after {
+    color: var(--field-ink);
+  }
+  /* transitions exist only during a run: on is drawn, off is instant */
+  html[data-evidence-run] [data-claim] {
+    transition: background-size 0.35s var(--ease-press);
+  }
+  html[data-evidence-run] [data-claim]::after {
+    transition: opacity 0.2s var(--ease-press);
+  }
+  html[data-evidence-run] [data-claim]::before {
+    transition: opacity 0.2s var(--ease-press) 0.2s;
+  }
+
+  /* an audit shows everything: no numeral waits behind a reveal */
+  html.js[data-evidence] :is(.reveal, .line-inner, .rule-draw, .plate-fade) {
+    opacity: 1;
+    transform: none;
+  }
+  /* the text recedes; the cell that holds a verified numeral does not, nor does the primary action */
+  html.js[data-evidence] :is(main, footer) :not(:has([data-claim], .bg-text)):not(dl > div:has([data-claim]) *):not(.bg-text, .bg-text *, .bg-accent, .bg-accent *, .bg-field *) {
+    --text: var(--text-faint);
+    --text-muted: var(--text-faint);
+    --accent-text: var(--text-faint);
+    --accent-strong: var(--text-faint);
+    --positive: var(--text-faint);
+    --field-ink: var(--field-ink-muted);
+    color: var(--text-faint);
+  }
+  html.js[data-evidence] .bg-field :not(:has([data-claim])):not(dl > div:has([data-claim]) *) {
+    color: var(--field-ink-muted);
+  }
+  html.js[data-evidence] :is(main, footer) .stamp {
+    border-color: currentColor;
+  }
+  /* figures: the veil the palette already uses, the other way round */
+  html.js[data-evidence] :is(main, footer) :is(svg, img, canvas):not(:has([data-claim])):not(dl *) {
+    opacity: 0.3;
+  }
+  /* the atlas frame's own opacity is script-owned; recede its child */
+  html.js[data-evidence] [data-atlas-frame] {
+    filter: opacity(0.3);
+  }
+  /* an in-line note pushes the row down; it never covers text */
+  html.js[data-evidence] main dl > div:has([data-claim]) {
+    padding-bottom: var(--evidence-gap, 0px);
+    transition: padding-bottom 0.45s var(--ease-press);
+  }
+  html.js[data-evidence] section:has([data-claim]) aside {
+    position: static;
+  }
+  html.js[data-evidence] {
+    scroll-padding-top: 6.5rem;
+  }
+
+  /* one easing, the durations the document already has */
+  html[data-evidence-moving] :is(main, footer) * {
+    transition:
+      color 0.45s var(--ease-press),
+      opacity 0.45s var(--ease-press);
+  }
+  html[data-evidence-moving] [data-atlas-frame] {
+    transition: filter 0.45s var(--ease-press);
+  }
+
+  .evidence-root {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 0;
+    z-index: 30;
+  }
+  html[data-evidence-moving] .evidence-strip {
+    transition:
+      transform 0.45s var(--ease-press),
+      opacity 0.45s var(--ease-press);
+  }
+  .evidence-strip[data-open="false"] {
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .evidence-note {
+    animation: evidence-note-in 0.2s var(--ease-press) both;
+  }
+  .evidence-sheet {
+    animation: evidence-sheet-in 0.45s var(--ease-press) both;
+  }
+  .evidence-sheet[data-swap] {
+    animation: none;
+  }
+  .evidence-count-dot {
+    transition: background-color 0.2s var(--ease-press);
+  }
+  .evidence-twin {
+    transition: background-color 0.2s var(--ease-press);
+  }
+  .evidence-twin:hover,
+  .evidence-twin[aria-expanded="true"] {
+    background: var(--accent-soft);
+  }
+}
+@keyframes evidence-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes evidence-note-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-evidence-moving] :is(main, footer) *,
+  html[data-evidence-moving] [data-atlas-frame],
+  html[data-evidence-run] [data-claim],
+  html[data-evidence-run] [data-claim]::before,
+  html[data-evidence-run] [data-claim]::after,
+  html.js[data-evidence] main dl > div:has([data-claim]),
+  .evidence-strip,
+  .evidence-twin {
+    transition: none !important;
+  }
+  .evidence-note,
+  .evidence-sheet {
+    animation: none;
+  }
+}
+@media print {
+  .evidence-switch,
+  .evidence-root {
+    display: none !important;
+  }
+}
+@media print {
+  /* the register on paper: a citation prints its address */
+  .evidence-src::after {
+    content: " (" attr(href) ")";
+    font-size: 0.68rem;
+  }
+}
+@media screen {
+  .evidence-strip[data-counting] .evidence-count-dot {
+    background-color: var(--border-strong);
+  }
+}

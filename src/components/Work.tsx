@@ -7,6 +7,8 @@ import { Fig0Plate } from "./Fig0Plate";
 import { Fig0Depth } from "./Fig0Depth";
 import { NosAlivePlate } from "./case/NosAlivePlate";
 import { CostValidation } from "./case/CostModel";
+import { Claim } from "./Claim";
+import { cardChecks } from "@/lib/claims";
 
 /** Exhibit letter from a project's place in the record: A is the flagship,
  *  B the second case study, C onward the ledger. Kept off the render index so
@@ -40,7 +42,7 @@ function CaseStudyTeaser({ project }: { project: Project }) {
           <dl className="mt-9 grid grid-cols-2 gap-x-6 gap-y-7 border-t border-field-rule pt-6">
             {project.metrics.map((m) => (
               <div key={m.label}>
-                <dt className="font-serif text-[clamp(2.5rem,3.6vw,3.75rem)] leading-[0.85] tracking-[-0.03em]">{m.value}</dt>
+                <dt className="font-serif text-[clamp(2.5rem,3.6vw,3.75rem)] leading-[0.85] tracking-[-0.03em]"><Claim check={cardChecks[m.label]}>{m.value}</Claim></dt>
                 <dd className="mt-2 font-mono text-[0.75rem] uppercase tracking-[0.12em] text-field-ink-muted">{m.label}</dd>
               </div>
             ))}
@@ -97,7 +99,7 @@ function SecondaryCase({
           <dl className="mt-8 grid grid-cols-3 gap-x-5 border-t border-border pt-5 sm:gap-x-8">
             {project.metrics.map((m) => (
               <div key={m.label}>
-                <dt className="t-num text-[clamp(2.25rem,3.2vw,3.25rem)]">{m.value}</dt>
+                <dt className="t-num text-[clamp(2.25rem,3.2vw,3.25rem)]"><Claim check={cardChecks[m.label]}>{m.value}</Claim></dt>
                 <dd className="mono-label mt-2">{m.label}</dd>
               </div>
             ))}

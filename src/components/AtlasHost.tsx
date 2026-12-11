@@ -356,6 +356,7 @@ export function AtlasHost({ children }: { children: ReactNode }) {
       <div
         ref={frame}
         aria-hidden
+        data-atlas-frame
         className="zone-night no-print pointer-events-none fixed left-0 top-0 z-[1]"
         // named "atlas" while a claim holds it (claim and release set it), the frame
         // glides from the home's stage into a case's cover on a view transition
