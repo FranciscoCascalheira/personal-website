@@ -40,6 +40,7 @@ const ACT_TURN: [number, number] = [0.38, 0.6];
 const ACT_TAPE: [number, number] = [0.7, 0.88];
 const CELL = 1.12;
 const FIRE = 260; // the fire's full intensity, before the walk out
+const RIM = new THREE.Vector3(6.4, 3.4, 16.5); // behind Plato's bust, on the cards' side
 
 // the house curve, --ease-press (read from the CSS at mount), solved for x
 let PRESS = [0.22, 1, 0.36, 1];
@@ -309,6 +310,10 @@ export async function createInfluences(
       } else moving = true;
     } else lightPos.copy(want);
     fire.position.copy(lightPos).setZ(-6);
+    // once the view has turned the fire lights only the marble (the cards are
+    // unlit, the wall is behind the camera): it moves behind the bust and dims,
+    // a warm rim on stone the museum light shows in its own grey
+    fire.position.lerp(RIM, turn);
     const pass = (Math.min(p, 0.5) / 0.5 - 0.5) * n * 1.9;
     figs.forEach((fig, i) => {
       const proc = tmp.set((i - n / 2) * 1.9 - pass, 2 + Math.sin(i * 1.7) * 0.7, 6 + (i % 3) * 1.2);
@@ -393,7 +398,7 @@ export async function createInfluences(
     renderer.setClearColor(ground, 1);
     (scene.fog as THREE.Fog).color.copy(ground);
     (wall.material as THREE.MeshLambertMaterial).color.copy(night.wall).lerp(day.wall, daylight);
-    fire.intensity = FIRE * (1 - daylight);
+    fire.intensity = FIRE * (1 - daylight) * (1 - 0.97 * turn);
     ambient.intensity = 0.6 + 1.8 * daylight;
     // the symbols switch to ink once the ground is light enough to carry it: a
     // blend would sit grey on grey through the middle of the walk
