@@ -5,6 +5,7 @@ import { LiveStatusHeader } from "./LiveStatus";
 import { MagneticLink } from "./MagneticLink";
 import { publicRecord } from "@/lib/case-study";
 import { site } from "@/lib/site";
+import { PLACEMENTS } from "@/lib/atlas/stations";
 
 type Proof = {
   productionOk: boolean;
@@ -20,7 +21,7 @@ type Proof = {
  *  that follow; a masthead is full-bleed by convention. */
 const ledger = [
   { n: "294", k: "commits, sole author (git)" },
-  { n: "99", k: "positions in production, 60 placed" },
+  { n: String(PLACEMENTS.positions), k: `positions in production, ${PLACEMENTS.placed} placed` },
   { n: "19.07.27", k: "free to start, full-time" },
   { n: "EU", k: "citizen, no visa needed" },
 ];

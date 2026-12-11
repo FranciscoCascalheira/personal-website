@@ -6,15 +6,34 @@
  *  The helpers here are pure; buildSignatures turns them into three.js. */
 
 import * as THREE from "three";
-import type { Station } from "./stations.ts";
+import { PLACEMENTS, type Station } from "./stations.ts";
 
 export { BARS } from "./stations.ts";
 /** one pass of the festival clock over the recorded hours */
 export const FESTIVAL_LOOP_MS = 24_000;
 
+/** one pulse's duration: 99 pulses make a pass of about a minute */
+const PLACEMENT_MS = 600;
+/** how far along its arc a candidate that is not placed gets */
+const MISS_REACH = 0.7;
+
 export function pulseAt(ms: number, count: number, periodMs: number) {
   const n = Math.floor(ms / periodMs);
   return { index: n % count, k: (ms - n * periodMs) / periodMs };
+}
+
+/** Porto: one pulse per position in production, `placed` of every `positions`
+ *  landing (the others reach for a company and fall short). The landings are
+ *  spread evenly through the pass, so the rhythm is the real ratio, 60 in 99. */
+export function placementPulse(
+  ms: number,
+  arcCount: number,
+  periodMs: number,
+  { positions, placed }: { positions: number; placed: number } = PLACEMENTS,
+) {
+  const { index: slot, k } = pulseAt(ms, positions, periodMs);
+  const lands = Math.floor(((slot + 1) * placed) / positions) > Math.floor((slot * placed) / positions);
+  return { arc: slot % arcCount, k, lands };
 }
 
 export const barsLit = (hour: string, opened: readonly { bar: number; h: string }[]) =>
@@ -64,6 +83,7 @@ export function buildSignatures(ctx: SignatureCtx) {
   const dot = (c: string, size: number) => new THREE.PointsMaterial({ color: c, size, sizeAttenuation: false, transparent: true });
   // Porto: one bright head travelling along the arc being "placed"
   const head = new THREE.Points(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3()]), dot(ctx.colors.accent, 7));
+  const headMat = head.material as THREE.PointsMaterial;
   head.frustumCulled = false; // its one point moves; the bounding sphere stays where it was built
   // Algés: 18 lights; at each hour as many are lit as bars had opened by then
   // (barsLit), always filling in the same fixed order: the data gives the count,
@@ -93,9 +113,11 @@ export function buildSignatures(ctx: SignatureCtx) {
       bars.visible = id === "alges";
       runners.visible = id === "luxembourg" && ctx.luxLines().length > 0;
       if (id === "porto" && ctx.arcs.length) {
-        const { index, k } = pulseAt(ms, ctx.arcs.length, 1400);
-        const a = ctx.arcs[index];
-        const p = a[Math.min(a.length - 1, Math.floor(k * (a.length - 1)))];
+        const { arc, k, lands } = placementPulse(ms, ctx.arcs.length, PLACEMENT_MS);
+        const a = ctx.arcs[arc];
+        // a placement runs the whole arc in amber; a miss stops short, in faint ink
+        const p = a[Math.min(a.length - 1, Math.floor(k * (a.length - 1) * (lands ? 1 : MISS_REACH)))];
+        headMat.color.copy(lands ? on : off);
         (head.geometry.getAttribute("position") as THREE.BufferAttribute).setXYZ(0, p.x, p.y, p.z);
         head.geometry.getAttribute("position").needsUpdate = true;
         ctx.onClock(null);

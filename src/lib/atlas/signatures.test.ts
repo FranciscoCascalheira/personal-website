@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pulseAt, barsLit, festivalHour, along } from "./signatures.ts";
+import { placementPulse, pulseAt, barsLit, festivalHour, along } from "./signatures.ts";
 
 test("pulses walk the arcs in turn", () => {
   assert.deepEqual(pulseAt(0, 10, 1000), { index: 0, k: 0 });
@@ -28,4 +28,16 @@ test("along walks a line by length", () => {
   assert.deepEqual(along(l, 0.5), [10, 0]);
   assert.deepEqual(along(l, 0.75), [10, 5]);
   assert.deepEqual(along(l, 1), [10, 10]);
+});
+
+test("Porto's pulses land 60 times in every 99, spread through the pass", () => {
+  const landings = Array.from({ length: 99 }, (_, i) => placementPulse(i * 600, 40, 600).lands);
+  assert.equal(landings.filter(Boolean).length, 60);
+  // spread, not bunched: 39 of 99 miss, never more than two in a row
+  let run = 0, worst = 0;
+  for (const l of landings) { run = l ? 0 : run + 1; worst = Math.max(worst, run); }
+  assert.ok(worst <= 2);
+  // the pass repeats
+  assert.equal(placementPulse(99 * 600, 40, 600).lands, landings[0]);
+  assert.equal(placementPulse(5 * 600, 40, 600).arc, 5);
 });

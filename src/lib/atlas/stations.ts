@@ -4,6 +4,9 @@ import { project } from "./project.ts";
  *  is in atlas km relative to ORIGIN (central Porto), so float32 stays exact at
  *  every station and the camera can fly between them on one plane. */
 
+/** The public figures the work cites: positions in production and how many are filled. */
+export const PLACEMENTS = { positions: 99, placed: 60 } as const;
+
 export const ORIGIN = project(-8.61, 41.15);
 
 export const local = (lon: number, lat: number) => {
