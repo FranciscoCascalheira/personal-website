@@ -227,7 +227,8 @@ export function AtlasHost({ children }: { children: ReactNode }) {
       attach(c);
       if (liveRef.current) {
         o.onLive?.(true);
-        if (lastReadout.current) o.onReadout?.(lastReadout.current);
+        // a station claim is not shown the last place's readout
+        if (lastReadout.current && o.station == null) o.onReadout?.(lastReadout.current);
       }
       return () => {
         if (current.current !== c) return;
