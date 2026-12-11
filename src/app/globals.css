@@ -940,7 +940,7 @@ html[data-evidence] .evidence-switch [data-glyph] {
     transform: none;
   }
   /* the text recedes; the cell that holds a verified numeral does not, nor does the primary action */
-  html.js[data-evidence] :is(main, footer) :not(:has([data-claim], .bg-text)):not(dl > div:has([data-claim]) *):not(.bg-text, .bg-text *, .bg-field *) {
+  html.js[data-evidence] :is(main, footer) :not(:has([data-claim], .bg-text)):not(dl > div:has([data-claim]) *):not(.bg-text, .bg-text *, .bg-accent, .bg-accent *, .bg-field *) {
     --text: var(--text-faint);
     --text-muted: var(--text-faint);
     --accent-text: var(--text-faint);
