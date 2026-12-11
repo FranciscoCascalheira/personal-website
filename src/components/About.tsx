@@ -11,7 +11,6 @@ export function About() {
       index="03"
       label="The author"
       title="Who is behind the work."
-      lede="The short version of who I am when I step away from the editor."
     >
       <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-12 lg:gap-x-6">
         {/* the plate: the author engraved in the document's own ink; the
