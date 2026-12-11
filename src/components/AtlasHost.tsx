@@ -153,10 +153,9 @@ export function AtlasHost({ children }: { children: ReactNode }) {
     const sun = q.get("sun");
 
     const start = async () => {
-      if (stale()) return;
-      // the probe blocks on the GPU process, so it waits for idle with the rest
-      const probe = document.createElement("canvas");
-      if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return standDown();
+      // no WebGL probe here: creating a context on the main thread blocks on the
+      // GPU process (~700 ms on a slow phone). The scene tries its own context,
+      // in the worker where there is one, and mountAtlas returns nothing without it.
       try {
         const mod = await import("@/lib/atlas/mount");
         if (stale()) return;
