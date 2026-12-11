@@ -41,16 +41,18 @@ const ACT_TAPE: [number, number] = [0.7, 0.88];
 const CELL = 1.12;
 const FIRE = 260; // the fire's full intensity, before the walk out
 
-// the house curve, cubic-bezier(0.22, 1, 0.36, 1) (--ease-press), solved for x
+// the house curve, --ease-press (read from the CSS at mount), solved for x
+let PRESS = [0.22, 1, 0.36, 1];
 function easePress(x: number): number {
+  const [x1, y1, x2, y2] = PRESS;
   const bez = (t: number, a: number, b: number) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
   let lo = 0, hi = 1, t = x;
   for (let i = 0; i < 24; i++) {
     t = (lo + hi) / 2;
-    if (bez(t, 0.22, 0.36) < x) lo = t;
+    if (bez(t, x1, x2) < x) lo = t;
     else hi = t;
   }
-  return bez(t, 1, 1);
+  return bez(t, y1, y2);
 }
 
 const smooth = (a: number, b: number, x: number) => {
@@ -99,13 +101,13 @@ function cardTexture(f: Influence, img: HTMLImageElement | null, pal: Pal, serif
   return t;
 }
 
-/** What the head writes under a cell: the birth year in binary, in ink. */
-function symbolTexture(f: Influence, pal: Pal, mono: string) {
+/** What the head writes under a cell: the birth year in binary, in the given ink. */
+function symbolTexture(f: Influence, ink: string, mono: string) {
   const c = document.createElement("canvas");
   c.width = 512;
   c.height = 96;
   const g = c.getContext("2d")!;
-  g.fillStyle = pal.ink;
+  g.fillStyle = ink;
   g.font = `500 52px ${mono}`;
   g.textAlign = "center";
   g.textBaseline = "middle";
@@ -141,6 +143,8 @@ export async function createInfluences(
   fonts: { serif: string; mono: string },
   onRead?: (id: string | null) => void,
 ): Promise<InfluencesHandle> {
+  const press = getComputedStyle(document.documentElement).getPropertyValue("--ease-press").match(/cubic-bezier\(([^)]+)\)/);
+  if (press) PRESS = press[1].split(",").map(Number);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(pal.bg, 1);
@@ -201,9 +205,11 @@ export async function createInfluences(
     cells.add(cell);
   }
   // under each cell, the symbol the head writes as it passes; hidden until then
+  // each symbol is painted twice, in the night's ink and the day's, and the exit swaps them
   const symGeo = new THREE.PlaneGeometry(1.05, 0.2);
+  const symInk = sorted.map((s) => [symbolTexture(s.f, pal.ink, fonts.mono), symbolTexture(s.f, pal.dayInk, fonts.mono)]);
   const syms = sorted.map((s, i) => {
-    const m = new THREE.Mesh(symGeo, new THREE.MeshBasicMaterial({ map: symbolTexture(s.f, pal, fonts.mono), transparent: true, opacity: 0, depthWrite: false, fog: false }));
+    const m = new THREE.Mesh(symGeo, new THREE.MeshBasicMaterial({ map: symInk[i][0], transparent: true, opacity: 0, depthWrite: false, fog: false }));
     m.position.set((n / 2 - i) * CELL, -0.8, -0.38); // just in front of the cards' plane
     m.rotation.y = Math.PI; // read from the turned camera
     m.visible = false;
@@ -252,8 +258,7 @@ export async function createInfluences(
   let progress = 0;
   let daylight = 0;
   const night = { bg: new THREE.Color(pal.bg), wall: new THREE.Color(pal.wall) };
-  const day = { bg: new THREE.Color(pal.day), wall: new THREE.Color(pal.dayWall), ink: new THREE.Color(pal.dayInk) };
-  const white = new THREE.Color(1, 1, 1);
+  const day = { bg: new THREE.Color(pal.day), wall: new THREE.Color(pal.dayWall) };
   const ground = new THREE.Color();
   let reading: string | null = null;
   const lightPos = new THREE.Vector3();
@@ -392,7 +397,7 @@ export async function createInfluences(
     ambient.intensity = 0.6 + 1.8 * daylight;
     // the symbols switch to ink once the ground is light enough to carry it: a
     // blend would sit grey on grey through the middle of the walk
-    for (const m of syms) (m.material as THREE.MeshBasicMaterial).color.copy(daylight > 0.4 ? day.ink : white);
+    syms.forEach((m, i) => ((m.material as THREE.MeshBasicMaterial).map = symInk[i][daylight > 0.4 ? 1 : 0]));
     const now = idx === null ? null : figs[shown].f.id;
     if (now !== reading) {
       reading = now;
@@ -479,6 +484,7 @@ export async function createInfluences(
         if (mat && "map" in mat) (mat as THREE.MeshBasicMaterial).map?.dispose();
         mat?.dispose?.();
       });
+      for (const t of symInk.flat()) t.dispose();
       renderer.dispose();
       renderer.forceContextLoss(); // the observer can mount it again; free the context now
     },
