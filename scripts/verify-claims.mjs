@@ -1232,10 +1232,13 @@ if (!existsSync(join(RN, "src"))) {
 }
 
 // ── report ───────────────────────────────────────────────────────────────────
+// a block skipped for want of a source repo checked nothing: it is out of reach, not ok
+const isSkipped = (r) => r.ok && r.detail.startsWith("skipped");
+const skipped = results.filter(isSkipped).length;
 const pad = Math.max(...results.map((r) => r.name.length));
 console.log("\n  verify-claims — the dossier, checked against the thing it describes\n");
 for (const r of results) {
-  console.log(`  ${r.ok ? "ok  " : "FAIL"}  ${r.name.padEnd(pad)}  ${r.detail}`);
+  console.log(`  ${!r.ok ? "FAIL" : isSkipped(r) ? "skip" : "ok  "}  ${r.name.padEnd(pad)}  ${r.detail}`);
 }
 const stated = unverifiable.filter((u) => u.claim !== null);
 if (stated.length) {
@@ -1247,6 +1250,6 @@ const failed = results.filter((r) => !r.ok);
 console.log(
   failed.length
     ? `\n  ${failed.length} claim${failed.length === 1 ? "" : "s"} the site cannot support.\n`
-    : `\n  ${results.length} checks, all supported · ${stated.length} claim${stated.length === 1 ? "" : "s"} out of reach.\n`,
+    : `\n  ${results.length - skipped} checks, all supported · ${skipped + stated.length} out of reach (${skipped} skipped block${skipped === 1 ? "" : "s"}, ${stated.length} stated claim${stated.length === 1 ? "" : "s"}).\n`,
 );
 process.exit(failed.length ? 1 : 0);
