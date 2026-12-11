@@ -312,6 +312,18 @@ export default async function CaseStudyPage() {
               ))}
             </dl>
           </Reveal>
+          {/* the playable figures, one click from the summary */}
+          <Reveal delay={150}>
+            <p className="mono-label mt-8 flex flex-wrap items-center gap-x-6 gap-y-1 normal-case">
+              <span>Try it</span>
+              <a href="#fig-schema" className="link-quiet inline-flex min-h-11 items-center">
+                fig. 1, the schema →
+              </a>
+              <a href="#fig-race" className="link-quiet inline-flex min-h-11 items-center">
+                fig. 4, the race, on a real Postgres →
+              </a>
+            </p>
+          </Reveal>
         </DocSection>
 
         {/* 01 — problem */}
@@ -345,6 +357,7 @@ export default async function CaseStudyPage() {
 
         {/* 03 — the system */}
         <DocSection id="system" n="03" label="The system" title="Twelve models, one machine.">
+          <div id="fig-schema" className="scroll-mt-24">
           <Reveal>
             <p className="measure text-lg leading-relaxed text-text-muted">
               The whole platform stands on twelve Prisma models over
@@ -355,6 +368,7 @@ export default async function CaseStudyPage() {
           <Reveal delay={100} className="mt-10">
             <SchemaExplorer />
           </Reveal>
+          </div>
 
           <Reveal className="mt-16">
             <p className="measure text-lg leading-relaxed text-text-muted">
@@ -432,6 +446,7 @@ export default async function CaseStudyPage() {
           </Reveal>
 
           {/* fig. 4 — exhibit 3.4, made playable */}
+          <div id="fig-race" className="scroll-mt-24">
           <Reveal className="mt-16">
             <p className="measure text-lg leading-relaxed text-text-muted">
               {raceIntro}
@@ -440,6 +455,7 @@ export default async function CaseStudyPage() {
           <Reveal delay={100} className="mt-10">
             <RaceCondition />
           </Reveal>
+          </div>
         </DocSection>
 
         {/* 06 — outcome */}
