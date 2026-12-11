@@ -1254,7 +1254,7 @@ console.log(
 );
 // --ledger: publish the run as data, so the page can show each check and its date.
 // Written only on a full green run; a partial or red ledger would be a false one.
-if (process.argv.includes("--ledger") && !failed.length && !skipped) {
+if (process.argv.includes("--ledger") && !failed.length && !skipped && !stated.length) {
   const { writeFileSync } = await import("node:fs");
   const ledger = {
     checkedAt: new Date().toISOString().slice(0, 10),
