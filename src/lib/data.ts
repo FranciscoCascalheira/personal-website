@@ -328,25 +328,6 @@ export const trajectory: Experience[] = [
   },
 ];
 
-export const skills: { group: string; items: string[] }[] = [
-  {
-    group: "Languages",
-    items: ["TypeScript", "Python", "Java", "C", "SQL", "Dart"],
-  },
-  {
-    group: "Web & Backend",
-    items: ["React", "Next.js", "React Native", "Node.js", "Express", "Prisma"],
-  },
-  {
-    group: "Data & Infra",
-    items: ["PostgreSQL", "Firebase", "Git", "Linux", "Azure Blob", "Railway"],
-  },
-  {
-    group: "Practice",
-    items: ["System design", "Testing", "CI/CD", "Agile / Scrum", "REST APIs"],
-  },
-];
-
 export const interests = [
   "Bitcoin & Austrian economics",
   "Cybersecurity",
