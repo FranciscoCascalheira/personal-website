@@ -9,6 +9,7 @@ import { Reveal } from "@/components/Reveal";
 import { KeyBlitzPlate } from "@/components/case/KeyBlitzPlate";
 import { InterruptDispatch } from "@/components/case/InterruptDispatch";
 import { RtcPath } from "@/components/case/RtcPath";
+import { KeyBlitzPlay } from "@/components/case/KeyBlitzPlay";
 import {
   caseMeta,
   abstract,
@@ -218,6 +219,16 @@ export default function KeyBlitzCaseStudyPage() {
             <RtcPath />
           </Reveal>
         </DocSection>
+
+        {/* fig. 5 — the game, playable: the interface layer above is what you are about to see move */}
+        <section className="border-b border-border">
+          <Container>
+            <Reveal className="py-12 sm:py-16">
+              <p className="mono-label mb-6">fig. 5 · play it</p>
+              <KeyBlitzPlay />
+            </Reveal>
+          </Container>
+        </section>
 
         {/* 05 — outcome */}
         <DocSection id="outcome" n="05" label="Outcome" title="Why it’s in the dossier.">

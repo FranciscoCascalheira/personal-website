@@ -149,6 +149,12 @@ function ExhibitIndex({ items }: { items: Project[] }) {
                     Read the case study&nbsp;→
                   </Link>
                 ) : null}
+                {/* the playable figure, one click from the ledger row */}
+                {p.slug === "keyblitz" ? (
+                  <Link href="/work/keyblitz#fig-play" className={rowLink}>
+                    Play it&nbsp;→
+                  </Link>
+                ) : null}
                 {p.links?.map((l) => (
                   <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className={rowLink}>
                     {l.label}&nbsp;↗
