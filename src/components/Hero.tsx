@@ -72,7 +72,7 @@ export function Hero({ proof }: { proof: Proof }) {
 
         {/* the claim, at the top of the scale: the one loud moment */}
         <div data-atlas-station className="lg:w-1/2 lg:pr-12">
-          <div className="pb-10 pt-6 sm:pb-14 sm:pt-12">
+          <div className="pb-10 pt-6 sm:pb-14 sm:pt-12 lg:pb-8 lg:pt-8">
             <Reveal immediate>
               <h1 className="line-mask">
                 <span className="line-inner t-hero block max-w-[15ch] lg:max-w-none lg:text-[clamp(2.8rem,4.7vw,5.75rem)]">
@@ -134,7 +134,7 @@ export function Hero({ proof }: { proof: Proof }) {
               <div key={row.k} className="col-span-2 md:col-span-3">
                 <dt className="sr-only">{row.k}</dt>
                 <dd>
-                  <span className="t-num block text-[clamp(2.75rem,5.2vw,5.5rem)]">{row.n}</span>
+                  <span className="t-num block text-[clamp(2.75rem,4.8vw,5.5rem)]">{row.n}</span>
                   <span className="mono-label mt-3 block">{row.k}</span>
                 </dd>
               </div>
@@ -155,7 +155,7 @@ export function Hero({ proof }: { proof: Proof }) {
             {/* the one line a stranger can check without me: the council's own
                 minutes of the final allocation. They do not name me; they show the
                 programme runs on its own platform. */}
-            <a href={allocation.url} target="_blank" rel="noreferrer" className="link-quiet inline-flex min-h-11 items-center text-text">
+            <a href={allocation.url} target="_blank" rel="noreferrer" className="link-quiet inline-block py-3 text-text">
               The council&rsquo;s minutes, 26 May 2026: <q lang="pt">matching realizado em plataforma digital própria do Programa</q>
               <span className="ml-1 text-text-faint" aria-hidden>
                 ↗
