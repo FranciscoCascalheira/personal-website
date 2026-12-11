@@ -278,6 +278,24 @@ export function AtlasHost({ children }: { children: ReactNode }) {
     const onMotion = () => {
       if (reduced.matches && !env.current?.forced && state.current !== "idle") standDown();
     };
+    // the atlas fixes `flights` and `solo` when it mounts: a window that crosses
+    // the width where they change (a resize, a tablet turned over) gets a new
+    // atlas, not the old one's still frame. A stood-down atlas stays down.
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const onWide = () => {
+      const e = env.current;
+      if (!e || e.flights === wide.matches || state.current === "failed" || state.current === "idle") return;
+      atlas.current?.dispose();
+      atlas.current = undefined;
+      gen.current.n++;
+      state.current = "idle";
+      liveRef.current = false;
+      setLive(false);
+      env.current = null;
+      if (frame.current) frame.current.style.opacity = "0";
+      if (current.current) attach(current.current);
+    };
+    wide.addEventListener("change", onWide);
     // progress is read from the layout, and the layout moves without a scroll
     // (the live atlas turns the plate's grid into tall panels)
     const relayout = new ResizeObserver(onScroll);
@@ -294,6 +312,7 @@ export function AtlasHost({ children }: { children: ReactNode }) {
       window.removeEventListener("resize", onScroll);
       window.removeEventListener("pointermove", onPointer);
       reduced.removeEventListener("change", onMotion);
+      wide.removeEventListener("change", onWide);
       cancelAnimationFrame(tick.current);
       clearTimeout(t.hide);
       clearTimeout(t.dispose);
