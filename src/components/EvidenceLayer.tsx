@@ -1,6 +1,6 @@
 "use client";
 import { createPortal } from "react-dom";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { checkedAt, checks } from "@/lib/claims";
 import { register } from "@/lib/evidence";
@@ -16,7 +16,6 @@ const [Y, M, D] = checkedAt.split("-").map(Number);
 const dateLong = `${D} ${MONTHS[M - 1]} ${Y}`;
 const dateShort = `${String(D).padStart(2, "0")}.${String(M).padStart(2, "0")}.${String(Y).slice(2)}`;
 const W = 224; // 14rem, the note
-const H = 220;
 
 const rows = register();
 const byName = new Map(rows.map((r) => [r.name, r]));
@@ -29,23 +28,33 @@ const docRect = (el: Element) => {
   return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height };
 };
 
-/** The first spot that fits: the section's margin column, right of the cell,
- *  left of it, then under the row of figures. */
-function place(it: Item, items: Item[], vw: number) {
+/** Where a note goes. Case pages with a margin column (>= 1280px): in the margin.
+ *  Everywhere else: in line, under the numeral's cell, pushing the row down. */
+function place(it: Item, vw: number) {
   const cell = (it.el.closest("dl > div") as HTMLElement | null) ?? it.el;
-  const c = docRect(cell);
-  const hit = (x: number, y: number) =>
-    items.some((o) => o !== it && x < o.x + o.w && x + W > o.x && y < o.y + o.h && y + H > o.y);
   const aside = vw >= 1280 ? it.el.closest("section")?.querySelector("aside") : null;
   if (aside) {
     const a = docRect(aside);
-    return { x: Math.max(a.x, a.x + a.w - 24 - W), y: it.y };
+    return { x: Math.max(a.x, a.x + a.w - 24 - W), y: it.y, w: W, inline: false, cell };
   }
-  if (c.x + c.w + 24 + W <= vw - 40 && !hit(c.x + c.w + 24, it.y)) return { x: c.x + c.w + 24, y: it.y };
-  if (c.x - 24 - W >= 16 && !hit(c.x - 24 - W, it.y)) return { x: c.x - 24 - W, y: it.y };
+  const c = docRect(cell);
   const dl = cell.parentElement ? docRect(cell.parentElement) : c;
-  return { x: Math.min(c.x, vw - W - 16), y: dl.y + dl.h + 16 };
+  const right = dl.x + dl.w;
+  let w = Math.min(448, right - c.x);
+  let x = c.x;
+  if (w < 320) {
+    w = Math.min(320, dl.w);
+    x = right - w;
+  }
+  // the cell's bottom without the gap the note itself opens
+  const pad = parseFloat(getComputedStyle(cell).paddingBottom) || 0;
+  const y = c.y + c.h - pad + 16;
+  return { x, y, w, inline: true, cell };
 }
+
+const Count = ({ total }: { total: number }) => (
+  <span className="evidence-count inline-block min-w-[2ch] text-right tabular-nums">{total}</span>
+);
 
 function Note({ name, mark }: { name: string; mark: number }) {
   const r = byName.get(name)!;
@@ -84,6 +93,11 @@ export function EvidenceLayer({ on }: { on: boolean }) {
   const [active, setActive] = useState<Active>(null);
   const [top, setTop] = useState(64);
   const [msg, setMsg] = useState("");
+  const total = checks.length;
+  const [fresh, setFresh] = useState(true);
+  const lineRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const noteRef = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const twins = useRef<(HTMLButtonElement | null)[]>([]);
   const night = useZoneUnder(top + 50);
@@ -138,6 +152,75 @@ export function EvidenceLayer({ on }: { on: boolean }) {
     return () => clearTimeout(t);
   }, [on]);
 
+  // the moment: a line goes down the screen and each numeral it passes is checked
+  useLayoutEffect(() => {
+    if (!on || !root) return;
+    const html = document.documentElement;
+    const counts = () => [...document.querySelectorAll<HTMLElement>(".evidence-count")];
+    const show = (n: number) => counts().forEach((c) => (c.textContent = String(n)));
+    const line = lineRef.current;
+    const strip = stripRef.current;
+    if (!html.hasAttribute("data-evidence-run") || !line || !strip) {
+      show(total);
+      return;
+    }
+    show(0);
+    strip.setAttribute("data-counting", "");
+    const els = [...document.querySelectorAll<HTMLElement>("main [data-claim]")];
+    const pending = new Set(els);
+    const y0 = (document.querySelector("header")?.getBoundingClientRect().bottom ?? 64) + 44;
+    const y1 = innerHeight;
+    const ease = getComputedStyle(html).getPropertyValue("--ease-press").trim() || "ease";
+    line.style.opacity = "1";
+    const anim = line.animate(
+      [{ transform: `translateY(${y0}px)` }, { transform: `translateY(${y1}px)` }],
+      { duration: 900, easing: ease, fill: "forwards" },
+    );
+    let raf = 0;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      cancelAnimationFrame(raf);
+      els.forEach((el) => el.setAttribute("data-checked", ""));
+      show(total);
+      strip.removeAttribute("data-counting");
+      html.removeAttribute("data-evidence-run");
+      line.style.transition = "opacity 0.2s var(--ease-press)";
+      line.style.opacity = "0";
+    };
+    const tick = () => {
+      const y = line.getBoundingClientRect().top;
+      for (const el of pending) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom <= y || r.bottom < y0 || r.top > y1) {
+          el.setAttribute("data-checked", "");
+          pending.delete(el);
+        }
+      }
+      show(Math.round(total * Math.min(1, Math.max(0, (y - y0) / (y1 - y0)))));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    anim.onfinish = finish;
+    return () => {
+      // turned off mid-run: nothing animates, nothing is left behind
+      done = true;
+      cancelAnimationFrame(raf);
+      anim.cancel();
+      line.style.opacity = "0";
+      strip.removeAttribute("data-counting");
+      html.removeAttribute("data-evidence-run");
+    };
+  }, [on, root, total]);
+
+  // turned off: forget what was checked
+  useEffect(() => {
+    if (on) return;
+    const t = setTimeout(() => document.querySelectorAll("[data-checked]").forEach((el) => el.removeAttribute("data-checked")), 0);
+    return () => clearTimeout(t);
+  }, [on]);
+
   // ?evidence=<check name>: land on that numeral with its note open
   useEffect(() => {
     if (!on || !items.length) return;
@@ -189,6 +272,8 @@ export function EvidenceLayer({ on }: { on: boolean }) {
   }, [on, active, close]);
 
   const open = (i: number, pinned: boolean) => {
+    // anything that reflows the page must not follow the pointer
+    if (!pinned && items[i] && place(items[i], vw).inline) return;
     clearTimeout(timer.current);
     setActive((a) => (a?.pinned && !pinned ? a : { i, pinned }));
   };
@@ -198,6 +283,7 @@ export function EvidenceLayer({ on }: { on: boolean }) {
   };
   const click = (i: number) => {
     clearTimeout(timer.current);
+    setFresh(!active);
     setActive((a) => (a?.i === i && a.pinned ? null : { i, pinned: true }));
     if (!wide) {
       // keep the numeral above the sheet
@@ -208,8 +294,17 @@ export function EvidenceLayer({ on }: { on: boolean }) {
     }
   };
 
-  const pos = useMemo(() => (active && wide && items[active.i] ? place(items[active.i], items, vw) : null), [active, items, vw, wide]);
-  const total = checks.length;
+  const pos = useMemo(() => (active && wide && items[active.i] ? place(items[active.i], vw) : null), [active, items, vw, wide]);
+
+  // an in-line note pushes its row down by its own height; the gap lives on the cell
+  const cellEl = pos?.inline ? pos.cell : null;
+  useLayoutEffect(() => {
+    if (!cellEl || !noteRef.current) return;
+    cellEl.style.setProperty("--evidence-gap", `${noteRef.current.offsetHeight + 16}px`);
+    return () => {
+      cellEl.style.removeProperty("--evidence-gap");
+    };
+  }, [cellEl, active?.i, pos?.w]);
   const a = active ? items[active.i] : undefined;
   const aNight = !!a?.el.closest(".zone-night");
 
@@ -217,7 +312,13 @@ export function EvidenceLayer({ on }: { on: boolean }) {
   return createPortal(
     <>
       <div aria-live="polite" className="sr-only">{msg}</div>
+      <div aria-hidden className="no-print pointer-events-none fixed inset-x-0 top-0 z-40">
+        <div className={`mx-auto max-w-[1520px] px-5 sm:px-10 ${night ? "zone-night" : ""}`}>
+          <div ref={lineRef} className="h-px bg-accent" style={{ opacity: 0 }} />
+        </div>
+      </div>
       <div
+        ref={stripRef}
         data-open={on}
         inert={!on}
         style={{ top }}
@@ -225,9 +326,10 @@ export function EvidenceLayer({ on }: { on: boolean }) {
       >
         <Link href="/evidence" className="mx-auto flex h-full w-full max-w-[1520px] items-center justify-between px-5 sm:px-10">
           <span className="mono-label flex items-center gap-2 text-text">
-            <span className="size-1.5 rounded-full bg-positive" aria-hidden />
-            <span className="sm:hidden">{total}/{total} supported · {dateShort}</span>
-            <span className="hidden sm:inline">{total} of {total} supported · checked {dateLong}</span>
+            <span className="evidence-count-dot size-1.5 rounded-full bg-positive" aria-hidden />
+            <span className="sm:hidden" aria-hidden><Count total={total} />/{total} supported · {dateShort}</span>
+            <span className="hidden sm:inline" aria-hidden><Count total={total} /> of {total} supported · checked {dateLong}</span>
+            <span className="sr-only">{total} of {total} supported, checked {dateLong}</span>
           </span>
           <span className="mono-label hidden items-center gap-6 sm:flex">
             <span>{items.length} marked on this page</span>
@@ -266,8 +368,9 @@ export function EvidenceLayer({ on }: { on: boolean }) {
                   id="evidence-note"
                   role="region"
                   aria-label={`Check ${i + 1}`}
+                  ref={noteRef}
                   className={`evidence-note absolute border-l-2 border-accent bg-bg py-3 pl-4 pr-3 ${aNight ? "zone-night" : ""}`}
-                  style={{ left: pos.x, top: pos.y, width: W, zIndex: 31 }}
+                  style={{ left: pos.x, top: pos.y, width: pos.w, zIndex: 31 }}
                   onPointerEnter={() => clearTimeout(timer.current)}
                   onPointerLeave={later}
                   onBlur={(e) => {
@@ -277,29 +380,26 @@ export function EvidenceLayer({ on }: { on: boolean }) {
                   <Note name={it.name} mark={i + 1} />
                 </div>
               )}
+              {!wide && active?.i === i && (
+                <div
+                  id="evidence-note"
+                  role="region"
+                  aria-label={`Check ${i + 1}`}
+                  data-swap={fresh ? undefined : ""}
+                  className={`evidence-sheet no-print fixed inset-x-0 bottom-0 z-40 max-h-[50svh] overflow-y-auto border-t border-border-strong bg-bg px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 ${aNight ? "zone-night" : ""}`}
+                >
+                  <div className="flex items-center justify-end">
+                    <button type="button" className="min-h-11 text-sm text-text" onClick={() => close(true)}>
+                      Close
+                    </button>
+                  </div>
+                  <Note name={it.name} mark={i + 1} />
+                </div>
+              )}
             </div>
           );
         })}
 
-      <div
-        id={wide ? undefined : "evidence-note"}
-        role="region"
-        aria-label="Check"
-        data-open={!wide && !!a}
-        inert={wide || !a}
-        className={`evidence-sheet no-print fixed inset-x-0 bottom-0 z-40 max-h-[50svh] overflow-y-auto border-t border-border-strong bg-bg px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 ${aNight ? "zone-night" : ""}`}
-      >
-        {!wide && a && active && (
-          <>
-            <div className="flex items-center justify-end">
-              <button type="button" className="min-h-11 text-sm text-text" onClick={() => close(true)}>
-                Close
-              </button>
-            </div>
-            <Note name={a.name} mark={active.i + 1} />
-          </>
-        )}
-      </div>
     </>,
     root,
   );

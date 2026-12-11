@@ -18,7 +18,10 @@ export function EvidenceSwitch() {
   const set = useCallback(async (next: boolean, quiet = false) => {
     if (busy.current) return;
     const html = document.documentElement;
-    if (!quiet) {
+    // a user turning it on plays the moment; off, reload and ?evidence do not animate
+    const run = next && !quiet && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (run) html.setAttribute("data-evidence-run", "");
+    if (next && !quiet) {
       html.setAttribute("data-evidence-moving", "");
       setTimeout(() => html.removeAttribute("data-evidence-moving"), 450);
     }
@@ -31,6 +34,7 @@ export function EvidenceSwitch() {
       } catch {
         // the chunk did not arrive: never leave a receded page with no notes
         html.removeAttribute("data-evidence");
+        html.removeAttribute("data-evidence-run");
         setSaid("The evidence could not load");
         busy.current = false;
         return;
@@ -47,9 +51,9 @@ export function EvidenceSwitch() {
 
   useEffect(() => {
     const marks = document.querySelectorAll("main [data-claim]");
-    marks.forEach((el, i) => el.setAttribute("data-mark", String(i + 1)));
-    // a page with nothing to mark has no use for the switch
+    // a page with nothing to mark has no use for the switch (and must not stay receded)
     if (!marks.length) {
+      document.documentElement.removeAttribute("data-evidence");
       const t = setTimeout(() => setHas(false), 0);
       return () => clearTimeout(t);
     }
@@ -68,6 +72,7 @@ export function EvidenceSwitch() {
       const h = document.documentElement;
       h.removeAttribute("data-evidence");
       h.removeAttribute("data-evidence-moving");
+      h.removeAttribute("data-evidence-run");
     },
     [],
   );
@@ -78,18 +83,9 @@ export function EvidenceSwitch() {
   }, [on]);
   useEffect(() => {
     const toggle = () => set(!onRef.current);
-    const key = (e: KeyboardEvent) => {
-      if (!document.querySelector("main [data-claim]")) return;
-      if (e.key.toLowerCase() !== "e" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
-      if ((e.target as HTMLElement | null)?.closest("input, textarea, select, [contenteditable], [role=dialog], dialog")) return;
-      e.preventDefault();
-      toggle();
-    };
-    window.addEventListener("keydown", key);
     window.addEventListener("evidence:toggle", toggle);
     return () => {
-      window.removeEventListener("keydown", key);
-      window.removeEventListener("evidence:toggle", toggle);
+        window.removeEventListener("evidence:toggle", toggle);
     };
   }, [set]);
 
@@ -100,22 +96,13 @@ export function EvidenceSwitch() {
         ref={btn}
         type="button"
         aria-pressed={on}
-        aria-keyshortcuts="E"
         onClick={() => set(!on)}
         onPointerEnter={() => void load()}
         onFocus={() => void load()}
-        className={`evidence-switch tap items-center gap-2 border py-1.5 pl-2.5 pr-2.5 text-sm transition-colors sm:pr-1.5 ${
-          on ? "border-border-strong text-text" : "border-border text-text-muted hover:border-border-strong hover:text-text"
-        }`}
+        className={`evidence-switch tap items-center gap-2 border px-2.5 py-1.5 text-sm text-text-muted transition-colors hover:border-border-strong hover:text-text border-border`}
       >
-        <span
-          aria-hidden
-          className={`size-2 rounded-[2px] ${on ? "bg-accent" : "border border-current"}`}
-        />
+        <span aria-hidden data-glyph className="size-2 rounded-[2px]" />
         <span>Evidence</span>
-        <kbd className="hidden border border-border bg-bg px-1.5 py-0.5 font-mono text-[11px] tracking-wide text-text-faint sm:inline">
-          E
-        </kbd>
       </button>
       <span className="sr-only" aria-live="polite">{said}</span>
       {Layer && <Layer on={on} onFirstFocus={() => {}} switchRef={btn} />}

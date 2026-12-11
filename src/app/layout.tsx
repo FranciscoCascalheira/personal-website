@@ -61,7 +61,8 @@ export const metadata: Metadata = {
 };
 
 /* Arm the reveal states before first paint (no-JS keeps the whole page). */
-const themeScript = `document.documentElement.classList.add('js');`;
+// evidence: the remembered state is read before first paint, so a reload does not flash
+const themeScript = `var d=document.documentElement;d.classList.add('js');try{if(/^\\/(work\\/[\\w-]+\\/?)?$/.test(location.pathname)&&(sessionStorage.getItem('evidence')||/[?&]evidence\\b/.test(location.search)))d.setAttribute('data-evidence','')}catch(e){}`;
 
 export default function RootLayout({
   children,

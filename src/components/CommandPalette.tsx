@@ -165,7 +165,7 @@ export function CommandPalette() {
       },
       { id: "agenda", label: "Book a call", hint: "/agenda", group: "Actions", keywords: "meeting schedule calendar agenda talk meet", run: () => { window.location.href = "/agenda"; } },
       { id: "email", label: "Send an email", hint: "mailto", group: "Actions", keywords: "contact reach", run: () => { window.location.href = `mailto:${site.email}`; } },
-      { id: "evidence", label: "Show the evidence", hint: "E", group: "Actions", keywords: "verify claims proof audit checks register", run: () => { setOpen(false); setTimeout(() => window.dispatchEvent(new Event("evidence:toggle")), 80); } },
+      { id: "evidence", label: "Show the evidence", group: "Actions", keywords: "verify claims proof audit checks register", run: () => { setOpen(false); setTimeout(() => window.dispatchEvent(new Event("evidence:toggle")), 80); } },
       { id: "print", label: "Print the dossier", hint: "paper edition", group: "Actions", keywords: "pdf print paper document save", run: () => { setOpen(false); setTimeout(() => window.print(), 80); } },
     ];
     return [...sections, ...links, ...actions];
