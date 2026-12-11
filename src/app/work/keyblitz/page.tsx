@@ -1,5 +1,7 @@
 import { ViewTransition } from "react";
 import { CaseBar } from "@/components/case/CaseBar";
+import { CaseAtlasCover } from "@/components/CaseAtlasCover";
+import { caseStation } from "@/lib/atlas/stations";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -85,8 +87,7 @@ export default function KeyBlitzCaseStudyPage() {
 
       <main className="pt-14">
         {/* document title block */}
-        <section className="zone-night border-b border-border bg-bg py-16 sm:py-24">
-          <Container>
+        <CaseAtlasCover station={caseStation.keyblitz} still="feup">
             <Reveal immediate>
               <div className="flex flex-wrap items-baseline justify-between gap-4">
                 <p className="mono-label">Case study · {caseMeta.course}</p>
@@ -135,8 +136,7 @@ export default function KeyBlitzCaseStudyPage() {
                 <div aria-hidden className="h-px w-full bg-border" />
               </dl>
             </Reveal>
-          </Container>
-        </section>
+        </CaseAtlasCover>
 
         {/* fig. 0 — the game, engraved */}
         <section className="border-b border-border">

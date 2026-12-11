@@ -1,5 +1,7 @@
 import { ViewTransition } from "react";
 import { CaseBar } from "@/components/case/CaseBar";
+import { CaseAtlasCover } from "@/components/CaseAtlasCover";
+import { caseStation } from "@/lib/atlas/stations";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -100,8 +102,7 @@ export default function EngineHERCaseStudyPage() {
 
       <main className="pt-14">
         {/* document title block — the plate cover */}
-        <section className="zone-night border-b border-border bg-bg py-16 sm:py-24">
-          <Container>
+        <CaseAtlasCover station={caseStation.engineher} still="feup">
             <Reveal immediate>
               <div className="flex flex-wrap items-baseline justify-between gap-4">
                 <p className="mono-label">Case study · {caseMeta.course}</p>
@@ -153,8 +154,7 @@ export default function EngineHERCaseStudyPage() {
                 <div aria-hidden className="h-px w-full bg-border" />
               </dl>
             </Reveal>
-          </Container>
-        </section>
+        </CaseAtlasCover>
 
         {/* fig. 0 — the team, the cover plate */}
         <section className="border-b border-border">

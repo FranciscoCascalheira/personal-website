@@ -197,26 +197,34 @@ export function AtlasHost({ children }: { children: ReactNode }) {
     else setTimeout(start, 400);
   }, [arrive, follow, show, standDown]);
 
+  /** Put the frame on a claim's slot and wake the atlas for it. */
+  const attach = useCallback(
+    (c: Claim) => {
+      const f = frame.current;
+      if (f) {
+        // the slot says how the canvas is cut and how it fades in
+        const cs = getComputedStyle(c.slot);
+        f.style.maskImage = cs.maskImage;
+        f.style.transition = cs.transition;
+      }
+      follow();
+      if (state.current === "failed") c.onLive?.(false);
+      else {
+        show(true);
+        if (state.current === "idle") mount();
+        else if (state.current === "ready") arrive();
+      }
+    },
+    [arrive, follow, mount, show],
+  );
+
   const claim = useCallback(
     (slot: HTMLElement, o: ClaimOpts) => {
       const c: Claim = { slot, pinned: isPinned(slot), ...o };
       current.current = c;
       clearTimeout(timers.current.hide);
       clearTimeout(timers.current.dispose);
-      const f = frame.current;
-      if (f) {
-        // the slot says how the canvas is cut and how it fades in
-        const cs = getComputedStyle(slot);
-        f.style.maskImage = cs.maskImage;
-        f.style.transition = cs.transition;
-      }
-      follow();
-      if (state.current === "failed") o.onLive?.(false);
-      else {
-        show(true);
-        if (state.current === "idle") mount();
-        else if (state.current === "ready") arrive();
-      }
+      attach(c);
       if (liveRef.current) {
         o.onLive?.(true);
         if (lastReadout.current) o.onReadout?.(lastReadout.current);
@@ -241,10 +249,13 @@ export function AtlasHost({ children }: { children: ReactNode }) {
         }, DISPOSE_MS);
       };
     },
-    [arrive, follow, mount, show],
+    [attach, show],
   );
 
   useEffect(() => {
+    // a claim made in a layout effect on the first render comes before the
+    // frame's ref exists (and Strict Mode's re-run resets the state): take it up now
+    if (current.current && state.current === "idle") attach(current.current);
     const fine = window.matchMedia("(pointer: fine)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onPointer = (e: PointerEvent) => {
@@ -282,7 +293,7 @@ export function AtlasHost({ children }: { children: ReactNode }) {
       state.current = "idle";
       g.n++;
     };
-  }, [onScroll, standDown]);
+  }, [attach, onScroll, standDown]);
 
   const value = useMemo(() => ({ claim, live }), [claim, live]);
   return (
@@ -294,7 +305,9 @@ export function AtlasHost({ children }: { children: ReactNode }) {
         ref={frame}
         aria-hidden
         className="zone-night no-print pointer-events-none fixed left-0 top-0 z-[1]"
-        style={{ visibility: "hidden", opacity: 0, background: "transparent" }}
+        // named, the frame glides from the home's stage into a case's cover on a
+        // client navigation's view transition instead of jumping
+        style={{ visibility: "hidden", opacity: 0, background: "transparent", viewTransitionName: "atlas" }}
       />
     </AtlasCtx.Provider>
   );

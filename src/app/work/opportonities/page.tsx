@@ -1,5 +1,7 @@
 import { ViewTransition } from "react";
 import { CaseBar } from "@/components/case/CaseBar";
+import { CaseAtlasCover } from "@/components/CaseAtlasCover";
+import { caseStation } from "@/lib/atlas/stations";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -113,8 +115,7 @@ export default async function CaseStudyPage() {
 
       <main className="pt-14">
         {/* document title block — the plate cover */}
-        <section className="zone-night border-b border-border bg-bg py-16 sm:py-24">
-          <Container>
+        <CaseAtlasCover station={caseStation.opportonities} still="porto">
             {/* immediate: this is the case study's above-fold masthead (the LCP
                 text on a shared-link landing), so it plays its rise-in on load
                 instead of waiting for hydration — same fix as the homepage
@@ -212,8 +213,7 @@ export default async function CaseStudyPage() {
                 <div aria-hidden className="h-px w-full bg-border" />
               </dl>
             </Reveal>
-          </Container>
-        </section>
+        </CaseAtlasCover>
 
         {/* contents — front matter navigation. Rows share the DocSection grid
             (folio in the margin column, title hanging off the rule) so the

@@ -1,5 +1,7 @@
 import { ViewTransition } from "react";
 import { CaseBar } from "@/components/case/CaseBar";
+import { CaseAtlasCover } from "@/components/CaseAtlasCover";
+import { caseStation } from "@/lib/atlas/stations";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -100,8 +102,7 @@ export default function UniSpotCaseStudyPage() {
 
       <main className="pt-14">
         {/* document title block — the plate cover */}
-        <section className="zone-night border-b border-border bg-bg py-16 sm:py-24">
-          <Container>
+        <CaseAtlasCover station={caseStation.unispot} still="alges">
             <Reveal immediate>
               <div className="flex flex-wrap items-baseline justify-between gap-4">
                 <p className="mono-label">Case study · {caseMeta.event}</p>
@@ -172,8 +173,7 @@ export default function UniSpotCaseStudyPage() {
                 <div aria-hidden className="h-px w-full bg-border" />
               </dl>
             </Reveal>
-          </Container>
-        </section>
+        </CaseAtlasCover>
 
         {/* fig. 0 — the engraved site, the cover plate. Full container width, the
             signature figure, sat where the reader meets the claim. */}
