@@ -94,7 +94,8 @@ export function Hero({ proof }: { proof: Proof }) {
                   alone, led the console that ran eighteen bars at a three-day
                   festival, and built most of a public-transport planner in three
                   weeks. I graduate in July 2027 and can start full-time on{" "}
-                  {site.availability.from}, as an EU citizen.
+                  {site.availability.from}, as an EU citizen. I&apos;m looking for{" "}
+                  {site.availability.seeking}.
                 </p>
                 <div className="no-print mt-7 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
                   <MagneticLink

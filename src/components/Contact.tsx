@@ -45,14 +45,14 @@ export function Contact() {
       index="05"
       label="Contact"
       title="Write to me."
-      lede={`I graduate in July 2027 and can start full-time on ${site.availability.from}, as an EU citizen. Write, or take one of the open times below.`}
+      lede={`I graduate in July 2027 and can start full-time on ${site.availability.from}, as an EU citizen, for ${site.availability.seeking}. Write, or take one of the open times below.`}
     >
       <Reveal>
         {site.availability.open ? (
           /* Dated, because it is the only line here that rots without anyone
              touching it — see the note in site.ts. */
           <p className="mono-label border-t border-border pt-6">
-            {`Available full-time from ${site.availability.from} · stated ${stated}`}
+            {`Available full-time from ${site.availability.from} · ${site.availability.seekingShort} · stated ${stated}`}
           </p>
         ) : (
           <div className="border-t border-border pt-6" />
