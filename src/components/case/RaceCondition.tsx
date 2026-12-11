@@ -198,7 +198,7 @@ export function RaceCondition() {
 
       {/* 1 — the diagram */}
       <div className="py-6">
-        <p className="mb-5 max-w-3xl text-sm leading-relaxed text-text-muted">
+        <p className="mb-5 measure text-sm leading-relaxed text-text-muted">
           {guard.summary}
         </p>
         {/* A 1000-unit viewBox squeezed into a phone renders its labels at
@@ -216,7 +216,7 @@ export function RaceCondition() {
         <p className="mono-label mt-2 sm:hidden">scroll the diagram sideways →</p>
         {/* The vocabulary, said once. Without it the leader — the one mark that
             carries the whole lesson — is a line the reader has to guess at. */}
-        <p className="mt-3 max-w-3xl font-mono text-xs leading-relaxed text-text-faint">
+        <p className="mt-3 measure font-mono text-xs leading-relaxed text-text-faint">
           key — a hollow mark asks a question · a filled mark writes · the tall
           bar is T1&apos;s commit, which is the flip · a line dropping to
           y_01.status means that step asked the row what it currently says
@@ -281,19 +281,19 @@ export function RaceCondition() {
         </div>
 
         {guard.matches === 1 && (
-          <p className="mt-3 max-w-3xl border-l-2 border-border-strong pl-3 font-mono text-xs leading-relaxed text-text-muted">
+          <p className="mt-3 measure border-l-2 border-border-strong pl-3 font-mono text-xs leading-relaxed text-text-muted">
             <span className="text-positive">{raceError.status}</span> —{" "}
             <span className="text-text">&ldquo;{raceError.message}&rdquo;</span>
             <span className="text-text-faint"> · {raceError.source}</span>
           </p>
         )}
 
-        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-text-muted">
+        <p className="mt-4 measure text-sm leading-relaxed text-text-muted">
           {guard.reading}
         </p>
 
         {measured && run && !run.agrees && (
-          <p className="mt-3 max-w-3xl border-l-2 border-accent pl-3 font-mono text-xs leading-relaxed text-accent-text">
+          <p className="mt-3 measure border-l-2 border-accent pl-3 font-mono text-xs leading-relaxed text-accent-text">
             The run disagrees with the printed figure: Postgres returned{" "}
             {run.matches} row{run.matches === 1 ? "" : "s"} where this figure
             claims {guard.matches}. Trust the run, not the print, and tell me,

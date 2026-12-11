@@ -19,7 +19,7 @@ export function TeamPlate() {
         {/* the bars — commit share, ranked */}
         <ol className="space-y-4">
           {teamShares.map((s) => (
-            <li key={s.label + s.commits} className="grid grid-cols-[1fr_auto] items-baseline gap-4 sm:grid-cols-[220px_1fr_auto]">
+            <li key={s.label + s.commits} className="grid grid-cols-[1fr_auto] items-baseline gap-4 sm:grid-cols-[220px_1fr_7.5rem]">
               <span
                 className={`hidden font-mono text-xs sm:block ${
                   s.mine ? "text-accent-text" : "text-text-muted"
@@ -36,8 +36,8 @@ export function TeamPlate() {
                   style={{ width: `${(s.pct / maxPct) * 100}%` }}
                 />
               </span>
-              <span className="font-mono text-xs tabular-nums text-text">
-                {s.commits} · {s.pct}%
+              <span className="text-right font-mono text-xs tabular-nums text-text">
+                {s.commits} · {s.pct.toFixed(1)}%
               </span>
               <span className="col-span-2 font-mono text-[0.7rem] text-text-muted sm:hidden">
                 {s.label}

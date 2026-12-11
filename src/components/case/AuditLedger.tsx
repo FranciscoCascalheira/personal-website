@@ -36,7 +36,7 @@ export function AuditLedger() {
             className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 border-b border-border py-4 last:border-b-0 sm:grid-cols-[minmax(0,15rem)_2.5rem_minmax(0,1fr)]"
           >
             <dt className="font-mono text-xs text-text">{c.label}</dt>
-            <dd className="text-right font-mono text-sm tabular-nums text-accent-text sm:text-left">
+            <dd className="text-right font-mono text-sm tabular-nums text-accent-text">
               {c.count}
             </dd>
             <dd className="col-span-2 sm:col-span-1">
@@ -64,7 +64,7 @@ export function AuditLedger() {
             {reconciliation.claimed}
           </p>
         </div>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-text-muted">
+        <p className="mt-3 measure text-sm leading-relaxed text-text-muted">
           {reconciliation.body}
         </p>
       </div>

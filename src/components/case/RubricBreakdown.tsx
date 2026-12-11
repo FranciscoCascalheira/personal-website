@@ -43,7 +43,7 @@ export function RubricBreakdown() {
                   style={{ width: `${(c.score / FULL) * 100}%` }}
                 />
               </span>
-              <span className="w-16 text-right font-mono text-xs tabular-nums text-text">
+              <span className="w-24 whitespace-nowrap text-right font-mono text-xs tabular-nums text-text">
                 {c.score.toFixed(1)}
                 <span className="text-text-faint"> · {c.weight.toFixed(2)}</span>
               </span>
