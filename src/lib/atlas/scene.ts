@@ -325,6 +325,9 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
               groundZ: (lon, lat) => groundZ(f.relief, lon, lat),
               zScale: zScaleOf(f.relief),
               colors: f.file === "luxembourg" ? { ...pal, rail: opts.colors.ink } : pal, // Luxembourg rail in ink, the tram in amber
+              // the country's relief is coarse for its 108 km view: stand the lines
+              // 30 m off it (the outline stands at 20), or the relief hides them in pieces
+              railLift: f.file === "luxembourg" ? 0.03 : undefined,
               shadows: !opts.solo,
               fade: true,
             });
@@ -416,7 +419,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
         const pts: THREE.Vector3[] = [];
         for (let i = 0; i < ring.length; i += 2) {
           const p = local(ring[i], ring[i + 1]);
-          pts.push(new THREE.Vector3(p.x, p.y, groundZ("luxembourg", ring[i], ring[i + 1]) + 0.003));
+          pts.push(new THREE.Vector3(p.x, p.y, groundZ("luxembourg", ring[i], ring[i + 1]) + 0.03)); // on the lines (railLift)
         }
         return pts;
       })

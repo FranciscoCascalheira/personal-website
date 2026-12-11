@@ -109,6 +109,10 @@ export type BuildOpts = {
   /** lower the buildings towards the edge of the extract, so the city thins
    *  out into the relief instead of ending in a disc */
   fade?: boolean;
+  /** how far rail and tram stand off the ground, in scene units: a coarse relief
+   *  seen from far (a whole country) needs more than a city's, or the mesh's
+   *  facets cover the line between its samples */
+  railLift?: number;
 };
 
 export type Fade = { lon: number; lat: number; kx: number; ky: number; r: number };
@@ -323,7 +327,7 @@ export function buildLayers(l: Layers, o: BuildOpts): BuiltLayers {
   }
   for (const k of ["rail", "light_rail", "tram"] as const) {
     const layer = l.layers[k];
-    if (layer) group.add(new THREE.LineSegments(drapedLines(layer, o, LIFT * 2), k === "rail" ? railMat : tramMat));
+    if (layer) group.add(new THREE.LineSegments(drapedLines(layer, o, o.railLift ?? LIFT * 2), k === "rail" ? railMat : tramMat));
   }
   let windows: THREE.Points | undefined;
   if (l.layers.building) {
