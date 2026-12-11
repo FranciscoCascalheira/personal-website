@@ -59,7 +59,10 @@ export function Footer() {
                 source: git for the commits, the production database for the
                 positions (when it can reach it). Every citation must still
                 answer with the document it cites, and a claim the script
-                cannot find in the page fails the check.
+                cannot find in the page fails the check.{" "}
+                <Link href="/notes/checking-the-claims" className="accent-underline text-text">
+                  How this site checks what it claims.
+                </Link>
               </li>
               <li className="font-mono text-xs text-text-faint">
                 First load ≈ 372 kB compressed · measured at build, 11 Dec 2026
