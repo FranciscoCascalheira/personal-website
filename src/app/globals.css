@@ -790,5 +790,21 @@ html.js .reveal[data-revealed="true"] .plate-fade {
     padding-block: 3rem;
     border-top: 1px solid var(--border);
   }
+  /* the fifth place: the climb's empty scroll exists only for a live atlas,
+     which also draws the figure itself, on the right */
+  .atlas-stage:not([data-live]) .fifth-spacer {
+    display: none;
+  }
+  .atlas-stage[data-live] .fifth-figure {
+    display: none;
+  }
+  /* its words wait for the question mark to be drawn (AtlasStage sets the
+     variable from the scene's progress) */
+  .atlas-stage[data-live] .fifth-text {
+    opacity: var(--fifth-text, 0);
+  }
+  .atlas-stage[data-live] .fifth-text:focus-within {
+    opacity: 1;
+  }
 }
 

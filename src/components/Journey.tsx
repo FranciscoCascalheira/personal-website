@@ -3,6 +3,7 @@ import Link from "next/link";
 import { projects } from "@/lib/data";
 import { Container } from "./Section";
 import { Reveal } from "./Reveal";
+import { FifthPanel } from "./Fifth";
 
 /** Where the work happened: one panel per atlas station, in the atlas's order.
  *  On a wide screen each panel is a screen tall and the atlas flies to its
@@ -154,6 +155,7 @@ export function Journey() {
                 </Reveal>
               </li>
             ))}
+            <FifthPanel />
           </ol>
         </div>
       </Container>
