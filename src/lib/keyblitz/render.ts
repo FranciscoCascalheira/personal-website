@@ -4,7 +4,7 @@
 // inside of the canvas is the game's own.
 import {
   KEYBOARD, MENU_BOX, MENU_ITEMS, SCREEN_H, SCREEN_W, DANGER_Y, mulberry32, type Game,
-} from "./engine";
+} from "./engine.ts";
 
 export interface Sprites {
   asteroid: HTMLCanvasElement; // already 38x38 by the C's nearest-neighbour rule
@@ -12,12 +12,10 @@ export interface Sprites {
   explosions: HTMLCanvasElement[]; // explosion_1..3 at 3/2
   heart: HTMLImageElement;
   cursor: HTMLImageElement;
-  logo: HTMLImageElement;
-  logoShadow: HTMLCanvasElement;
   glyphs: Uint8Array[]; // 36 masks of 5x5 (A-Z, 0-9)
 }
 
-const NAMES = ["asteroid", "cursor", "heart", "font", "explosion_0", "explosion_1", "explosion_2", "explosion_3", "logo"] as const;
+const NAMES = ["asteroid", "cursor", "heart", "font", "explosion_0", "explosion_1", "explosion_2", "explosion_3"] as const;
 
 const load = (src: string) =>
   new Promise<HTMLImageElement>((ok, no) => {
@@ -63,19 +61,11 @@ export async function loadSprites(base: string): Promise<Sprites> {
     return m;
   });
 
-  const lp = pixels(im.logo, im.logo.width, im.logo.height);
-  const sh = lp.x.createImageData(im.logo.width, im.logo.height);
-  for (let i = 0; i < lp.d.data.length; i += 4)
-    if (lp.d.data[i + 3]) sh.data.set([0x11, 0x11, 0x11, 255], i);
-  const logoShadow = document.createElement("canvas");
-  logoShadow.width = im.logo.width; logoShadow.height = im.logo.height;
-  logoShadow.getContext("2d")!.putImageData(sh, 0, 0);
-
   return {
     asteroid: scaleNearest(im.asteroid, 38, 38),
     laser: scaleNearest(im.explosion_0, 72, 72),
     explosions: [1, 2, 3].map((n) => scaleNearest(im[`explosion_${n}` as "explosion_1"], 72, 72)),
-    heart: im.heart, cursor: im.cursor, logo: im.logo, logoShadow, glyphs,
+    heart: im.heart, cursor: im.cursor, glyphs,
   };
 }
 
@@ -130,9 +120,11 @@ export function draw(
   const T = (x: number, y: number, t: string, sc: number, c: number) => text(cx, s, x, y, t, sc, c);
 
   if (g.phase === "menu") {
-    const lx = (800 - s.logo.width) >> 1;
-    cx.drawImage(s.logoShadow, lx + 4, 30 + 4);
-    cx.drawImage(s.logo, lx, 30);
+    // The original's logo carries another product's name; the title is drawn in the game's own font.
+    const tx = (800 - textW("KEYBLITZ", 12)) >> 1;
+    T(tx + 6, 126, "KEYBLITZ", 12, 0x111111);
+    T(tx, 120, "KEYBLITZ", 12, 0xffd700);
+    T((800 - textW("TYPE TO SHOOT", 3)) >> 1, 230, "TYPE TO SHOOT", 3, 0x888888);
     MENU_ITEMS.forEach((label, i) => {
       const by = MENU_BOX.firstY + i * MENU_BOX.gapY;
       cx.fillStyle = i === g.menuSelected ? "#e0a030" : "#283448";

@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import {
   createGame, tick, press, release, input, pointer, menuHit, resetGame, mulberry32, generateTest,
   avgWpm, accuracyPct, AST_H, DANGER_Y, LIVES, MENU_ITEMS, type Game,
-} from "./engine";
-import { WORD_POOL } from "./words";
+} from "./engine.ts";
+import { WORD_POOL } from "./words.ts";
 
 const mk = (seed = 1) => createGame(() => mulberry32(seed));
 const play = (seed = 1) => { const g = mk(seed); input(g, "enter"); return g; };

@@ -30,7 +30,7 @@ export const caseMeta = {
 export const abstract = {
   claim:
     "The same person who ships Prisma-and-React platforms also wrote a device driver and drew a game one pixel at a time, in C, on a microkernel with no graphics library underneath it.",
-  body: "KeyBlitz is a typing-speed game for MINIX 3: words ride falling asteroids toward Earth and you type them to shoot them down, with lives, a live words-per-minute and accuracy read-out, and high scores stamped with the real-time clock. Four of us built it for FEUP’s Computer Laboratory course from raw device drivers up: no engine, no framework, every frame written to the VBE linear framebuffer by hand. My part was the RTC driver and the game’s whole interface layer; my three teammates wrote the keyboard, mouse, timer and video drivers.",
+  body: "KeyBlitz is a typing-speed game for MINIX 3: words ride falling asteroids toward Earth and you type them to shoot them down, with lives, a live words-per-minute and accuracy read-out, and a word order drawn from the real-time clock. Four of us built it for FEUP’s Computer Laboratory course from raw device drivers up: no engine, no framework, every frame written to the VBE linear framebuffer by hand. My part was the RTC driver and the game’s whole interface layer; my three teammates wrote the keyboard, mouse, timer and video drivers.",
   metrics: [
     { value: "5", label: "devices driven", footnote: "timer, keyboard, mouse, video (VBE), RTC · four on interrupt lines" },
     { value: "0", label: "graphics libraries", footnote: "every frame drawn to the raw VBE framebuffer; text from a bitmap font, glyph by glyph" },
@@ -75,7 +75,7 @@ export const dispatch = {
     { irq: "IRQ 0", dev: "Timer", ih: "timer_ih", note: "the 60 Hz frame tick, advances the game and redraws", mine: false },
     { irq: "IRQ 1", dev: "Keyboard", ih: "kbc_ih", note: "every keystroke, through the i8042 controller", mine: false },
     { irq: "IRQ 12", dev: "Mouse", ih: "mouse_ih", note: "PS-2 packets for the menus", mine: false },
-    { irq: "IRQ 8", dev: "RTC", ih: "rtc_ih", note: "the real-time clock, for score timestamps", mine: true },
+    { irq: "IRQ 8", dev: "RTC", ih: "rtc_ih", note: "the real-time clock, which seeds the word order", mine: true },
   ],
   caption:
     "fig. 1 — one blocking driver_receive fans four interrupt lines out to their handlers · main.c · the team’s architecture",
@@ -92,7 +92,7 @@ export const rtcPath = {
     { k: "wait for update-ended", v: "The chip updates once a second; reading mid-update returns garbage. The handler waits for the update-ended flag rather than racing it." },
     { k: "read the registers", v: "Seconds, minutes, hours, day, month, year, each read from its own register address on the CMOS bus." },
     { k: "BCD → binary", v: "The clock stores each field in binary-coded decimal: 0x59 means 59, not 89. Every field is converted: (bcd & 0x0f) + (bcd >> 4) * 10." },
-    { k: "stamp the score", v: "The decoded date and time are written next to a new high score, so the board reads ‘14 Jun · 21:30’, a real timestamp, from the real chip." },
+    { k: "use the time", v: "The decoded time seeds the order the words fall in. An earlier build of mine also printed the date and time on the scores screen; the final redesign dropped that line." },
   ],
   caption: "fig. 2 — reading the wall clock out of the CMOS chip, done properly · devices/rtc.c, mine",
 } as const;
@@ -120,7 +120,7 @@ export const screen = {
 
 export const myPart = {
   paragraphs: [
-    "Two things on this screen are mine. The first you can’t see: the RTC driver, the code in fig. 2 that reads the wall clock out of the CMOS chip so a high score can carry a real date and time. It is a small driver, but it is a whole one (subscribe, interrupt, read, decode, done), and it is the piece of this project that is unambiguously low-level systems work.",
+    "Two things on this screen are mine. The first you can’t see: the RTC driver, the code in fig. 2 that reads the wall clock out of the CMOS chip, so the game starts from the real date and time. It is a small driver, but it is a whole one (subscribe, interrupt, read, decode, done), and it is the piece of this project that is unambiguously low-level systems work.",
     "The second is everything you can see. The game has no graphics library, so the menu, the on-screen keyboard, the score and lives read-out, and the text rendering (every glyph drawn from a bitmap font, one at a time, into the framebuffer) is the interface layer I wrote. The asteroids and the falling words are the shared game state my teammates and I built together; the surface they’re drawn onto is mine.",
     "What I did not write, and won’t claim: the keyboard, mouse, timer and video drivers. Those were my three teammates' work, and the game is theirs as much as mine.",
   ],

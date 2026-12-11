@@ -45,9 +45,11 @@ export function KeyBlitzPlay() {
       const [{ mountGame }, { loadSprites }] = await Promise.all([import("@/lib/keyblitz/play"), import("@/lib/keyblitz/render")]);
       const sprites = await loadSprites(BASE);
       if (!alive.current) return;
-      setPhase("running"); // the canvas renders now; wait one frame for it
-      await new Promise((r) => requestAnimationFrame(r));
-      if (!alive.current || !canvas.current) return;
+      setPhase("running"); // the canvas renders now; wait until React has committed it
+      for (let i = 0; i < 30 && alive.current && !canvas.current; i++)
+        await new Promise((r) => requestAnimationFrame(r));
+      if (!alive.current) return;
+      if (!canvas.current) throw new Error("canvas never mounted");
       const h = await mountGame(canvas.current, sprites, {
         exit: leave,
         announce: (msg, kind) => {
@@ -90,7 +92,7 @@ export function KeyBlitzPlay() {
                 height={600}
                 loading="lazy"
                 decoding="async"
-                alt="The KeyBlitz menu: the logo (it carries the game’s working name, SpeedType), and PLAY, SCORES and EXIT in boxes, over a field of stars."
+                alt="The KeyBlitz menu: the title in the game’s bitmap font, and PLAY, SCORES and EXIT in boxes, over a field of stars."
                 className="block h-full w-full"
                 style={{ imageRendering: "pixelated" }}
               />
@@ -113,7 +115,7 @@ export function KeyBlitzPlay() {
         </div>
         {!running ? (
           <p className="mt-4 hidden text-sm leading-relaxed text-text-muted pointer-coarse:block">
-            KeyBlitz is typed on a keyboard, so it does not start on a phone. This is the menu, captured from the original.
+            KeyBlitz is typed on a keyboard, so it does not start on a phone. This is its menu.
           </p>
         ) : null}
         <p className="sr-only" role="status" aria-live="polite">
@@ -138,11 +140,8 @@ export function KeyBlitzPlay() {
       </div>
       <figcaption id="fig3-caption" className="border-t border-border py-3">
         <span className="mono-label">
-          fig. 3 — KeyBlitz, playable · a port of the original C game to the browser: the rules and sprites are read from
-          the project’s repository, and the game belongs to the four of us (my part is the RTC driver and the interface
-          layer) · the logo carries the game’s working name, SpeedType · the best score and the date of your last game are
-          additions of the port and stay in your browser; the original’s scores screen shows only the last game’s WPM and
-          accuracy · Escape in the game’s menu leaves
+          fig. 3 — KeyBlitz, playable · the C game the four of us wrote, ported to the browser with its own rules, sprites and
+          font · the best score is the port’s, and stays in your browser
         </span>
       </figcaption>
     </figure>

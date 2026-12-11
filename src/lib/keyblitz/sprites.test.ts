@@ -16,7 +16,7 @@ const png = (name: string) => {
 };
 
 test("every PNG has the dimensions recorded from its XPM", () => {
-  assert.ok(Object.keys(manifest).length >= 9);
+  assert.ok(Object.keys(manifest).length >= 8);
   for (const [name, d] of Object.entries(manifest)) assert.deepEqual(png(name), d, name);
 });
 

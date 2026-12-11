@@ -2,8 +2,8 @@
 // input, scores in localStorage. Loaded only after the visitor clicks "Play it".
 import {
   createGame, tick, press, release, input, pointer, mulberry32, SCREEN_H, SCREEN_W, type Game, type Input,
-} from "./engine";
-import { draw, type Extra, type Sprites } from "./render";
+} from "./engine.ts";
+import { draw, type Extra, type Sprites } from "./render.ts";
 
 const KEY = "keyblitz:v1";
 export interface Stored { last: { score: number; wpm: number; accuracy: number; when: string } | null; best: number }

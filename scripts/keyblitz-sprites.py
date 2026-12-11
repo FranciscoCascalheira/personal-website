@@ -4,7 +4,9 @@
 Run once; the PNGs and sprites.json are committed. Usage:
     python3 scripts/keyblitz-sprites.py [path/to/keyblitz/src/xpms]
 Only the sprites the C code actually loads are converted (menu_bg, gameover_bg
-and speedtype-background are never used by the game).
+and speedtype-background are never used by the game). The menu logo is left out on
+purpose: it carries another product's name, so the port draws the title in the
+game's own bitmap font instead.
 """
 import json, re, sys
 from pathlib import Path
@@ -12,7 +14,7 @@ from PIL import Image
 
 SRC = Path(sys.argv[1] if len(sys.argv) > 1 else Path.home() / "pessoal/site/fontes/keyblitz/src/xpms")
 OUT = Path(__file__).resolve().parent.parent / "public/keyblitz"
-FILES = ["asteroid", "cursor", "heart", "font", "explosion", "speedtype-logo"]
+FILES = ["asteroid", "cursor", "heart", "font", "explosion"]
 
 def parse(text):
     """Yield (array_name, width, height, rgba bytes) for every xpm array in text."""

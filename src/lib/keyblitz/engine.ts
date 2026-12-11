@@ -2,7 +2,7 @@
 // utils/stats.c). Pure state, no drawing and no DOM: `tick` is one timer
 // interrupt (60 Hz), `press`/`release` are keyboard scancodes. Every constant
 // and quirk below carries its origin in ../../../../frente7/regras.md.
-import { WORD_POOL } from "./words";
+import { WORD_POOL } from "./words.ts";
 
 export const SCREEN_W = 800;
 export const SCREEN_H = 600;
