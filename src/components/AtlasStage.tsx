@@ -5,7 +5,7 @@ import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "
 import { createPortal } from "react-dom";
 import type { Readout } from "@/lib/atlas/scene";
 import { useAtlas } from "@/components/AtlasHost";
-import { BARS } from "@/lib/atlas/stations";
+import { BARS, stations } from "@/lib/atlas/stations";
 import { fifthMask, fifthPhase, vagueDeg, Q_BOX, Q_PATH, VAGUE_KM } from "@/lib/atlas/fifth";
 import { ATLAS_MASK, isWide } from "@/lib/screen";
 
@@ -49,9 +49,13 @@ export function AtlasStage({
   const paintFifth = useCallback((p: number) => {
     const root = q.current;
     if (!root) return;
-    const { k } = fifthPhase(p);
+    const { k, text } = fifthPhase(p);
     root.style.display = k > 0 ? "" : "none";
-    wrap.current?.style.setProperty("--fifth-text", String(Math.min(1, Math.max(0, (p - 4.93) / 0.05))));
+    const words = wrap.current?.querySelector<HTMLElement>(".fifth-text");
+    if (words) {
+      words.style.setProperty("--fifth-text", String(text));
+      words.toggleAttribute("data-unseen", text === 0); // globals.css: no clicks while unseen
+    }
     if (k <= 0) return;
     const reveal = root.querySelector<SVGPathElement>("[data-q-reveal]")!;
     reveal.style.strokeDashoffset = String(1 - k);
@@ -116,7 +120,11 @@ export function AtlasStage({
       onLive: (on) => {
         setLive(on);
         if (on) setHostW(target.clientWidth);
-        else standDown();
+        else {
+          standDown();
+          // the still figure takes over: no question mark left floating
+          if (q.current) q.current.style.display = "none";
+        }
       },
     });
   }, [claim, paintFifth]);
@@ -166,10 +174,10 @@ export function AtlasStage({
             >
               {/* the dashes are the walk to FEUP's; a solid copy of the path in a mask draws them in */}
               <mask id="q-draw" maskUnits="userSpaceOnUse" x={0} y={0} width={Q_BOX.w} height={Q_BOX.h}>
-                <path data-q-reveal d={Q_PATH} pathLength={1} strokeDasharray="1 1" fill="none" stroke="#fff" strokeWidth={20} />
+                <path data-q-reveal d={Q_PATH} pathLength={1} strokeDasharray="1 1" fill="none" stroke="#fff" strokeWidth={16} />
               </mask>
-              <path d={Q_PATH} mask="url(#q-draw)" fill="none" stroke="var(--text)" strokeWidth={7} strokeDasharray="18 11" />
-              <circle data-q-head r={7} fill="var(--accent)" />
+              <path d={Q_PATH} mask="url(#q-draw)" fill="none" stroke="var(--text)" strokeWidth={4} strokeDasharray="12 8" />
+              <circle data-q-head r={5.5} fill="var(--accent)" />
             </svg>
           </div>
           {live && readout && !onCover && (
@@ -252,7 +260,9 @@ function AtlasReadout({
   const dotted = fifthPhase(r.progress).e > 0;
   const lat = climbing ? vagueDeg(r.lat, "N", "S", r.widthKm) : deg(r.lat, "N", "S");
   const lon = climbing ? vagueDeg(r.lon, "E", "W", r.widthKm) : deg(r.lon, "E", "W");
-  const sun = r.station.id === "fifth"
+  // while a position can still be read, it is FEUP's
+  const place = climbing && !lost ? stations[4].place : r.station.place;
+  const sun = r.station.id === "fifth" && lost
     ? "sun: depends where"
     : r.sun.altitude > 0
       ? `sun ${r.sun.altitude.toFixed(0)}° high, bearing ${r.sun.azimuth.toFixed(0)}°, at ${time} UTC`
@@ -283,7 +293,7 @@ function AtlasReadout({
           <p className="mono-label mb-2">Not to scale</p>
         ) : null}
         <p className="mono-label flex flex-wrap gap-x-4 gap-y-1">
-          <span className="text-text">{r.station.place}</span>
+          <span className="text-text">{place}</span>
           <span>{lat}</span>
           <span>{lon}</span>
           {dotted ? null : (

@@ -11,6 +11,7 @@ export async function mountAtlas(host: HTMLElement, opts: Opts = {}): Promise<At
     ink: tok("--text"),
     accent: tok("--accent"),
     bg: tok("--bg"),
+    field: tok("--field"),
     atlas: {
       low: tok("--atlas-low"),
       high: tok("--atlas-high"),

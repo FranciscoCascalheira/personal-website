@@ -35,12 +35,14 @@ test("no heading: the camera barely leaves FEUP while a position can still be re
 });
 
 test("the phases run in order and only forward", () => {
-  assert.deepEqual(fifthPhase(4), { e: 0, k: 0 });
-  assert.equal(fifthPhase(4.68).e, 0);
-  near(fifthPhase(4.8).e, 1, 1e-6);
+  assert.deepEqual(fifthPhase(4), { e: 0, k: 0, text: 0 });
+  assert.equal(fifthPhase(4.7).e, 0);
+  near(fifthPhase(4.82).e, 1, 1e-6);
   assert.equal(fifthPhase(4.84).k, 0);
-  near(fifthPhase(4.91).k, 0.5, 1e-9);
-  assert.equal(fifthPhase(5).k, 1);
+  near(fifthPhase(4.895).k, 0.5, 1e-9);
+  near(fifthPhase(4.95).k, 1, 1e-9);
+  assert.equal(fifthPhase(4.949).text, 0);
+  near(fifthPhase(5).text, 1, 1e-9);
   let prev = fifthPhase(4);
   for (let p = 4; p <= 5; p += 0.002) {
     const q = fifthPhase(p);
@@ -70,11 +72,12 @@ test("the mask is the page's oval until the shrink, then closes on the dot", () 
 test("coordinates lose decimals as the view widens", () => {
   const lat = (w: number) => vagueDeg(41.1779, "N", "S", w);
   assert.equal(lat(2.4), "41.1779° N");
-  assert.equal(lat(30), "41.178?° N");
-  assert.equal(lat(100), "41.18??° N");
-  assert.equal(lat(200), "41.2???° N");
+  assert.equal(lat(30), "41.177?° N");
+  assert.equal(lat(100), "41.17??° N");
+  assert.equal(lat(200), "41.1???° N");
   assert.equal(lat(400), "41.????° N");
   assert.equal(lat(600), "??.????° ?");
+  assert.equal(vagueDeg(-8.5963, "E", "W", 400), "8.????° W");
 });
 
 test("the year's places fall inside the static figure's dot", () => {

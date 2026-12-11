@@ -773,7 +773,7 @@ html.js .reveal[data-revealed="true"] .plate-fade {
 /* Without a live atlas (stood down, off, or not yet drawn) there is no right
    half to fly over: the places set as a two-column sheet instead of four
    screen-tall panels beside empty night. The swap happens below the cover. */
-@media (min-width: 1024px) {
+@media screen and (min-width: 1024px) {
   .atlas-stage:not([data-live]) .journey-col {
     width: 100%;
     padding-right: 0;
@@ -815,10 +815,16 @@ html.js .reveal[data-revealed="true"] .plate-fade {
   /* its words wait for the question mark to be drawn (AtlasStage sets the
      variable from the scene's progress) */
   .atlas-stage[data-live] .fifth-text {
-    opacity: var(--fifth-text, 0);
+    /* 1 until the atlas says otherwise: a claim that never reports (a window
+       widened after load) must not leave the section's words invisible */
+    opacity: var(--fifth-text, 1);
+  }
+  .atlas-stage[data-live] .fifth-text[data-unseen] {
+    pointer-events: none;
   }
   .atlas-stage[data-live] .fifth-text:focus-within {
     opacity: 1;
+    pointer-events: auto;
   }
 }
 

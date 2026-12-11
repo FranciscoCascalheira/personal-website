@@ -51,7 +51,7 @@ export type AtlasHandle = {
 
 /** The page's tokens, as colours: the scene cannot read CSS from a worker. */
 export type AtlasPalette = LayerColors & { low: string; high: string; ambient: string };
-export type Colors = { ink: string; accent: string; bg: string; atlas: AtlasPalette };
+export type Colors = { ink: string; accent: string; bg: string; field: string; atlas: AtlasPalette };
 
 /** Where a name stands on the canvas this frame, in CSS pixels. */
 export type LabelState = { text: string; opacity: number; x: number; y: number; flip: boolean; accent?: boolean };
@@ -249,6 +249,9 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
   // the outlines are simplified to ~3 km: right from a flight's height, wrong
   // over a city, so they only appear once the view is wide
   const contextLine = new THREE.LineBasicMaterial({ transparent: true, opacity: 0 });
+  // the borders' own: they leave before the fifth place's dot, where a country's
+  // outline would read as a destination
+  const borderLine = new THREE.LineBasicMaterial({ transparent: true, opacity: 0 });
   // the graticule's own material: the same line, with a per-vertex alpha for its faded ends
   const gridLine = new THREE.LineBasicMaterial({ transparent: true, opacity: 0, vertexColors: true });
   if (!opts.solo) {
@@ -277,7 +280,8 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       for (let lon = -10.5; lon <= 8.5; lon += 0.5) ring.push([lon, lat]);
       addGrid(ring);
     }
-    for (const r of [...coast, ...borders]) addRing(r, contextLine).renderOrder = 3; // over the fifth place's dot
+    for (const r of coast) addRing(r, contextLine).renderOrder = 3; // over the fifth place's dot
+    for (const r of borders) addRing(r, borderLine);
   }
 
   // ---- the platform's network over Porto, from fig. 0's geometry ----
@@ -602,10 +606,11 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     ink.set(c.ink);
     amber.set(c.accent);
     night.set(c.bg);
-    dotMat.color.copy(amber);
+    dotMat.color.set(c.field); // amber as structure, not as ink
     inkLine.color.copy(ink);
     faintLine.color.copy(ink);
     contextLine.color.copy(ink);
+    borderLine.color.copy(ink);
     gridLine.color.copy(ink);
     amberLine.color.copy(amber);
     yearMat.color.copy(amber);
@@ -711,11 +716,17 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       progress,
     };
     opts.onReadout?.(clock ? { ...lastReadout, clock } : lastReadout);
-    const wide = Math.min(1, Math.max(0, (view.w - 40) / 160));
+    // on the climb to the fifth place the coast comes in early: it frames the
+    // city's relief, which alone reads as a loose rectangle
+    const climb = !opts.solo && leg.from === 4 && !leg.dwell;
+    const wide = Math.min(1, Math.max(0, climb ? (view.w - 15) / 100 : (view.w - 40) / 160));
     const shrunk = L ? e : 0;
     // inside the dot the grid would be noise; the coast has to carry the sheet
     gridLine.opacity = 0.4 * wide * (1 - shrunk);
     contextLine.opacity = (0.4 + 0.5 * shrunk) * wide;
+    // gone by the time the sheet is whole
+    borderLine.opacity = progress > 4 ? 0.4 * wide * Math.max(0, 1 - view.w / 1500) : 0.4 * wide;
+    borderLine.visible = borderLine.opacity > 0;
     // as the dot fills with amber, what is drawn on it turns from light to dark
     const filled = shrunk * shrunk;
     dotMat.opacity = filled;
@@ -725,7 +736,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     dotFill.scale.setScalar((view.w / 2) * Math.min(1, size.height / size.width) * 0.985);
     contextLine.color.copy(ink).lerp(night, filled);
     yearMat.color.copy(amber).lerp(night, filled);
-    yearMat.size = 5 + 2 * filled;
+    yearMat.size = 5 + 5 * filled;
     yearMat.opacity = progress > 4 ? Math.min(1, Math.max(0, (view.w - 300) / 700)) : 0;
     year.visible = yearMat.opacity > 0;
     contextLine.visible = gridLine.visible = wide > 0;
@@ -744,12 +755,14 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
     for (const [file, b] of builtLayers) {
       if (b === "loading") continue;
       const f = layerFiles.find((x) => x.file === file)!;
-      b.group.visible = leg.dwell && (f.near as readonly number[]).includes(leg.from);
+      // except on the last climb, where the city stays under the camera while it
+      // is still big enough to see: bare relief there looked like a failed load
+      b.group.visible = (leg.dwell || (climb && view.w < 10)) && (f.near as readonly number[]).includes(leg.from);
     }
     seaMat.visible = leg.dwell && current.id === "alges";
     if (sheet.userData.stems) sheet.userData.stems.visible = sheet.visible;
     sigs.group.visible = leg.dwell;
-    feupSig.visible = leg.dwell && current.id === "feup";
+    feupSig.visible = (leg.dwell && current.id === "feup") || (climb && view.w < 10);
   };
 
   // ---- drawing on demand ----
@@ -922,7 +935,7 @@ export async function createAtlas(canvas: HTMLCanvasElement | OffscreenCanvas, o
       feupSig.userData.dispose?.();
       walkMat.dispose();
       for (const b of builtLayers.values()) if (b !== "loading") b.dispose();
-      for (const m of [...groundMats, seaMat, inkLine, faintLine, contextLine, gridLine, amberLine, edgeLine, companyMat, candidateMat, paperMat, ghostMat, yearMat, dotMat]) m.dispose();
+      for (const m of [...groundMats, seaMat, inkLine, faintLine, contextLine, borderLine, gridLine, amberLine, edgeLine, companyMat, candidateMat, paperMat, ghostMat, yearMat, dotMat]) m.dispose();
       renderer.dispose();
     },
   };

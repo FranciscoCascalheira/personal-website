@@ -32,12 +32,14 @@ export const VAGUE_KM = 500;
 const ramp = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)));
 
 export function fifthPhase(p: number) {
-  const shrink = ramp(p, 4.68, 4.8);
+  const shrink = ramp(p, 4.7, 4.82); // after the flight lands: the whole sheet is seen first
   return {
     /** the oval shrinking to a dot; exactly 0 before it, which the bisection in easePress is not */
     e: shrink > 0 ? easePress(shrink) : 0,
     /** the stroke, linear: a pen at constant speed */
-    k: ramp(p, 4.84, 4.98),
+    k: ramp(p, 4.84, 4.95),
+    /** the words, only once the question mark is complete */
+    text: ramp(p, 4.95, 5),
   };
 }
 
@@ -73,8 +75,10 @@ export function fifthMask(p: number, W: number, H: number): string {
 export function vagueDeg(v: number, pos: string, neg: string, widthKm: number) {
   if (widthKm >= VAGUE_KM) return "??.????° ?";
   const d = widthKm < 10 ? 4 : widthKm < 50 ? 3 : widthKm < 150 ? 2 : widthKm < 300 ? 1 : 0;
-  const n = Math.abs(v).toFixed(d);
-  return `${d ? n : n + "."}${"?".repeat(4 - d)}° ${v >= 0 ? pos : neg}`;
+  // cut, never rounded: 8.6 must not read as "9.????"
+  const full = Math.abs(v).toFixed(4);
+  const n = full.slice(0, full.indexOf(".") + 1 + d);
+  return `${n}${"?".repeat(4 - d)}° ${v >= 0 ? pos : neg}`;
 }
 
 /** the locator's sheet inside the static figure's dot: centred, its diagonal

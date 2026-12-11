@@ -1,6 +1,7 @@
 import { site } from "@/lib/site";
 import { stations } from "@/lib/atlas/stations";
-import { LOCATOR } from "@/lib/atlas/locator";
+import { locatorXY } from "@/lib/atlas/locator";
+import { coast } from "@/lib/atlas/geo";
 import { DOT_SHEET, Q_BOX, Q_PATH, inDot } from "@/lib/atlas/fifth";
 
 /** The fifth place's panel: the sixth stop of the atlas (fifth.ts). Where the
@@ -40,10 +41,10 @@ export function FifthPanel() {
           <div>
             <p className="t-body max-w-[30rem] text-text-muted lg:mt-2">
               I can start full-time on {from}. I&apos;m looking for {seeking}. So
-              far the whole year fits in the dot of a question mark.
+              far, the whole year fits in the dot.
             </p>
             <p className="mt-3 text-sm lg:mt-6">
-              <a href="#contact" className="accent-underline inline-flex min-h-11 items-center">
+              <a href="#contact" className="accent-underline inline-flex min-h-11 items-center font-serif text-2xl text-accent-text">
                 Tell me where<span aria-hidden>&nbsp;→</span>
                 <span className="sr-only">: contact details</span>
               </a>
@@ -57,14 +58,15 @@ export function FifthPanel() {
   );
 }
 
-/** The locator's outline, thinned: the dot is a few dozen pixels across, and
- *  the full path would put 5 kB into the page's HTML. Every fifth point of
- *  every line long enough to be seen. */
-const OUTLINE = LOCATOR.d
-  .split("M")
-  .map((line) => line.split("L"))
-  .filter((pts) => pts.length > 12)
-  .map((pts) => "M" + pts.filter((_, i) => i % 5 === 0 || i === pts.length - 1).map((q) => q.trim().split(" ").map((n) => Math.round(+n)).join(" ")).join("L"))
+/** The coast inside the dot, thinned (it is a few dozen pixels across), in the
+ *  locator's projection. Coast only: a country's outline would read as where
+ *  I am going. */
+const OUTLINE = coast
+  .filter((ring) => ring.length > 12)
+  .map((ring) => {
+    const pts = ring.filter((_, i) => i % 6 === 0 || i === ring.length - 1);
+    return "M" + pts.map(([lon, lat]) => { const p = locatorXY(lon, lat); return `${Math.round(p.x)} ${Math.round(p.y)}`; }).join("L");
+  })
   .join("");
 
 /** The atlas's last frame, drawn still: the year inside a dot, and the rest of
@@ -73,11 +75,11 @@ export function FifthFigure({ className }: { className?: string }) {
   const { dot } = Q_BOX;
   return (
     <svg viewBox={`0 0 ${Q_BOX.w} ${Q_BOX.h}`} className={className} aria-hidden>
-      <path d={Q_PATH} fill="none" stroke="var(--text)" strokeWidth={7} strokeDasharray="18 11" />
+      <path d={Q_PATH} fill="none" stroke="var(--text)" strokeWidth={6} strokeDasharray="16 10" />
       <clipPath id="fifth-dot">
         <circle cx={dot.x} cy={dot.y} r={dot.r} />
       </clipPath>
-      <circle cx={dot.x} cy={dot.y} r={dot.r} fill="var(--accent)" />
+      <circle cx={dot.x} cy={dot.y} r={dot.r} fill="var(--field)" />
       {/* the clip sits on a group: on the path itself it would take the path's transform */}
       <g clipPath="url(#fifth-dot)">
         <path

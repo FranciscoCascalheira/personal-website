@@ -66,6 +66,8 @@ export function AtlasHost({ children }: { children: ReactNode }) {
   const state = useRef<"idle" | "pending" | "ready" | "failed">("idle");
   const current = useRef<Claim | null>(null);
   const lastReadout = useRef<Readout | null>(null);
+  // the claim's last mask as written: the style reads back normalised, so it cannot be compared
+  const lastMask = useRef("");
   const timers = useRef<{ hide?: number; dispose?: number }>({});
   const [live, setLive] = useState(false);
   const liveRef = useRef(false);
@@ -180,7 +182,7 @@ export function AtlasHost({ children }: { children: ReactNode }) {
             if (gen.current.n !== mine) return;
             lastReadout.current = r;
             const mask = current.current?.maskFor?.(r);
-            if (mask && f.style.maskImage !== mask) f.style.maskImage = mask;
+            if (mask && mask !== lastMask.current) f.style.maskImage = lastMask.current = mask;
             current.current?.onReadout?.(r);
           },
           onFirstFrame: () => {
@@ -221,6 +223,7 @@ export function AtlasHost({ children }: { children: ReactNode }) {
         // the slot says how the canvas is cut and how it fades in
         const cs = getComputedStyle(c.slot);
         f.style.maskImage = cs.maskImage;
+        lastMask.current = "";
         f.style.transition = cs.transition;
       }
       follow();
