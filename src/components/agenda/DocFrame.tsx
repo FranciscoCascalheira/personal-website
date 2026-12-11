@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 /** The case studies' slim document header and end-of-document band, around
  *  the agenda's own sheets — so /agenda reads as one more document in the
  *  dossier, not a separate tool bolted on. */
-export function DocFrame({ docId, end, children, back }: { docId: string; end: string; children: ReactNode; back?: "agenda" }) {
+export function DocFrame({ docId, end, children, back }: { docId: string; end: string; children: ReactNode; back?: "agenda" | "index" }) {
   return (
     <>
       <header className="zone-night no-print fixed inset-x-0 top-0 z-40 border-b border-border bg-bg">
@@ -36,7 +36,7 @@ export function DocFrame({ docId, end, children, back }: { docId: string; end: s
                 <Link href="/agenda" className="tap link-quiet font-mono text-xs">
                   ← Back to the agenda
                 </Link>
-              ) : (
+              ) : back === "index" ? null : (
                 <Link href="/agenda/privacy" className="tap link-quiet font-mono text-xs">
                   Privacy
                 </Link>

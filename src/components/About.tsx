@@ -47,6 +47,13 @@ export function About() {
               </Link>{" "}
               is filed in the appendix.
             </p>
+            <p>
+              The site is held to the same test:{" "}
+              <Link href="/notes/checking-the-claims" className="accent-underline text-text">
+                how this site checks what it claims
+              </Link>
+              .
+            </p>
           </div>
 
           <dl className="mt-12">
