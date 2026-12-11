@@ -43,9 +43,22 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
   const [open, setOpenState] = useState<string | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const setOpen = (id: string | null) => {
-    if (id) opener.current = document.activeElement as HTMLElement | null;
+    if (id) {
+      opener.current = document.activeElement as HTMLElement | null;
+      // the canvas goes inert under the dialog: release the fire, the near card and the label now
+      api.current?.setPointer(null);
+      api.current?.focus(null);
+      if (shadowLabel.current) shadowLabel.current.hidden = true;
+    }
     setOpenState(id);
   };
+
+  // a new act starts clean: no card kept close by a chip focused in another act,
+  // and the shadow's label belongs to the cave alone
+  useEffect(() => {
+    api.current?.focus(null);
+    if (shadowLabel.current && act !== 0) shadowLabel.current.hidden = true;
+  }, [act]);
 
   // decide, then wait until the section is near
   useEffect(() => {

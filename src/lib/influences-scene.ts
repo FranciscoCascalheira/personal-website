@@ -396,6 +396,7 @@ export async function createInfluences(
 
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
+  let lastHit: { x: number; y: number; hit: { i: number; act: 1 | 2 } | null } | null = null;
   const hitAt = (nx: number, ny: number): { i: number; act: 1 | 2 } | null => {
     ray.setFromCamera(ndc.set(nx, ny), camera);
     const card = ray.intersectObjects(figs.filter((f) => f.card.visible).map((f) => f.card))[0];
@@ -418,11 +419,13 @@ export async function createInfluences(
     setProgress(p) {
       if (p === progress) return;
       progress = p;
+      lastHit = null; // the scene moves under a still pointer
       render();
     },
     setPointer(nx, ny = 0) {
       pointer = nx === null ? null : { x: nx, y: ny };
       const hit = pointer ? hitAt(pointer.x, pointer.y) : null;
+      lastHit = pointer && { x: pointer.x, y: pointer.y, hit }; // pick() at the same point reuses it
       const h = hit?.act === 2 ? hit.i : null;
       if (h === hover && !(pointer && progress < ACT_TURN[0]) && !chase) return;
       if (h !== null && h !== hover) focused = null; // the latest hand wins
@@ -430,7 +433,7 @@ export async function createInfluences(
       render();
     },
     pick(nx, ny) {
-      const hit = hitAt(nx, ny);
+      const hit = lastHit && lastHit.x === nx && lastHit.y === ny ? lastHit.hit : hitAt(nx, ny);
       return hit && { id: figs[hit.i].f.id, act: hit.act };
     },
     focus(index) {
