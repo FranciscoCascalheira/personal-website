@@ -2,9 +2,10 @@
 
 /* ─────────────────────────────────────────────────────────────────────────
    PUBLIC RECORD — one document, two grounds, no switch. The cover and the
-   appendix are night (the atlas is a model lit by the real sun; the
-   influences live in a room of their own); the dossier between them is the
-   paper it is typeset on. The ground belongs to the zone, never to a toggle.
+   cave are night (the atlas is a model lit by the real sun; the influences
+   live in a room of their own, and the reader walks out of it onto paper);
+   the dossier is the paper it is typeset on. The ground belongs to the zone,
+   never to a toggle.
    ───────────────────────────────────────────────────────────────────────── */
 
 :root {
@@ -485,6 +486,18 @@ html.js .reveal[data-revealed="true"] .plate-fade {
 }
 .zone-night .plate-paper {
   background: transparent;
+}
+/* a plate on paper (the appendix's map after the exit from the cave) shows
+   the ivory engraving, as print does; the white-line one is for the night */
+@media screen {
+  .plate-img-dark,
+  .zone-night .plate-img-light {
+    display: none;
+  }
+  .plate-img-light,
+  .zone-night .plate-img-dark {
+    display: block;
+  }
 }
 
 /* fig. 0 depth layer — when the WebGL overlay mounts it sets [data-plate-3d]

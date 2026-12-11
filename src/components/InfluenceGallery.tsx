@@ -8,10 +8,12 @@ import type { InfluencesHandle } from "@/lib/influences-scene";
 const born = byBirth(influences);
 
 const ACTS = [
-  { at: 0, n: "I", title: "The cave", line: "Only shadows on a wall, passing in the order the figures were born." },
-  { at: 0.38, n: "II", title: "The fire", line: "Turn around: the figures themselves, in the light that cast them." },
-  { at: 0.74, n: "III", title: "The machine", line: "A tape of symbols, read one cell at a time." },
+  { at: 0, label: "The cave" },
+  { at: 0.38, label: "The fire" },
+  { at: 0.74, label: "The machine" },
 ];
+// the last 8% of the track is the walk out of the cave into daylight
+const EXIT = 0.92;
 
 /** The appendix's figures as Plato's cave and Turing's machine, on wide screens
  *  with motion and WebGL. Everywhere else (a phone, reduced motion, no WebGL,
@@ -23,6 +25,7 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
   const api = useRef<InfluencesHandle | null>(null);
   const [on, setOn] = useState(false);
   const [act, setAct] = useState(0);
+  const [day, setDay] = useState(false);
   const [reading, setReading] = useState<string | null>(null);
   const strip = useRef<HTMLElement>(null);
   const shadowLabel = useRef<HTMLSpanElement>(null);
@@ -85,7 +88,11 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
     const zone = track.current!;
     const css = getComputedStyle(zone);
     const tok = (n: string) => css.getPropertyValue(n).trim();
-    const pal = { bg: tok("--bg"), ink: tok("--text"), accent: tok("--accent"), paper: tok("--text"), wall: tok("--cave-wall"), fire: tok("--cave-fire"), sky: tok("--cave-sky"), stone: tok("--cave-stone"), museum: tok("--cave-museum") };
+    // the paper register is the document's own (:root), outside every night zone
+    const root = getComputedStyle(document.documentElement);
+    const sheet = (n: string) => root.getPropertyValue(n).trim();
+    const pal = { bg: tok("--bg"), ink: tok("--text"), accent: tok("--accent"), paper: tok("--text"), wall: tok("--cave-wall"), fire: tok("--cave-fire"), sky: tok("--cave-sky"), stone: tok("--cave-stone"), museum: tok("--cave-museum"), day: sheet("--bg"), dayWall: sheet("--bg-inset"), dayInk: sheet("--text") };
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fontOf = (sel: string) => getComputedStyle(document.querySelector(sel) ?? document.body).fontFamily;
     const fonts = { serif: fontOf(".font-serif"), mono: fontOf(".font-mono") };
     const progress = () => {
@@ -96,6 +103,11 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
       const p = progress();
       api.current?.setProgress(p);
       setAct(ACTS.reduce((k, a, i) => (p >= a.at ? i : k), 0));
+      // reduced motion steps out at once; otherwise the light grows over the exit
+      const k = still ? (p >= EXIT ? 1 : 0) : Math.min(1, Math.max(0, (p - EXIT) / (1 - EXIT)));
+      api.current?.setDaylight(k);
+      // out in the daylight, the map below is on paper; back inside the exit, night again
+      setDay((d) => (k >= 1 ? true : p < EXIT ? false : d));
     };
     const onResize = () => api.current?.setSize(window.innerWidth, window.innerHeight);
     import("@/lib/influences-scene").then(async ({ createInfluences }) => {
@@ -118,6 +130,29 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
     };
   }, [on]);
 
+  // the map below the track takes the paper once the reader has walked out;
+  // the track keeps its own night (its class), so only what follows changes
+  useEffect(() => {
+    const zone = track.current?.parentElement?.closest("[data-cave-zone]");
+    if (!zone || !day) return;
+    // the bars that follow the zone under them check on scroll: tell them now
+    const flip = (night: boolean) => {
+      zone.classList.toggle("zone-night", night);
+      window.dispatchEvent(new Event("scroll"));
+    };
+    flip(false);
+    return () => flip(true);
+  }, [day]);
+
+  /** Scrolls the window so the track stands just inside the act that starts at `at`. */
+  const jumpTo = (at: number) => {
+    const t = track.current;
+    if (!t) return;
+    const top = t.getBoundingClientRect().top + window.scrollY;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: top + (at + 0.02) * (t.offsetHeight - window.innerHeight), behavior: reduced ? "auto" : "smooth" });
+  };
+
   // Escape closes the figure; focus goes back to whatever opened it
   useEffect(() => {
     if (!open) return;
@@ -131,12 +166,11 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
 
   const fig = influences.find((f) => f.id === open);
   const now = influences.find((f) => f.id === reading);
-  const a = ACTS[act];
 
   return (
     <>
       {on && (
-        <div ref={track} className="no-print relative -mx-5 sm:-mx-10" style={{ height: "640vh" }}>
+        <div ref={track} className="zone-night no-print relative -mx-5 sm:-mx-10" style={{ height: "640vh" }}>
           <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
             <canvas
               ref={canvas}
@@ -169,13 +203,33 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
             <span ref={shadowLabel} hidden aria-hidden className="mono-label pointer-events-none absolute left-0 top-0 text-text">
               a shadow
             </span>
-            {/* the act, read like a plate's caption */}
-            <div className="pointer-events-none absolute left-10 top-24 max-w-md">
-              <p className="mono-label">
-                <span className="text-accent-text">{a.n}</span> · {a.title}
-              </p>
-              <p className="t-body mt-3 text-text">{a.line}</p>
-            </div>
+            {/* the cave opens on Plato's own line, and on why the shadows blur */}
+            {act === 0 && (
+              <figure className="pointer-events-none absolute left-64 top-24 max-w-xl">
+                <blockquote className="t-section font-serif italic">
+                  “To them, I said, the truth would be literally nothing but the shadows of the images.”
+                </blockquote>
+                <figcaption className="mono-label mt-3">Plato, Republic VII, 515c · tr. Benjamin Jowett</figcaption>
+                <p className="mt-4 text-sm text-text-muted">The shadows are blurred on purpose: it is all the prisoners have.</p>
+              </figure>
+            )}
+            {/* the three acts, a rail the reader can also travel by */}
+            <nav inert={!!open} aria-label="Acts" className="absolute left-6 top-1/2 -translate-y-1/2 bg-bg/85 py-3 pr-4">
+              <ol className="flex flex-col gap-4">
+                {ACTS.map((a, i) => (
+                  <li key={a.label}>
+                    <button
+                      type="button"
+                      aria-current={act === i ? "step" : undefined}
+                      onClick={() => jumpTo(a.at)}
+                      className={`mono-label border-l-2 pl-3 ${act === i ? "border-accent text-text" : "border-border text-text-muted"}`}
+                    >
+                      {["I", "II", "III"][i]} · {a.label}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </nav>
             {now && (
               <button
                 inert={!!open}

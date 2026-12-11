@@ -13,7 +13,7 @@ export function Footer() {
             <ul className="gap-x-10 space-y-2 border-l border-border pl-5 text-sm leading-relaxed text-text-muted lg:columns-2 [&>li]:break-inside-avoid">
               <li>
                 Set in Instrument Serif, Geist and Geist Mono. One design:
-                the record is on paper, the cover and the appendix are night;
+                the record is on paper; the cover and the cave are night;
                 one amber ink.
               </li>
               <li>

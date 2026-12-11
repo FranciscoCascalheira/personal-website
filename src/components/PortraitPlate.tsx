@@ -129,13 +129,14 @@ export function PortraitPlate({ influence }: { influence: Influence }) {
           <>
             {/* the ivory variant loads eagerly: it is also what PRINTS,
                 and a hidden lazy image would never be fetched */}
-            {/* night on screen (the appendix is always night): white lines */}
+            {/* in a night zone, white lines; once the reader has walked out
+                of the cave the map is on paper and the ivory plate shows */}
             <img
               src={plate.dark}
               alt={`Engraved plate — ${influence.name}`}
               loading="lazy"
               decoding="async"
-              className="absolute inset-0 h-full w-full object-cover print:hidden"
+              className="plate-img-dark absolute inset-0 h-full w-full object-cover print:hidden"
             />
             <img
               src={plate.light}

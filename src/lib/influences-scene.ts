@@ -16,7 +16,9 @@ import { birthBits } from "./tape.ts";
  *  Every card is a real engraving from /portraits, every position a real year.
  *  Main thread, mounted only near the section, drawn only when something moved. */
 
-export type Pal = { bg: string; ink: string; accent: string; paper: string; wall: string; fire: string; sky: string; stone: string; museum: string };
+/** `day`, `dayWall` and `dayInk` are the paper register's ground, inset and ink:
+ *  where the scene walks out to at the end of the track. */
+export type Pal = { bg: string; ink: string; accent: string; paper: string; wall: string; fire: string; sky: string; stone: string; museum: string; day: string; dayWall: string; dayInk: string };
 
 export type InfluencesHandle = {
   setSize(w: number, h: number): void;
@@ -27,6 +29,8 @@ export type InfluencesHandle = {
   pick(nx: number, ny: number): { id: string; act: 1 | 2 } | null;
   /** Act II: the card at this index (birth order) comes close, for the keyboard. */
   focus(index: number | null): void;
+  /** The walk out (0 night … 1 daylight): the ground and wall turn to paper, the fire goes out. */
+  setDaylight(k: number): void;
   dispose(): void;
 };
 
@@ -143,7 +147,8 @@ export async function createInfluences(
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(pal.bg, 18, 60);
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
-  scene.add(new THREE.HemisphereLight(pal.sky, pal.bg, 0.6));
+  const ambient = new THREE.HemisphereLight(pal.sky, pal.bg, 0.6);
+  scene.add(ambient);
 
   const loadImg = (id: string) =>
     new Promise<HTMLImageElement | null>((res) => {
@@ -244,6 +249,11 @@ export async function createInfluences(
 
   // ---- staging by progress ----
   let progress = 0;
+  let daylight = 0;
+  const night = { bg: new THREE.Color(pal.bg), wall: new THREE.Color(pal.wall) };
+  const day = { bg: new THREE.Color(pal.day), wall: new THREE.Color(pal.dayWall), ink: new THREE.Color(pal.dayInk) };
+  const white = new THREE.Color(1, 1, 1);
+  const ground = new THREE.Color();
   let reading: string | null = null;
   const lightPos = new THREE.Vector3();
   const tmp = new THREE.Vector3();
@@ -371,6 +381,15 @@ export async function createInfluences(
       (m.material as THREE.MeshBasicMaterial).opacity = ink[i];
       m.visible = ink[i] > 0;
     });
+    // the exit: the ground, the fog and the wall take the paper, the fire goes out,
+    // the daylight fills the room, and the head's symbols darken into ink
+    ground.copy(night.bg).lerp(day.bg, daylight);
+    renderer.setClearColor(ground, 1);
+    (scene.fog as THREE.Fog).color.copy(ground);
+    (wall.material as THREE.MeshLambertMaterial).color.copy(night.wall).lerp(day.wall, daylight);
+    fire.intensity = 260 * (1 - daylight);
+    ambient.intensity = 0.6 + 1.8 * daylight;
+    for (const m of syms) (m.material as THREE.MeshBasicMaterial).color.copy(white).lerp(day.ink, daylight);
     const now = idx === null ? null : figs[shown].f.id;
     if (now !== reading) {
       reading = now;
@@ -435,6 +454,11 @@ export async function createInfluences(
     pick(nx, ny) {
       const hit = lastHit && lastHit.x === nx && lastHit.y === ny ? lastHit.hit : hitAt(nx, ny);
       return hit && { id: figs[hit.i].f.id, act: hit.act };
+    },
+    setDaylight(k) {
+      if (k === daylight) return;
+      daylight = k;
+      render();
     },
     focus(index) {
       if (index === focused) return;

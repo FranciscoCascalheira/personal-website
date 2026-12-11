@@ -8,9 +8,11 @@ import { InfluenceGallery } from "./InfluenceGallery";
  *  B: provenance — where the debugging habit actually comes from.
  */
 export function Appendix() {
-  // the appendix is a room of its own: the night ground, like the cover
+  // the appendix is a room of its own: the night ground, like the cover.
+  // After the walk out of the cave the gallery lifts it (data-cave-zone):
+  // the map below the track is read on paper; the track keeps its own night.
   return (
-    <div className="zone-night">
+    <div className="zone-night" data-cave-zone>
       <Section
         id="appendix"
         index="A."
