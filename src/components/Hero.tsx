@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Reveal } from "./Reveal";
 import { Container } from "./Section";
 import { LiveStatusHeader } from "./LiveStatus";
@@ -26,6 +25,8 @@ const ledger = [
   { n: "19.07.27", k: "free to start, full-time" },
   { n: "EU", k: "citizen, no visa needed" },
 ];
+
+const allocation = publicRecord.find((r) => r.id === "allocation")!;
 
 export function Hero({ proof }: { proof: Proof }) {
   return (
@@ -151,16 +152,14 @@ export function Hero({ proof }: { proof: Proof }) {
               )}
             </p>
             {/* the one line a stranger can check without me: the council's own
-                programme page. It does not name me; it shows the programme is real. */}
-            <a href={publicRecord[0].url} target="_blank" rel="noreferrer" className="link-quiet inline-flex min-h-11 items-center text-text">
-              Client: Câmara Municipal do Porto
+                minutes of the final allocation. They do not name me; they show the
+                programme runs on its own platform. */}
+            <a href={allocation.url} target="_blank" rel="noreferrer" className="link-quiet inline-flex min-h-11 items-center text-text">
+              The council&rsquo;s minutes, 26 May 2026: &ldquo;matching realizado em plataforma digital própria do Programa&rdquo;
               <span className="ml-1 text-text-faint" aria-hidden>
                 ↗
               </span>
             </a>
-            <Link href="/work/opportonities" className="mono-label accent-underline inline-flex min-h-11 items-center">
-              Full engineering teardown →
-            </Link>
           </div>
         </Reveal>
       </Container>
