@@ -35,7 +35,7 @@ function place(it: Item, vw: number) {
   const aside = vw >= 1280 ? it.el.closest("section")?.querySelector("aside") : null;
   if (aside) {
     const a = docRect(aside);
-    return { x: Math.max(a.x, a.x + a.w - 24 - W), y: it.y, w: W, inline: false, cell };
+    return { x: Math.max(a.x, a.x + a.w - 24 - W), y: it.y, w: W, inline: false, cell, extra: 0 };
   }
   const c = docRect(cell);
   const dl = cell.parentElement ? docRect(cell.parentElement) : c;
@@ -46,10 +46,14 @@ function place(it: Item, vw: number) {
     w = Math.min(320, dl.w);
     x = right - w;
   }
-  // the cell's bottom without the gap the note itself opens
-  const pad = parseFloat(getComputedStyle(cell).paddingBottom) || 0;
-  const y = c.y + c.h - pad + 16;
-  return { x, y, w, inline: true, cell };
+  // the note is wide: it must clear the tallest cell of the row, not only its own
+  // (content bottoms, so the gap the note opens does not move them)
+  const bottom = (el: Element) => Math.max(...[...el.children].map((k) => docRect(k).y + docRect(k).h), docRect(el).y);
+  const cells = cell.parentElement ? [...cell.parentElement.children] : [cell];
+  const rowBottom = Math.max(...cells.map(bottom));
+  const y = rowBottom + 16;
+  const extra = rowBottom - bottom(cell);
+  return { x, y, w, inline: true, cell, extra };
 }
 
 const Count = ({ total }: { total: number }) => (
@@ -171,6 +175,7 @@ export function EvidenceLayer({ on }: { on: boolean }) {
     const y0 = (document.querySelector("header")?.getBoundingClientRect().bottom ?? 64) + 44;
     const y1 = innerHeight;
     const ease = getComputedStyle(html).getPropertyValue("--ease-press").trim() || "ease";
+    line.style.transition = "none";
     line.style.opacity = "1";
     const anim = line.animate(
       [{ transform: `translateY(${y0}px)` }, { transform: `translateY(${y1}px)` }],
@@ -298,13 +303,14 @@ export function EvidenceLayer({ on }: { on: boolean }) {
 
   // an in-line note pushes its row down by its own height; the gap lives on the cell
   const cellEl = pos?.inline ? pos.cell : null;
+  const extra = pos?.extra ?? 0;
   useLayoutEffect(() => {
     if (!cellEl || !noteRef.current) return;
-    cellEl.style.setProperty("--evidence-gap", `${noteRef.current.offsetHeight + 16}px`);
+    cellEl.style.setProperty("--evidence-gap", `${noteRef.current.offsetHeight + 16 + extra}px`);
     return () => {
       cellEl.style.removeProperty("--evidence-gap");
     };
-  }, [cellEl, active?.i, pos?.w]);
+  }, [cellEl, extra, active?.i, pos?.w]);
   const a = active ? items[active.i] : undefined;
   const aNight = !!a?.el.closest(".zone-night");
 

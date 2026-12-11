@@ -1,11 +1,11 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 
 type LayerProps = { on: boolean; onFirstFocus: () => void; switchRef: React.RefObject<HTMLButtonElement | null> };
 const KEY = "evidence";
 const load = () => import("./EvidenceLayer").then((m) => m.EvidenceLayer);
 
-/** "Show the evidence": the button, the and the html flag the CSS reads.
+/** "Show the evidence": the button and the html flag the CSS reads.
  *  Everything else (notes, strip, sheet) arrives with the first press. */
 export function EvidenceSwitch() {
   const [on, setOn] = useState(false);
@@ -66,6 +66,13 @@ export function EvidenceSwitch() {
     }
   }, [set]);
 
+  // a soft navigation: the old page's cleanup cleared the flag, put it back before paint
+  useLayoutEffect(() => {
+    try {
+      if (sessionStorage.getItem(KEY)) document.documentElement.setAttribute("data-evidence", "");
+    } catch {}
+  }, []);
+
   // a soft navigation keeps <html>: leave it clean for pages with no switch
   useEffect(
     () => () => {
@@ -85,7 +92,7 @@ export function EvidenceSwitch() {
     const toggle = () => set(!onRef.current);
     window.addEventListener("evidence:toggle", toggle);
     return () => {
-        window.removeEventListener("evidence:toggle", toggle);
+      window.removeEventListener("evidence:toggle", toggle);
     };
   }, [set]);
 
@@ -99,7 +106,7 @@ export function EvidenceSwitch() {
         onClick={() => set(!on)}
         onPointerEnter={() => void load()}
         onFocus={() => void load()}
-        className={`evidence-switch tap items-center gap-2 border px-2.5 py-1.5 text-sm text-text-muted transition-colors hover:border-border-strong hover:text-text border-border`}
+        className="evidence-switch tap items-center gap-2 border border-border px-2.5 py-1.5 text-sm text-text-muted transition-colors hover:border-border-strong hover:text-text"
       >
         <span aria-hidden data-glyph className="size-2 rounded-[2px]" />
         <span>Evidence</span>

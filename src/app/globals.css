@@ -949,11 +949,6 @@ html[data-evidence] .evidence-switch [data-glyph] {
     --field-ink: var(--field-ink-muted);
     color: var(--text-faint);
   }
-  /* display type is large text: 3:1 is enough, and it recedes further */
-  html.js[data-evidence] :is(main, footer) :is(.t-hero, .t-section, .t-title):not(:has([data-claim])),
-  html.js[data-evidence] :is(main, footer) :is(.t-hero, .t-section, .t-title):not(:has([data-claim])) * {
-    color: color-mix(in oklab, var(--text-faint) 70%, var(--bg));
-  }
   html.js[data-evidence] .bg-field :not(:has([data-claim])):not(dl > div:has([data-claim]) *) {
     color: var(--field-ink-muted);
   }
@@ -965,8 +960,8 @@ html[data-evidence] .evidence-switch [data-glyph] {
     opacity: 0.3;
   }
   /* the atlas frame's own opacity is script-owned; recede its child */
-  html.js[data-evidence] [data-atlas-frame] > * {
-    opacity: 0.3;
+  html.js[data-evidence] [data-atlas-frame] {
+    filter: opacity(0.3);
   }
   /* an in-line note pushes the row down; it never covers text */
   html.js[data-evidence] main dl > div:has([data-claim]) {
@@ -981,11 +976,13 @@ html[data-evidence] .evidence-switch [data-glyph] {
   }
 
   /* one easing, the durations the document already has */
-  html[data-evidence-moving] :is(main, footer) *,
-  html[data-evidence-moving] [data-atlas-frame] > * {
+  html[data-evidence-moving] :is(main, footer) * {
     transition:
       color 0.45s var(--ease-press),
       opacity 0.45s var(--ease-press);
+  }
+  html[data-evidence-moving] [data-atlas-frame] {
+    transition: filter 0.45s var(--ease-press);
   }
 
   .evidence-root {
@@ -1042,7 +1039,7 @@ html[data-evidence] .evidence-switch [data-glyph] {
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-evidence-moving] :is(main, footer) *,
-  html[data-evidence-moving] [data-atlas-frame] > *,
+  html[data-evidence-moving] [data-atlas-frame],
   html[data-evidence-run] [data-claim],
   html[data-evidence-run] [data-claim]::before,
   html[data-evidence-run] [data-claim]::after,
