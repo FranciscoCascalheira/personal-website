@@ -11,6 +11,8 @@ export function Appendix() {
   // the appendix is a room of its own: the night ground, like the cover.
   // Past half-light on the walk out of the cave the gallery lifts it
   // (data-cave-zone): the scene's chrome and the map below are read on paper.
+  // Where the scene never mounts (phone, reduced motion, no WebGL) there is no
+  // cave, and the gallery puts the whole appendix on paper at once.
   return (
     <div className="zone-night" data-cave-zone>
       <Section

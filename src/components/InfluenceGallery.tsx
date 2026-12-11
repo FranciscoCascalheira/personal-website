@@ -7,6 +7,12 @@ import type { InfluencesHandle } from "@/lib/influences-scene";
 
 const born = byBirth(influences);
 
+/** The appendix leaves the night for good; the bars that follow the zone under them check on scroll. */
+function toPaper() {
+  document.querySelector("[data-cave-zone]")?.classList.remove("zone-night");
+  window.dispatchEvent(new Event("scroll"));
+}
+
 const ACTS = [
   { at: 0, label: "The cave" },
   { at: 0.38, label: "The fire" },
@@ -63,13 +69,14 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
     if (shadowLabel.current && act !== 0) shadowLabel.current.hidden = true;
   }, [act]);
 
-  // decide, then wait until the section is near
+  // decide, then wait until the section is near. No scene, no cave: the appendix
+  // is the record, on paper, all at once (and so is a scene that fails to load)
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 1024px)").matches;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const gl = !!document.createElement("canvas").getContext("webgl2");
     const anchor = document.getElementById("appendix");
-    if (!wide || still || !gl || !anchor) return;
+    if (!wide || still || !gl || !anchor) return toPaper();
     const io = new IntersectionObserver(
       (e) => {
         if (!e[0].isIntersecting) return;
@@ -118,7 +125,11 @@ export function InfluenceGallery({ children }: { children: ReactNode }) {
       api.current = a;
       onResize();
       onScroll();
-    }).catch(() => setOn(false)); // chunk or WebGL failure: the static map stands alone
+    }).catch(() => {
+      // chunk or WebGL failure: the static map stands alone, on paper
+      setOn(false);
+      toPaper();
+    });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     return () => {
