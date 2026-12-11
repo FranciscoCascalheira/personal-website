@@ -299,6 +299,13 @@ export const trajectory: Experience[] = [
     kind: "work",
   },
   {
+    role: "Ambassador",
+    org: "NTT DATA Portugal",
+    period: "Oct 2026 – Present",
+    note: "Selected for NTT DATA’s Ambassadors programme; I represent the company to engineering students at FEUP.",
+    kind: "leadership",
+  },
+  {
     role: "Finalist, University category (1 of 6)",
     org: "Santander X Portugal Award 2026",
     period: "2026",
