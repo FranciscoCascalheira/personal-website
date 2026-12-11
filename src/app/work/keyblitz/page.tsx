@@ -76,7 +76,7 @@ export default function KeyBlitzCaseStudyPage() {
     <>
       <CaseBar>
         <Container className="flex h-14 items-center justify-between">
-          <Link href="/" className="link-quiet font-mono text-xs">
+          <Link href="/" className="tap link-quiet font-mono text-xs">
             ← Francisco Cascalheira
           </Link>
           <div className="flex items-center gap-4">
@@ -278,10 +278,10 @@ export default function KeyBlitzCaseStudyPage() {
               </a>
             </div>
             <div className="flex flex-wrap items-center gap-6">
-              <Link href="/agenda" className="font-mono text-xs text-text">
+              <Link href="/agenda" className="tap font-mono text-xs text-text">
                 <span className="accent-underline pb-0.5">Book a call</span> <span className="text-accent-text" aria-hidden>→</span>
               </Link>
-              <Link href="/" className="link-quiet font-mono text-xs">
+              <Link href="/" className="tap link-quiet font-mono text-xs">
                 ← Back to the index
               </Link>
             </div>

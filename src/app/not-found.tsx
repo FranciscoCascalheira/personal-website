@@ -15,7 +15,7 @@ export default function NotFound() {
     <main id="main" tabIndex={-1} className="flex min-h-screen flex-col">
       <header className="zone-night border-b border-border bg-bg">
         <Container className="flex h-14 items-center justify-between">
-          <Link href="/" className="link-quiet font-mono text-xs">
+          <Link href="/" className="tap link-quiet font-mono text-xs">
             ← Francisco Cascalheira
           </Link>
           <div className="flex items-center gap-4">
@@ -45,12 +45,12 @@ export default function NotFound() {
                 starts at the index.
               </p>
               <div className="mt-10 flex flex-wrap gap-x-10 gap-y-3">
-                <Link href="/" className="accent-underline text-text">
+                <Link href="/" className="tap accent-underline text-text">
                   → The index
                 </Link>
                 <Link
                   href="/work/opportonities"
-                  className="accent-underline text-text"
+                  className="tap accent-underline text-text"
                 >
                   → The opPORTOnities case study
                 </Link>

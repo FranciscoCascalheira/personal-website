@@ -59,7 +59,7 @@ export function Contact() {
         )}
         <a
           href={`mailto:${site.email}`}
-          className="group mt-8 block font-serif text-[clamp(1.4rem,4.8vw,5rem)] leading-[1] tracking-[-0.015em] text-text [overflow-wrap:anywhere]"
+          className="tap group mt-8 block font-serif text-[clamp(1.4rem,4.8vw,5rem)] leading-[1] tracking-[-0.015em] text-text [overflow-wrap:anywhere]"
         >
           <span className="accent-underline">{site.email}</span>
           <span

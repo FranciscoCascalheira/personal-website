@@ -68,23 +68,23 @@ export function Footer() {
             </ul>
           </div>
           <div className="no-print flex flex-wrap items-center gap-x-6 gap-y-2 whitespace-nowrap text-sm">
-            <Link href="/#work" className="link-quiet">
+            <Link href="/#work" className="tap link-quiet">
               Work
             </Link>
-            <Link href="/#contact" className="link-quiet">
+            <Link href="/#contact" className="tap link-quiet">
               Contact
             </Link>
-            <Link href="/#appendix" className="link-quiet">
+            <Link href="/#appendix" className="tap link-quiet">
               Appendix
             </Link>
-            <a href="/agenda" className="link-quiet">
+            <a href="/agenda" className="tap link-quiet">
               Book a call
             </a>
             <a
               href={site.socials.github}
               target="_blank"
               rel="noreferrer"
-              className="link-quiet"
+              className="tap link-quiet"
             >
               GitHub
             </a>

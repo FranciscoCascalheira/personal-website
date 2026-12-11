@@ -730,6 +730,23 @@ html.js .reveal[data-revealed="true"] .plate-fade {
   background-size: 100% 1.5px;
 }
 
+/* a finger needs 44px; the type does not. The hit area grows, the layout stays.
+   Only on static elements: it sets position. */
+@media (pointer: coarse) {
+  .tap {
+    position: relative;
+  }
+  .tap::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
 .link-quiet {
   color: var(--text-muted);
   /* one motion verb: this was the only `ease` left in the stylesheet */

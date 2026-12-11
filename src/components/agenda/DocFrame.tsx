@@ -11,7 +11,7 @@ export function DocFrame({ docId, end, children, back }: { docId: string; end: s
     <>
       <header className="zone-night no-print fixed inset-x-0 top-0 z-40 border-b border-border bg-bg">
         <Container className="flex h-14 items-center justify-between">
-          <Link href="/" className="link-quiet font-mono text-xs">
+          <Link href="/" className="tap link-quiet font-mono text-xs">
             ← Francisco Cascalheira
           </Link>
           <div className="flex items-center gap-4">
@@ -33,15 +33,15 @@ export function DocFrame({ docId, end, children, back }: { docId: string; end: s
             </div>
             <div className="flex flex-wrap items-center gap-6">
               {back === "agenda" ? (
-                <Link href="/agenda" className="link-quiet font-mono text-xs">
+                <Link href="/agenda" className="tap link-quiet font-mono text-xs">
                   ← Back to the agenda
                 </Link>
               ) : (
-                <Link href="/agenda/privacy" className="link-quiet font-mono text-xs">
+                <Link href="/agenda/privacy" className="tap link-quiet font-mono text-xs">
                   Privacy
                 </Link>
               )}
-              <Link href="/" className="link-quiet font-mono text-xs">
+              <Link href="/" className="tap link-quiet font-mono text-xs">
                 ← Back to the index
               </Link>
             </div>

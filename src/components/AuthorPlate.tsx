@@ -40,7 +40,7 @@ export function AuthorPlate() {
         <button
           type="button"
           onClick={() => setShowPhoto((p) => !p)}
-          className="no-print accent-underline whitespace-nowrap text-accent-text"
+          className="tap no-print accent-underline whitespace-nowrap text-accent-text"
         >
           {showPhoto ? "view engraving" : "view photograph"}
         </button>

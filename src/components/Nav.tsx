@@ -56,7 +56,7 @@ export function Nav() {
       }`}
     >
       <nav className="mx-auto flex h-16 w-full max-w-[1520px] items-center justify-between px-5 sm:px-10">
-        <a href="#top" className="group flex items-center gap-2.5" aria-label={site.name}>
+        <a href="#top" className="tap group flex items-center gap-2.5" aria-label={site.name}>
           <span className="size-2 rounded-[2px] bg-accent transition-transform group-hover:scale-125" />
           <span className="text-sm font-medium tracking-tight text-text">
             {site.name}
@@ -115,7 +115,7 @@ export function Nav() {
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            className="flex items-center border border-border p-2 text-text-muted transition-colors hover:border-border-strong hover:text-text md:hidden"
+            className="tap flex items-center border border-border p-2 text-text-muted transition-colors hover:border-border-strong hover:text-text md:hidden"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden>
               {menuOpen ? (
