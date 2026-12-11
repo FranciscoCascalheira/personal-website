@@ -1252,4 +1252,15 @@ console.log(
     ? `\n  ${failed.length} claim${failed.length === 1 ? "" : "s"} the site cannot support.\n`
     : `\n  ${results.length - skipped} checks, all supported · ${skipped + stated.length} out of reach (${skipped} skipped block${skipped === 1 ? "" : "s"}, ${stated.length} stated claim${stated.length === 1 ? "" : "s"}).\n`,
 );
+// --ledger: publish the run as data, so the page can show each check and its date.
+// Written only on a full green run; a partial or red ledger would be a false one.
+if (process.argv.includes("--ledger") && !failed.length && !skipped) {
+  const { writeFileSync } = await import("node:fs");
+  const ledger = {
+    checkedAt: new Date().toISOString().slice(0, 10),
+    checks: results.map(({ name, detail }) => ({ name, detail })),
+  };
+  writeFileSync("src/data/claims-ledger.json", JSON.stringify(ledger, null, 2) + "\n");
+  console.log(`  ledger written: src/data/claims-ledger.json (${results.length} checks)\n`);
+}
 process.exit(failed.length ? 1 : 0);

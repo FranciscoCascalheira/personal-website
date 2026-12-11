@@ -1,0 +1,257 @@
+{
+  "checkedAt": "2026-12-11",
+  "checks": [
+    {
+      "name": "sole author on master",
+      "detail": "FranciscoCascalheira, all 294"
+    },
+    {
+      "name": "commit count · abstract metric",
+      "detail": "294"
+    },
+    {
+      "name": "commit count · data.ts metric",
+      "detail": "294"
+    },
+    {
+      "name": "commit count · hero docket",
+      "detail": "294"
+    },
+    {
+      "name": "commit count · fig. 0 cartouche",
+      "detail": "294"
+    },
+    {
+      "name": "note · unmerged work exists",
+      "detail": "14 commits live on branches that never merged; the site counts 294 (master) on purpose"
+    },
+    {
+      "name": "fig. 0 programme name",
+      "detail": "\"opPORTOnities\" — 45 hits in the source"
+    },
+    {
+      "name": "model count · abstract",
+      "detail": "12"
+    },
+    {
+      "name": "model count · fig. 0 cartouche",
+      "detail": "12"
+    },
+    {
+      "name": "fig. 3 docket · matches git",
+      "detail": "a380592 · 1 April 2026 · 34 files · +628 −193"
+    },
+    {
+      "name": "decisions · every cited commit exists on master",
+      "detail": "4 cited, 4 found"
+    },
+    {
+      "name": "audit commit a380592 is history, not an advisory",
+      "detail": "ancestor of master, 74 commits after it"
+    },
+    {
+      "name": "positions · footnote names the count and a date",
+      "detail": "\"99\" · footnote: \"count(*) from vacancies — one row per slot · 16 Jul 2026\""
+    },
+    {
+      "name": "placements · PLACEMENTS.placed agrees with the allocation minutes",
+      "detail": "60 places filled"
+    },
+    {
+      "name": "positions · every claim site agrees",
+      "detail": "3 sites, all say 99"
+    },
+    {
+      "name": "positions · checked against production",
+      "detail": "99 vacancy rows — matches"
+    },
+    {
+      "name": "positions · slot_number is still an ordinal, not a count",
+      "detail": "60/60 companies label their slots 1..n — one row per position, so count(*) is the figure"
+    },
+    {
+      "name": "public record · every cited source is still the document cited",
+      "detail": "4 cited, 4 answering with what they are supposed to say"
+    },
+    {
+      "name": "nav · flagship links to its case study",
+      "detail": "flagship → /work/opportonities"
+    },
+    {
+      "name": "nav · every case-study route exists",
+      "detail": "5 case-study routes, all present"
+    },
+    {
+      "name": "availability · re-stated within 90 days",
+      "detail": "\"available for work\" stated 2026-12-11, 0 days ago"
+    },
+    {
+      "name": "unispot commits · case study",
+      "detail": "523 of 596"
+    },
+    {
+      "name": "unispot commits · ledger",
+      "detail": "523 of 596"
+    },
+    {
+      "name": "unispot · collaborative, not solo",
+      "detail": "3 authors · mine 523, the two colleagues 73"
+    },
+    {
+      "name": "unispot · model count",
+      "detail": "18 — caption matches schema.prisma"
+    },
+    {
+      "name": "unispot · bars run",
+      "detail": "18 — matches"
+    },
+    {
+      "name": "unispot · staff rostered",
+      "detail": "209 — matches"
+    },
+    {
+      "name": "unispot · shifts",
+      "detail": "614 — matches"
+    },
+    {
+      "name": "unispot · clock events",
+      "detail": "944 — matches"
+    },
+    {
+      "name": "unispot · database bars are the map's green set",
+      "detail": "18 bars; numbered set 1,2,3,5,6,7,8,9,10,12,14,18 — exactly the green nodes on the festival map (fig. 0)"
+    },
+    {
+      "name": "unispot public record · every cited source is still the document cited",
+      "detail": "2 cited, 2 answering with what they are supposed to say"
+    },
+    {
+      "name": "engineher · commit split",
+      "detail": "5 people, 109 of 320 mine, top share 34.1% — matches git shortlog"
+    },
+    {
+      "name": "engineher releases · abstract metric",
+      "detail": "4"
+    },
+    {
+      "name": "engineher releases · data.ts metric",
+      "detail": "4"
+    },
+    {
+      "name": "engineher tests · abstract metric",
+      "detail": "127"
+    },
+    {
+      "name": "engineher tests · data.ts metric",
+      "detail": "127"
+    },
+    {
+      "name": "engineher · CI workflow present",
+      "detail": ".github/workflows/ci.yml"
+    },
+    {
+      "name": "engineher · fig. 3 cadence matches git",
+      "detail": "5 lanes × 3 months reconcile to git; grand total 320"
+    },
+    {
+      "name": "engineher · assessment matches the rubric",
+      "detail": "0.538 of 0.600 — team 4.3, sheet \"4.3\" only"
+    },
+    {
+      "name": "engineher · fig. 4 activity scores match the rubric",
+      "detail": "9 activities, all matching sheet 4.3 (19.2/20 construction … 12.2/20 change mgmt)"
+    },
+    {
+      "name": "engineher · fig. 4 climb is the real sequence",
+      "detail": "5,8,17,19 — the sheet's own scores for managing issues/branches/PRs"
+    },
+    {
+      "name": "engineher · pull requests (§4.2)",
+      "detail": "all 5 opened PRs; 12 of 35 merged by a teammate — matches §4.2"
+    },
+    {
+      "name": "keyblitz · lines of C",
+      "detail": "4830 lines → 4.8k"
+    },
+    {
+      "name": "keyblitz · four interrupt lines",
+      "detail": "4 devices subscribe to interrupts in main.c (timer, keyboard, mouse, RTC)"
+    },
+    {
+      "name": "keyblitz · the RTC driver is mine",
+      "detail": "92/146 lines of devices/rtc.c are Francisco's (63%)"
+    },
+    {
+      "name": "keyblitz · the interface layer is mine",
+      "detail": "35/35 lines of game/ui.c are Francisco's (100%)"
+    },
+    {
+      "name": "keyblitz · fig. 2 · the RTC decodes BCD",
+      "detail": "devices/rtc.c converts BCD → binary, as fig. 2 shows"
+    },
+    {
+      "name": "planner commits · case study",
+      "detail": "172 of 215 commits"
+    },
+    {
+      "name": "planner commits · ledger",
+      "detail": "172 of 215 commits"
+    },
+    {
+      "name": "planner · two colleagues",
+      "detail": "2 other authors up to the code stop"
+    },
+    {
+      "name": "planner · figures match the repository's documentation",
+      "detail": "12 quoted, 12 found"
+    },
+    {
+      "name": "planner · every cited commit exists and is mine",
+      "detail": "5 cited, 5 found"
+    },
+    {
+      "name": "planner · tests",
+      "detail": "363 backend test functions, 33 front-end test files (page says 363 and 33 on 8 Dec 2026)"
+    },
+    {
+      "name": "planner · proposal length",
+      "detail": "technical proposal 51 pages, requirements matrix 13 (page says 51 and 13)"
+    },
+    {
+      "name": "student app · commits, sole author",
+      "detail": "517, one author"
+    },
+    {
+      "name": "student app · test files",
+      "detail": "52"
+    },
+    {
+      "name": "atlas · stations found",
+      "detail": "6 of 6 in stations.ts (the hero, four places, the phone band)"
+    },
+    {
+      "name": "atlas · porto on its relief",
+      "detail": "41.157, -8.618 in porto [41.115–41.195 N, -8.7–-8.54 E]"
+    },
+    {
+      "name": "atlas · porto on its relief",
+      "detail": "41.1502, -8.6107 in porto [41.115–41.195 N, -8.7–-8.54 E]"
+    },
+    {
+      "name": "atlas · alges on its relief",
+      "detail": "38.6958, -9.2276 in alges [38.688–38.716 N, -9.262–-9.206 E]"
+    },
+    {
+      "name": "atlas · luxembourg on its relief",
+      "detail": "49.81, 6.13 in luxembourg [49.43–50.2 N, 5.7–6.55 E]"
+    },
+    {
+      "name": "atlas · feup on its relief",
+      "detail": "41.1779, -8.5963 in porto [41.115–41.195 N, -8.7–-8.54 E]"
+    },
+    {
+      "name": "atlas · porto on its relief",
+      "detail": "41.1418, -8.6115 in porto [41.115–41.195 N, -8.7–-8.54 E]"
+    }
+  ]
+}
