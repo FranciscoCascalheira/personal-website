@@ -184,14 +184,14 @@ export function draw(
     // Not in the C (it read the RTC for the date but never drew it): the best score and the date.
     const b = `BEST SCORE ${extra.best}`;
     T(400 - (textW(b, 3) >> 1), 400, b, 3, 0xffd700);
-    if (extra.when) T(400 - (textW(extra.when, 3) >> 1), 440, extra.when, 3, 0x888888);
+    if (extra.when) { const w2 = `PLAYED ${extra.when}`; T(400 - (textW(w2, 3) >> 1), 440, w2, 3, 0x888888); }
     T(238, 520, "PRESS ESC TO GO BACK", 3, 0x888888);
   }
 
   if (paused) {
     cx.fillStyle = "rgba(0,0,0,.6)"; cx.fillRect(0, 0, SCREEN_W, SCREEN_H);
-    const m = "CLICK TO RESUME";
-    T(400 - (textW(m, 4) >> 1), 280, m, 4, 0xe0a030);
+    const m = "CLICK OR TAB TO RESUME";
+    T(400 - (textW(m, 3) >> 1), 285, m, 3, 0xe0a030);
   }
   if (pointer) cx.drawImage(s.cursor, pointer.x, pointer.y);
 }

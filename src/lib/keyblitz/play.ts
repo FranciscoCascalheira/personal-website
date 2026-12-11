@@ -3,7 +3,7 @@
 import {
   createGame, tick, press, release, input, pointer, mulberry32, SCREEN_H, SCREEN_W, type Game, type Input,
 } from "./engine";
-import { draw, loadSprites, type Extra } from "./render";
+import { draw, type Extra, type Sprites } from "./render";
 
 const KEY = "keyblitz:v1";
 export interface Stored { last: { score: number; wpm: number; accuracy: number; when: string } | null; best: number }
@@ -16,7 +16,7 @@ export const stamp = (d: Date) =>
 export function readStored(): Stored {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (s && typeof s.best === "number") return s;
+    if (s && Number.isFinite(s.best) && (s.last === null || (Number.isFinite(s.last?.wpm) && Number.isFinite(s.last?.accuracy) && Number.isFinite(s.last?.score) && typeof s.last?.when === "string"))) return s;
   } catch { /* private mode or corrupt value: start empty */ }
   return { last: null, best: 0 };
 }
@@ -25,12 +25,11 @@ const writeStored = (s: Stored) => { try { localStorage.setItem(KEY, JSON.string
 export interface Handle { destroy(): void; resume(): void }
 export interface Hooks {
   /** a short sentence for the live region, and for the visible summary when a game ends */
-  announce(msg: string, kind: "state" | "summary"): void;
+  announce(msg: string, kind: "state" | "summary" | "focus"): void;
   /** the menu's EXIT (or Esc in the menu) */
   exit(): void;
 }
 
-const LETTER = /^Key([A-Z])$/;
 const SPECIAL: Record<string, Input> = {
   ArrowUp: "up", ArrowDown: "down", Enter: "enter", NumpadEnter: "enter", Escape: "escape", Space: "space",
 };
@@ -41,8 +40,7 @@ const PHASE_SAYS = {
   gameover: "Game over.",
 } as const;
 
-export async function mountGame(canvas: HTMLCanvasElement, base: string, hooks: Hooks): Promise<Handle> {
-  const sprites = await loadSprites(base);
+export async function mountGame(canvas: HTMLCanvasElement, sprites: Sprites, hooks: Hooks): Promise<Handle> {
   const cx = canvas.getContext("2d")!;
   canvas.width = SCREEN_W; canvas.height = SCREEN_H;
   cx.imageSmoothingEnabled = false;
@@ -57,6 +55,7 @@ export async function mountGame(canvas: HTMLCanvasElement, base: string, hooks: 
 
   let paused = !document.hasFocus() || document.activeElement !== canvas;
   let ptr: { x: number; y: number } | null = null;
+  const down = new Map<string, string>();
   let lastPhase = g.phase;
   let raf = 0, prev = 0, acc = 0, dead = false;
   const STEP = 1000 / 60;
@@ -90,19 +89,25 @@ export async function mountGame(canvas: HTMLCanvasElement, base: string, hooks: 
 
   const toGame = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
-    return { x: Math.floor(((e.clientX - r.left) * SCREEN_W) / r.width), y: Math.floor(((e.clientY - r.top) * SCREEN_H) / r.height) };
+    return {
+      x: Math.min(SCREEN_W - 1, Math.floor(((e.clientX - r.left) * SCREEN_W) / r.width)),
+      y: Math.min(SCREEN_H - 1, Math.floor(((e.clientY - r.top) * SCREEN_H) / r.height)),
+    };
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const L = LETTER.exec(e.code), sp = SPECIAL[e.code];
-    if (!L && !sp) return; // Tab and the rest keep working: the game never traps focus
+    // The letter the visitor typed, not the key's position: AZERTY, QWERTZ and Dvorak can play.
+    const ch = /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : null;
+    const sp = SPECIAL[e.code];
+    if (!ch && !sp) return; // Tab and the rest keep working: the game never traps focus
     e.preventDefault();
     if (paused) return;
-    if (L) press(g, L[1]); else input(g, sp);
+    if (ch) { down.set(e.code, ch); press(g, ch); } // held keys repeat, as the keyboard controller did
+    else { if (e.repeat) return; input(g, sp); }
     settle();
   };
-  const onKeyUp = (e: KeyboardEvent) => { const L = LETTER.exec(e.code); if (L) release(g, L[1]); };
+  const onKeyUp = (e: KeyboardEvent) => { const ch = down.get(e.code); down.delete(e.code); if (ch) release(g, ch); };
   const onMove = (e: PointerEvent) => { ptr = toGame(e); if (!paused) { pointer(g, ptr.x, ptr.y, false); } };
   const onDown = (e: PointerEvent) => {
     ptr = toGame(e);
@@ -122,6 +127,8 @@ export async function mountGame(canvas: HTMLCanvasElement, base: string, hooks: 
   canvas.addEventListener("focus", onFocus);
   canvas.addEventListener("blur", onBlur);
   window.addEventListener("blur", onBlur);
+  const io = new IntersectionObserver(([en]) => { if (!en.isIntersecting) paused = true; });
+  io.observe(canvas); // scrolled out of view: pause, so lives do not drain unseen
   prev = performance.now();
   raf = requestAnimationFrame(frame);
   canvas.focus();
@@ -132,6 +139,7 @@ export async function mountGame(canvas: HTMLCanvasElement, base: string, hooks: 
     resume: () => canvas.focus(),
     destroy() {
       dead = true;
+      io.disconnect();
       cancelAnimationFrame(raf);
       canvas.removeEventListener("keydown", onKeyDown);
       canvas.removeEventListener("keyup", onKeyUp);

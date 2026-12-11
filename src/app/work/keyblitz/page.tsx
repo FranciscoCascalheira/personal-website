@@ -220,11 +220,11 @@ export default function KeyBlitzCaseStudyPage() {
           </Reveal>
         </DocSection>
 
-        {/* fig. 5 — the game, playable: the interface layer above is what you are about to see move */}
+        {/* fig. 3 — the game, playable: the interface layer above is what you are about to see move */}
         <section className="border-b border-border">
           <Container>
             <Reveal className="py-12 sm:py-16">
-              <p className="mono-label mb-6">fig. 5 · play it</p>
+              <p className="mono-label mb-6">fig. 3 · play it</p>
               <KeyBlitzPlay />
             </Reveal>
           </Container>

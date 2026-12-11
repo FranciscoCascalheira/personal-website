@@ -151,7 +151,7 @@ function ExhibitIndex({ items }: { items: Project[] }) {
                 ) : null}
                 {/* the playable figure, one click from the ledger row */}
                 {p.slug === "keyblitz" ? (
-                  <Link href="/work/keyblitz#fig-play" className={rowLink}>
+                  <Link href="/work/keyblitz#fig-play" className={`${rowLink} pointer-coarse:hidden`}>
                     Play it&nbsp;→
                   </Link>
                 ) : null}

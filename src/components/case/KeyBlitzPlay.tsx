@@ -14,36 +14,12 @@ const BASE = "/keyblitz";
  *  Without a physical keyboard (a phone) it stays the capture, with a note. */
 export function KeyBlitzPlay() {
   const [phase, setPhase] = useState<Phase>("poster");
-  const [touch, setTouch] = useState(false);
   const [live, setLive] = useState("");
   const [summary, setSummary] = useState("");
-  const [scale, setScale] = useState(1);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const handle = useRef<Handle | null>(null);
   const start = useRef<HTMLButtonElement | null>(null);
-  const box = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(pointer: coarse)");
-    const set = () => setTouch(mq.matches);
-    set();
-    mq.addEventListener("change", set);
-    return () => mq.removeEventListener("change", set);
-  }, []);
-
-  // whole-number scale from 800 px up (crisp pixels), fitted below that
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const fit = () => {
-      const w = el.clientWidth;
-      setScale(w >= 800 ? Math.floor(w / 800) : w / 800);
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  const alive = useRef(false);
 
   const leave = useCallback(() => {
     handle.current?.destroy();
@@ -53,36 +29,48 @@ export function KeyBlitzPlay() {
     requestAnimationFrame(() => start.current?.focus());
   }, []);
 
-  useEffect(() => () => handle.current?.destroy(), []);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      handle.current?.destroy();
+      handle.current = null;
+    };
+  }, []);
 
   const play = async () => {
     setPhase("loading");
     setSummary("");
     try {
-      const { mountGame } = await import("@/lib/keyblitz/play");
-      // the canvas is rendered only once phase is "running"; wait one frame for it
-      setPhase("running");
+      const [{ mountGame }, { loadSprites }] = await Promise.all([import("@/lib/keyblitz/play"), import("@/lib/keyblitz/render")]);
+      const sprites = await loadSprites(BASE);
+      if (!alive.current) return;
+      setPhase("running"); // the canvas renders now; wait one frame for it
       await new Promise((r) => requestAnimationFrame(r));
-      handle.current = await mountGame(canvas.current!, BASE, {
+      if (!alive.current || !canvas.current) return;
+      const h = await mountGame(canvas.current, sprites, {
         exit: leave,
         announce: (msg, kind) => {
           setLive(msg);
           if (kind === "summary") setSummary(msg);
-          else setSummary("");
+          else if (kind === "state") setSummary("");
         },
       });
+      if (alive.current) handle.current = h;
+      else h.destroy();
     } catch {
       setPhase("error");
+      setLive("The game did not load.");
+      requestAnimationFrame(() => start.current?.focus());
     }
   };
 
   const running = phase === "running";
   return (
-    <figure id="fig-play" aria-labelledby="fig5-caption" className="scroll-mt-24 border-y border-border-strong">
-      <div ref={box} className="py-6 sm:py-8">
+    <figure id="fig-play" aria-labelledby="fig3-caption" className="scroll-mt-24 border-y border-border-strong">
+      <div className="py-6 sm:py-8">
         <div
-          className="relative mx-auto bg-black"
-          style={{ width: 800 * scale, maxWidth: "100%", aspectRatio: "4 / 3" }}
+          className="relative mx-auto aspect-[4/3] w-full max-w-[800px] bg-black"
         >
           {running ? (
             <canvas
@@ -102,18 +90,18 @@ export function KeyBlitzPlay() {
                 height={600}
                 loading="lazy"
                 decoding="async"
-                alt="The KeyBlitz menu: the logo, and PLAY, SCORES and EXIT in boxes, over a field of stars."
+                alt="The KeyBlitz menu: the logo (it carries the game’s working name, SpeedType), and PLAY, SCORES and EXIT in boxes, over a field of stars."
                 className="block h-full w-full"
                 style={{ imageRendering: "pixelated" }}
               />
               <div className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/70 via-transparent to-transparent pb-5 sm:pb-8">
-                {touch ? null : (
+                {(
                   <button
                     ref={start}
                     type="button"
                     onClick={play}
                     disabled={phase === "loading"}
-                    className="tap inline-flex min-h-11 items-center gap-2 bg-field px-6 py-3 text-sm font-medium text-field-ink disabled:opacity-70"
+                    className="tap inline-flex min-h-11 pointer-coarse:hidden items-center gap-2 bg-field px-6 py-3 text-sm font-medium text-field-ink disabled:opacity-70"
                   >
                     {phase === "loading" ? "Loading…" : phase === "error" ? "Try again" : "Play it"}
                     <span aria-hidden>→</span>
@@ -123,8 +111,8 @@ export function KeyBlitzPlay() {
             </>
           )}
         </div>
-        {touch && !running ? (
-          <p className="mt-4 text-sm leading-relaxed text-text-muted">
+        {!running ? (
+          <p className="mt-4 hidden text-sm leading-relaxed text-text-muted pointer-coarse:block">
             KeyBlitz is typed on a keyboard, so it does not start on a phone. This is the menu, captured from the original.
           </p>
         ) : null}
@@ -139,16 +127,22 @@ export function KeyBlitzPlay() {
             {summary}
           </p>
         ) : null}
+        {running ? (
+          <p className="mt-4 text-sm leading-relaxed text-text-muted">
+            One asteroid a second, about 60 words a minute to hold the line. Type the lowest word first; Space restarts after a game.
+          </p>
+        ) : null}
         <noscript>
           <p className="mt-4 text-sm text-text-muted">The game needs JavaScript; this is a capture of its menu.</p>
         </noscript>
       </div>
-      <figcaption id="fig5-caption" className="border-t border-border py-3">
+      <figcaption id="fig3-caption" className="border-t border-border py-3">
         <span className="mono-label">
-          fig. 5 — KeyBlitz, playable · a port of the original C game to the browser: the rules and sprites are read from
-          the project’s repository, and the game belongs to the four of us (my part is the RTC driver and the
-          interface layer) · scores stay in your browser, and the date comes from its clock, where the original read the
-          RTC through my driver · Escape in the game’s menu leaves
+          fig. 3 — KeyBlitz, playable · a port of the original C game to the browser: the rules and sprites are read from
+          the project’s repository, and the game belongs to the four of us (my part is the RTC driver and the interface
+          layer) · the logo carries the game’s working name, SpeedType · the best score and the date of your last game are
+          additions of the port and stay in your browser; the original’s scores screen shows only the last game’s WPM and
+          accuracy · Escape in the game’s menu leaves
         </span>
       </figcaption>
     </figure>
