@@ -281,6 +281,8 @@ record(
 const POSITIONS = [
   ["src/lib/case-study.ts", /value:\s*"(\d+)",\s*\n?\s*label:\s*"internship positions",[\s\S]{0,1400}?footnote:\s*"([^"]+)"/, "abstract metric"],
   ["src/lib/data.ts", /\{\s*value:\s*"(\d+)",\s*label:\s*"internship positions"\s*\}/, "data.ts metric"],
+  // the atlas and the hero read their figures from here: same count, same production check
+  ["src/lib/atlas/stations.ts", /PLACEMENTS\s*=\s*\{\s*positions:\s*(\d+)/, "PLACEMENTS.positions"],
 ];
 
 const claimed = [];
@@ -308,6 +310,16 @@ record(
     ? `"${withNote.value}" · footnote: "${withNote.footnote}"`
     : "the positions footnote is missing, or it names sum(slot_number) again — slot_number is the slot's label, not a count",
 );
+
+// PLACEMENTS.placed (the hero's "60 placed") is checked against the council's
+// final-allocation minutes, as transcribed in the `attests` line in case-study.ts.
+{
+  const placed = claim("src/lib/atlas/stations.ts", /PLACEMENTS\s*=\s*\{[^}]*placed:\s*(\d+)/, "placements · PLACEMENTS.placed");
+  const filled = claim("src/lib/case-study.ts", /id:\s*"allocation"[\s\S]{0,600}?attests:\s*"[^"]*?(\d+) places filled/, "placements · the allocation minutes' count");
+  if (placed !== null && filled !== null)
+    record("placements · PLACEMENTS.placed agrees with the allocation minutes", placed === filled,
+      placed === filled ? `${placed} places filled` : `PLACEMENTS.placed ${placed}, minutes transcription ${filled}`);
+}
 
 // Every site that claims it must agree with every other.
 if (claimed.length > 1) {

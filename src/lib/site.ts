@@ -28,9 +28,12 @@ export const site = {
    *  Set `open: false` and the line stops printing. */
   availability: {
     open: true,
-    asOf: "2026-12-08",
+    asOf: "2026-12-11",
     /** Monday after the last FEUP exam of 2026/27 (13 July). */
     from: "19 July 2027",
+    /** What I am looking for. Dated by asOf, like the rest of this block: it rots the same way. */
+    seeking: "a product-engineering role on a product or AI team, ideally working on agent identity and security, anywhere in Europe",
+    seekingShort: "product engineering, anywhere in Europe",
   },
 } as const;
 
