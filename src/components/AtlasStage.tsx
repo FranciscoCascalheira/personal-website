@@ -1,7 +1,7 @@
 "use client";
 
 import { LOCATOR, locatorXY } from "@/lib/atlas/locator";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { Readout } from "@/lib/atlas/scene";
 import { useAtlas } from "@/components/AtlasHost";
@@ -41,7 +41,10 @@ export function AtlasStage({
 
   const claim = useAtlas()?.claim;
 
-  useEffect(() => {
+  // a layout effect, like the case cover's: the claim is released before a client
+  // navigation's view transition takes its new picture, so no atlas crosses into
+  // a page that has none
+  useLayoutEffect(() => {
     const q = new URLSearchParams(window.location.search);
     if (q.get("atlas") === "off") {
       const b = wrap.current?.querySelector<HTMLElement>("[data-atlas-band]");

@@ -222,6 +222,8 @@ export function AtlasHost({ children }: { children: ReactNode }) {
     (slot: HTMLElement, o: ClaimOpts) => {
       const c: Claim = { slot, pinned: isPinned(slot), ...o };
       current.current = c;
+      // named only while a claim is live: a page without an atlas gets no atlas group
+      if (frame.current) frame.current.style.viewTransitionName = "atlas";
       clearTimeout(timers.current.hide);
       clearTimeout(timers.current.dispose);
       attach(c);
@@ -238,7 +240,10 @@ export function AtlasHost({ children }: { children: ReactNode }) {
         // the slot is leaving with its page: the frame hides at once, so no stale
         // canvas stands over the next page; a claim within a second finds the
         // atlas still drawing, otherwise it stops, but stays for a quick return
-        if (frame.current) frame.current.style.visibility = "hidden";
+        if (frame.current) {
+          frame.current.style.visibility = "hidden";
+          frame.current.style.viewTransitionName = "";
+        }
         timers.current.hide = window.setTimeout(() => show(false), HIDE_MS);
         timers.current.dispose = window.setTimeout(() => {
           atlas.current?.dispose();
@@ -257,6 +262,7 @@ export function AtlasHost({ children }: { children: ReactNode }) {
     // a claim made in a layout effect on the first render comes before the
     // frame's ref exists (and Strict Mode's re-run resets the state): take it up now
     if (current.current && state.current === "idle") attach(current.current);
+    if (current.current && frame.current) frame.current.style.viewTransitionName = "atlas";
     const fine = window.matchMedia("(pointer: fine)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onPointer = (e: PointerEvent) => {
@@ -306,9 +312,9 @@ export function AtlasHost({ children }: { children: ReactNode }) {
         ref={frame}
         aria-hidden
         className="zone-night no-print pointer-events-none fixed left-0 top-0 z-[1]"
-        // named, the frame glides from the home's stage into a case's cover on a
-        // client navigation's view transition instead of jumping
-        style={{ visibility: "hidden", opacity: 0, background: "transparent", viewTransitionName: "atlas" }}
+        // named "atlas" while a claim holds it (claim and release set it), the frame
+        // glides from the home's stage into a case's cover on a view transition
+        style={{ visibility: "hidden", opacity: 0, background: "transparent" }}
       />
     </AtlasCtx.Provider>
   );
