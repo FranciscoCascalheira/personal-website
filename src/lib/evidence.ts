@@ -3,7 +3,7 @@
 // the check belongs to, and the public source when there is one. Keyed by the
 // ledger name; evidence.test.ts keeps the two in step and keeps private paths,
 // addresses and repository names out of the strings.
-import { abstractChecks, cardChecks, checks } from "./claims";
+import { abstractChecks, cardChecks, checks } from "./claims.ts";
 
 export type EvidenceGroup =
   | "opportonities" | "unispot" | "engineher" | "keyblitz" | "network-planner" | "site" | "other";
@@ -13,6 +13,13 @@ type Entry = { group: EvidenceGroup; method: string; source?: string /* a public
 const GIT = "git shortlog -sn master";
 
 export const evidence: Record<string, Entry> = {
+  "planner · strip figures match the documentation": { group: "network-planner", method: "the two percentages on the case page’s strip, against the repository README" },
+  "ledger card · bars run": { group: "unispot", method: "the home page card against the case study’s figure, itself checked against production" },
+  "ledger card · staff rostered": { group: "unispot", method: "the home page card against the case study’s figure, itself checked against production" },
+  "ledger card · clock events": { group: "unispot", method: "the home page card against the case study’s figure, itself checked against production" },
+  "ledger card · lines of C": { group: "keyblitz", method: "the home page card against the case study’s figure, itself counted with wc -l" },
+  "ledger card · cost-model error": { group: "network-planner", method: "the home page card against the case study’s figure, itself checked against the README" },
+  "ledger card · page proposal": { group: "network-planner", method: "the home page card against the case study’s figure, itself checked with pdfinfo" },
   "sole author on master": { group: "opportonities", method: GIT },
   "commit count · abstract metric": { group: "opportonities", method: `${GIT}, against the figure in the case study` },
   "commit count · data.ts metric": { group: "opportonities", method: `${GIT}, against the figure on the project card` },
@@ -86,6 +93,13 @@ export const evidence: Record<string, Entry> = {
 
 /** What each check shows, in a sentence a reader can take in; only what the ledger detail and the method prove. */
 export const says: Record<string, string> = {
+  "planner · strip figures match the documentation": "9.9% error and 85.9% of routes within 10% — the case page states them as the repository’s README does.",
+  "ledger card · bars run": "18 bars — the home page card says what the case study says.",
+  "ledger card · staff rostered": "209 staff — the home page card says what the case study says.",
+  "ledger card · clock events": "944 clock events — the home page card says what the case study says.",
+  "ledger card · lines of C": "4.8k lines of C — the home page card says what the case study says.",
+  "ledger card · cost-model error": "9.9% cost-model error — the home page card says what the case study says.",
+  "ledger card · page proposal": "51-page proposal — the home page card says what the case study says.",
   "sole author on master": "One author wrote all of master — git lists 294 commits, all under one name.",
   "commit count · abstract metric": "294 commits — the case study’s figure matches the git history.",
   "commit count · data.ts metric": "294 commits — the project card’s figure matches the git history.",
