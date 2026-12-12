@@ -10,6 +10,7 @@ import { SchemaExplorer } from "@/components/case/SchemaExplorer";
 import { Lifecycle } from "@/components/case/Lifecycle";
 import { ConsoleBatch } from "@/components/case/ConsoleBatch";
 import { NosAlivePlate } from "@/components/case/NosAlivePlate";
+import { NightCutoff } from "@/components/case/NightCutoff";
 import {
   caseMeta,
   abstract,
@@ -317,6 +318,16 @@ export default function UniSpotCaseStudyPage() {
               </Reveal>
             ))}
           </div>
+          {/* fig. 3 — the cutoff made draggable, on the real punches */}
+          <Reveal className="mt-16">
+            <p className="measure text-lg leading-relaxed text-text-muted">
+              The second of those is easy to say and easier to see. Below are the
+              floor’s real punches; the lever is the hour at which a night rolls over.
+            </p>
+          </Reveal>
+          <Reveal delay={100} className="mt-10">
+            <NightCutoff />
+          </Reveal>
         </DocSection>
 
         {/* 05 — what broke: the honest ledger, ending in fig. 4 */}
