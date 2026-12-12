@@ -321,8 +321,8 @@ export default function UniSpotCaseStudyPage() {
           {/* fig. 3 — the cutoff made draggable, on the real punches */}
           <Reveal className="mt-16">
             <p className="measure text-lg leading-relaxed text-text-muted">
-              The second of those is easy to say and easier to see. Below are the
-              floor’s real punches; the lever is the hour at which a night rolls over.
+              Decision 4.2 is easy to say and easier to see. Below are the floor’s
+              real punches; the lever is the hour at which a night rolls over.
             </p>
           </Reveal>
           <Reveal delay={100} className="mt-10">

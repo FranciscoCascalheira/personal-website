@@ -33,6 +33,16 @@ export function NightCutoff() {
   const order = Object.keys(days).sort();
 
   // a "day" made only of small hours is the tell: it is the night before, split off
+  const moved = (c: number) =>
+    HOURS.reduce((a, x) => a + (operationalDay(x.h, c) === operationalDay(x.h, 7) ? 0 : x.n), 0);
+  const movedNow = moved(cutoff);
+  // each operational day's span, in hourly slots, for the labels under the picture
+  const spans = order.map((d, i) => {
+    const start = Math.max(0, slot(`${d}T${String(cutoff).padStart(2, "0")}`));
+    const end = i + 1 < order.length ? slot(`${order[i + 1]}T${String(cutoff).padStart(2, "0")}`) : SLOTS;
+    return { d, start, end: Math.min(SLOTS, end) };
+  });
+
   const orphan = order
     .map((d) => {
       const own = HOURS.filter((x) => operationalDay(x.h, cutoff) === d).map((x) => +x.h.slice(11, 13));
@@ -66,14 +76,15 @@ export function NightCutoff() {
 
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className="mt-6 w-full"
+          preserveAspectRatio="none"
+          className="mt-6 h-40 w-full sm:h-auto"
           role="img"
-          aria-label={`944 clock punches by hour, 8 to 12 July 2026, grouped into ${order.length} days when the night rolls over at ${hh(cutoff)}.`}
+          aria-label={`${data.total} clock punches by hour, 8 to 12 July 2026, grouped into ${order.length} days when the night rolls over at ${hh(cutoff)}.`}
         >
           <line x1={0} y1={H - 0.5} x2={W} y2={H - 0.5} className="stroke-text-muted" strokeWidth={1} />
           {/* calendar midnights, dotted */}
           {[1, 25, 49, 73].map((s) => (
-            <line key={s} x1={s * COL} y1={0} x2={s * COL} y2={H} className="stroke-border-strong" strokeWidth={1} strokeDasharray="2 4" />
+            <line key={s} x1={s * COL} y1={0} x2={s * COL} y2={H} className="stroke-border-strong" strokeWidth={1} strokeDasharray="2 4" vectorEffect="non-scaling-stroke" />
           ))}
           {HOURS.map((x) => {
             const s = slot(x.h);
@@ -89,24 +100,34 @@ export function NightCutoff() {
               />
             );
           })}
-          {/* the cutoff itself, solid, once per day it opens */}
-          {[9, 10, 11, 12].map((d) => (
-            <line
-              key={d}
-              x1={(slot(`2026-07-${String(d).padStart(2, "0")}T${String(cutoff).padStart(2, "0")}`)) * COL}
-              y1={0}
-              x2={(slot(`2026-07-${String(d).padStart(2, "0")}T${String(cutoff).padStart(2, "0")}`)) * COL}
-              y2={H}
-              className="stroke-text transition-all duration-500 motion-reduce:transition-none"
-              strokeWidth={2}
-            />
-          ))}
+          {/* the cutoff itself, solid, once per day it opens; the group slides */}
+          <g
+            style={{ transform: `translateX(${cutoff * COL}px)` }}
+            className="transition-transform duration-500 motion-reduce:transition-none"
+          >
+            {[1, 25, 49, 73].map((s) => (
+              <line key={s} x1={s * COL} y1={0} x2={s * COL} y2={H} className="stroke-text" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+            ))}
+          </g>
         </svg>
+        <div aria-hidden className="relative mt-1 h-5 font-mono text-[0.65rem] text-text-muted">
+          {spans
+            .filter((x) => x.end - x.start >= 8)
+            .map((x) => (
+              <span
+                key={x.d}
+                className="absolute -translate-x-1/2 whitespace-nowrap transition-[left] duration-500 motion-reduce:transition-none"
+                style={{ left: `${((x.start + x.end) / 2 / SLOTS) * 100}%` }}
+              >
+                {dayLabel(x.d).replace(/^\w+ /, "").replace(" Jul", "")} · {days[x.d]}
+              </span>
+            ))}
+        </div>
         <p className="mono-label mt-2 normal-case">
           one column per hour, 8 Jul 23:00 → 12 Jul 06:59 · dotted: calendar midnight · solid: the cutoff
         </p>
 
-        <div aria-live="polite" className="mt-6">
+        <div className="mt-6">
           <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
             {order.map((d) => (
               <li key={d} className="flex items-baseline gap-3 border-t border-border pt-2 font-mono text-sm">
@@ -119,11 +140,16 @@ export function NightCutoff() {
               </li>
             ))}
           </ul>
-          <p className="measure mt-4 text-sm leading-relaxed text-text-muted">
-            {orphan
-              ? `${dayLabel(orphan.d)} holds ${days[orphan.d]} punches, all between ${hh(orphan.lo)} and ${String(orphan.hi).padStart(2, "0")}:59. They are the exits of the night before, counted as a day of their own.`
-              : "No day is made of small hours alone."}{" "}
-            <span className="font-mono text-xs">{order.reduce((a, d) => a + days[d], 0)}</span> in all, whatever the cutoff.
+          <p aria-live="polite" aria-atomic="true" className="measure mt-4 text-sm leading-relaxed text-text-muted">
+            {cutoff === 7
+              ? `At 07:00 each night stays in one day. Take the cutoff to 00:00 and ${moved(0)} of ${data.total} punches change day.`
+              : cutoff < 7
+                ? `${movedNow} of ${data.total} punches change day against 07:00: the end of each night is dated the next morning.${
+                    orphan
+                      ? ` ${dayLabel(orphan.d)} holds ${days[orphan.d]} punches, all between ${hh(orphan.lo)} and ${String(orphan.hi).padStart(2, "0")}:59: the tail of the night before, counted as a day of its own.`
+                      : ""
+                  }`
+                : `${movedNow} of ${data.total} punches change day against 07:00: the morning ones are dated the day before.`}
           </p>
         </div>
 
@@ -131,14 +157,14 @@ export function NightCutoff() {
           <p className="mono-label mb-2">Method</p>
           <p className="measure text-sm leading-relaxed text-text-muted">
             Counts of clock punches per hour at NOS Alive 2026, read from the production database
-            (Europe/Lisbon time). No people and no bar names are in the data. The figure works to the
-            hour; the product’s cutoff can carry minutes.
+            (Europe/Lisbon time). No people and no bar names are in the data. The cutoff is a whole hour
+            and the punches are counted by the hour, so the split shown is exact.
           </p>
         </div>
       </div>
 
       <figcaption id="fig3-caption" className="border-t border-border-strong py-3">
-        <span className="mono-label">fig. 3 — the night, not the calendar day · decision 4.2 · drag the cutoff to midnight</span>
+        <span className="mono-label">fig. 3 — the night, not the calendar day · decision 4.2<span className="[html:not(.js)_&]:hidden"> · drag the cutoff to midnight</span></span>
       </figcaption>
     </figure>
   );
